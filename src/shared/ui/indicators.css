@@ -1,0 +1,62 @@
+[data-tone=ink] { --tone: var(--ink); }
+[data-tone=green] { --tone: var(--pine); }
+[data-tone=amber] { --tone: var(--amber); }
+[data-tone=red] { --tone: var(--red); }
+[data-tone=quiet] { --tone: var(--muted); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: var(--small);
+  font-weight: 550;
+  color: var(--tone);
+  background: var(--wash);
+  border-radius: 2em;
+}
+.pill[data-tone=amber] { background: var(--honey); }
+.pill[data-tone=ink], .pill[data-tone=quiet] { background: none; padding-left: 0; }
+.pill::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: inset 0 0 0 3px var(--tone), inset 0 0 0 6px var(--paper);
+}
+.pill[data-tone=quiet]::before { box-shadow: inset 0 0 0 1px var(--tone); background: none; }
+.pill[data-tone=red]::before { border-radius: 2px; transform: rotate(45deg); }
+.step-line { display: flex; align-items: stretch; height: 32px; }
+.step-line > span { position: relative; flex: 1; display: grid; place-items: center; }
+.step-line > span:nth-child(even) { background: var(--wash); }
+.step-line > span::before {
+  position: absolute;
+  content: "";
+  height: 1px;
+  background: var(--faint);
+  left: 0;
+  right: 0;
+}
+.step-line > span:first-child::before { left: 50%; }
+.step-line > span:last-child::before { right: 50%; }
+.step-line > span::after {
+  content: "";
+  position: relative;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--faint);
+  width: 9px;
+  height: 9px;
+}
+.step-line [data-shape=filled]::after { background: var(--ink); border-color: var(--ink); }
+.step-line [data-shape=half]::after { background: linear-gradient(to right, var(--ink) 50%, var(--paper) 50%); }
+.step-line [data-shape=point]::after { width: 15px; height: 15px; border: 5px solid var(--tone); }
+.step-line [data-shape=dash]::after { height: 3px; border-radius: 0; background: var(--faint); }
+@media (max-width: 900px) {
+  .step-line { align-items: center; gap: 2px; }
+  .step-line > span::before { display: none; }
+  .step-line > span::after { border: 0; background: var(--rule); border-radius: 2px; height: 5px; width: 100%; }
+  .step-line [data-shape=point]::after { width: 100%; height: 12px; border: 0; background: var(--tone); }
+}

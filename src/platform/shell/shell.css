@@ -1,0 +1,23 @@
+.shell { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
+.wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: var(--gutter); }
+.mast { background: var(--sand); }
+.mast .wrap, .brand { display: flex; align-items: center; gap: var(--sm); }
+.mast .wrap { min-height: 60px; justify-content: space-between; flex-wrap: wrap; padding-block: var(--sm); }
+.brand { font-size: 1.2rem; font-weight: 650; letter-spacing: -.04em; text-decoration: none; }
+.mast .trigger { background: transparent; padding-inline: var(--xs); }
+.mast .trigger:hover { background: var(--paper); }
+.place-name { padding: var(--sm); font-weight: 600; }
+.place-name span { display: block; color: var(--muted); font-size: var(--small); font-weight: 450; }
+.shell main { padding-block: var(--xl); overflow-wrap: anywhere; }
+.shell footer { padding-block: var(--lg); font-size: var(--small); color: var(--muted); }
+
+.mast nav { display: flex; flex-wrap: wrap; gap: var(--md); align-items: center; margin-left: auto; font-size: var(--control); }
+.mast .place-name { display: block; width: 100%; border-radius: var(--xs); }
+.mast .place-name:is(:hover, [aria-current]) { background: var(--mint); color: var(--pine); }
+.mast a.place-name { border-top: 1px solid var(--rule); margin-top: var(--xs); }
+.mast .popover { max-width: 100%; margin-left: var(--sm); }
+.mast .trigger { white-space: normal; }
+@media (max-width: 720px) {
+  .mast nav { order: 3; width: 100%; }
+  .mast .popover { margin-left: auto; }
+}

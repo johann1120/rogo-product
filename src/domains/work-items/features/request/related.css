@@ -1,0 +1,6 @@
+.related { margin-top: var(--lg); }
+.related h3 { font-size: var(--control); color: var(--muted); font-weight: 600; }
+.related h3 span { margin-left: var(--xs); font-weight: 450; }
+.related a { display: block; text-decoration: none; border-bottom: 1px solid var(--rule); padding-block: 12px; font-weight: 550; }
+.related a:hover { color: var(--pine); }
+.related-meta { display: flex; align-items: center; gap: var(--sm); margin-top: var(--xs); font-size: var(--small); font-weight: 450; color: var(--muted); }

@@ -1,0 +1,68 @@
+# Structure
+
+One Next application hosts the default site and its optional client extensions.
+For each request, `resolvePlace` in `src/app/resolve.ts` selects the sample or
+Core from `PRODUCT_DATA`. Both resolve the current person and return the
+`ResolvedPlace` ports defined in `src/app/place.ts` for an authorized place.
+A place key names the product, optionally followed by `~` and a project.
+Each tab keeps the place in its URL. The shell remembers a choice through
+`CurrentPerson`.
+
+| Route | Behavior |
+| --- | --- |
+| `/`, `/work`, `/work/[id]` | Open the equivalent page at the remembered place, falling back to the first available place |
+| `/[place]/work` | Render the list and preferences, page older work, and open a preview or an area discussion |
+| `/[place]/work/new` | Create a request, bug or idea and check for similar work while typing |
+| `/[place]/work/[id]` | Read work, related summaries, one Story per workflow, questions, notes and files |
+| `/[place]/work/[id]/files/[file]` | Download an attachment belonging to a request the person can read |
+| `/[place]/areas` | Manage the product tree |
+| `/[place]/conversations/[id]/[image]` | Read an image from the caller’s private conversation |
+| `/[place]/events?after=<cursor>` | Return a page of events as JSON or hold the same feed open for an event stream |
+
+## Service boundaries
+
+| Functional area | Where to look | What it owns |
+| --- | --- | --- |
+| app-shell | `src/app/[place]/layout.tsx`, `src/platform/authentication`, `src/platform/connection`, `src/platform/shell` | The server connection to Core, CurrentPerson, the seven switches at each place, other sites and navigation |
+| work-items | `src/domains/work-items` | Work returns rows and details with status. WorkWrites creates work and adds notes and attachments. Files checks request membership before downloading an attachment. Settings remembers list choices. |
+| areas | `src/domains/areas` | Areas returns paths, order and add permissions. AreaWrites sends the version for add, rename, move and archive. |
+| progress | `src/domains/progress` | Progress returns stations and ordered workflows. Each Story uses the facts of one workflow. |
+| intake | `src/domains/intake` | Intake owns the open batch. The answer clears the notice and workflow wait for every eligible reader. |
+| assistant | `src/domains/assistant`, `src/app/conversation.ts` | Assistant reads private threads and sends proposal decisions. The sample scripts turns and supplies work effects. |
+| live-updates | `src/platform/events`, `src/app/live.tsx` | PlaceEvents and the browser feed own the cursor, recovery and refresh signals. |
+| shared | `src/shared` | Display controls, date formatting, error presentation, sample receipts and the copied site client |
+| verification | `tools`, `test`, `vitest.config.ts`, `vitest.core-live.config.ts` | Import checks, contract examples, Node and interaction tests |
+
+Domain features receive data and actions. Each domain defines its ports
+and services in `core` and implements the ports in `infrastructure`.
+
+- `src/app/sample-place.ts` connects sample adapters to the process state in
+  `src/app/sample-state.ts`. It supplies the list settings cookie and wires the
+  sample conversation to work creation and removal.
+- `src/app/core-place.ts` supplies the same ports through domain
+  `infrastructure/api` adapters, platform authentication and events.
+  `src/platform/connection` handles mutual TLS, the caller's assertion and
+  translation of Core errors to `SiteError`. Core authorizes each operation.
+  The progress adapter supplies the status mapping used by Work.
+- `src/shared/core-api` mirrors Core's `packages/site-api/src`. The platform
+  and API adapters use its routes, client and schemas. The refresh commands
+  are in [AGENTS.md](../../AGENTS.md).
+- The browser follows Product's events route with an opaque cursor. The route
+  polls the sample log or relays Core's stream through the server. A signal
+  prompts a fresh read through the relevant port.
+
+`test/contracts` supplies the examples for both implementations. The normal
+suite runs the Core adapters against the schema-checked stand-in in
+`test/core`. `test/source.ts` selects either source for route and journey
+tests. `test/route-stream.ts` takes the role journeys through the events
+route. `vitest.core-live.config.ts` runs the contracts separately against a
+local Core listener.
+
+The composition root selects client code. Client folders can use shared UI,
+published domain ports and `src/platform/customization/contracts`.
+`clients/default` reserves space for default contributions. The ideas domain
+remains empty because ideas are a kind of work.
+
+[arch.structure](../../_rogo/architecture/structure.md) and `tools/boundaries.mjs`
+describe dependencies. The [code map](../../_rogo/functional-area-list.yaml)
+and folder policies connect routes, domains and tests to functional areas.

@@ -1,0 +1,45 @@
+{
+  "name": "rogo-product",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port ${PORT:-19600}",
+    "start": "next start --hostname 127.0.0.1 --port ${PORT:-19600}",
+    "build": "next build --webpack",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:core-live": "vitest run --config vitest.core-live.config.ts",
+    "depcruise": "depcruise --config .dependency-cruiser.mjs src clients",
+    "check:quick": "pnpm core-api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm depcruise",
+    "check": "pnpm check:quick && node tools/check-client.mjs",
+    "core-api:copy": "node tools/core-api.mjs copy",
+    "core-api:check": "node tools/core-api.mjs check"
+  },
+  "dependencies": {
+    "next": "16.2.6",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "undici": "8.14.1",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.7",
+    "@types/node": "24.12.4",
+    "@types/react": "19.2.15",
+    "@types/react-dom": "19.2.3",
+    "dependency-cruiser": "17.4.3",
+    "eslint": "10.4.0",
+    "jsdom": "30.0.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.60.0",
+    "vitest": "4.1.7"
+  }
+}

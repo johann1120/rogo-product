@@ -1,0 +1,22 @@
+{
+  "from": "packages/site-api/src",
+  "commit": null,
+  "clean": false,
+  "digest": "e4876fa8b683498794a119655892577b2471f20fe2fda5d3d8bd2424fdb95d51",
+  "files": [
+    "areas.ts",
+    "client.ts",
+    "conversations.ts",
+    "errors.ts",
+    "events.ts",
+    "index.ts",
+    "known.ts",
+    "me.ts",
+    "progress.ts",
+    "requests.ts",
+    "routes.ts",
+    "settings.ts",
+    "stream.ts",
+    "writes.ts"
+  ]
+}

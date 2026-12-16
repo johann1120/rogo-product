@@ -1,0 +1,30 @@
+import type { connection } from '@/platform/connection/connection';
+import { apiPerson } from '@/platform/authentication/api';
+import { selectPlace } from '@/platform/authentication/places';
+import { apiEvents } from '@/platform/events/api';
+import { apiWrites } from '@/domains/work-items/infrastructure/api/writes';
+import { apiAssistant } from '@/domains/assistant/infrastructure/api/assistant';
+import { apiIntake } from '@/domains/intake/infrastructure/api/intake';
+import { apiAreas, apiAreaWrites } from '@/domains/areas/infrastructure/api/areas';
+import { apiProgress, mapStatus } from '@/domains/progress/infrastructure/api/progress';
+import { apiWork } from '@/domains/work-items/infrastructure/api/work';
+import { apiSettings } from '@/domains/work-items/infrastructure/api/settings';
+
+export async function corePlace(api: Awaited<ReturnType<typeof connection>>, key?: string) {
+  const { call, stream } = api;
+  const identity = apiPerson(call);
+  const me = await identity.current();
+  const place = selectPlace(me, key);
+  const events = apiEvents(call, stream, place);
+  const { cursor } = await events.after('');
+  const tree = await apiAreas(call, place).tree();
+  const areas = tree.areas.filter(area => !area.archived);
+  const progress = apiProgress(call, place);
+  const work = apiWork(call, place, mapStatus);
+  const settings = apiSettings(call, place, areas);
+  const { writes, files } = apiWrites(api, place, work);
+  const areaWrites = apiAreaWrites(call, place);
+  const intake = apiIntake(call, place);
+  const assistant = apiAssistant(api, place);
+  return { identity, me, place, events, cursor, tree, areas, progress, work, settings, writes, files, areaWrites, intake, assistant };
+}

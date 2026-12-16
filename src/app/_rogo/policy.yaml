@@ -1,0 +1,10 @@
+functionalAreas: [app-shell]
+files:
+  work/: { functionalAreas: [work-items] }
+  work-actions.ts: { functionalAreas: [work-items] }
+  request-view.tsx: { functionalAreas: [work-items, progress, intake] }
+  answers.ts: { functionalAreas: [intake] }
+  assistant-actions.ts: { functionalAreas: [assistant] }
+  chat.tsx: { functionalAreas: [assistant] }
+  conversation.ts: { functionalAreas: [assistant] }
+  live.tsx: { functionalAreas: [live-updates] }

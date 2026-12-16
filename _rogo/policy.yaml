@@ -1,0 +1,18 @@
+functionalAreas: [shared]
+risk: low
+maturity: greenfield
+files:
+  package.json: { functionalAreas: [verification] }
+  tsconfig.json: { functionalAreas: [verification] }
+  next.config.ts: { functionalAreas: [app-shell] }
+  eslint.config.mjs: { functionalAreas: [verification] }
+  .dependency-cruiser.mjs: { functionalAreas: [verification] }
+  vitest.config.ts: { functionalAreas: [verification] }
+  vitest.core-live.config.ts: { functionalAreas: [verification] }
+  pnpm-workspace.yaml: { functionalAreas: [verification] }
+  AGENTS.md: { functionalAreas: [shared] }
+  .gitignore: { functionalAreas: [shared] }
+  .env.example: { functionalAreas: [app-shell] }
+  .env.develop.example: { functionalAreas: [app-shell] }
+  .env.prod.example: { functionalAreas: [app-shell] }
+  _docs/architecture/: { functionalAreas: [shared] }

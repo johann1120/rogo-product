@@ -1,0 +1,81 @@
+functionalAreas: [verification]
+files:
+  page.spec.tsx: { functionalAreas: [app-shell] }
+  shell.dom.spec.tsx: { functionalAreas: [app-shell] }
+  contracts/person.ts: { functionalAreas: [app-shell] }
+  contracts/areas.ts: { functionalAreas: [areas] }
+  contracts/work.ts: { functionalAreas: [work-items] }
+  contracts/settings.ts: { functionalAreas: [work-items] }
+  contracts/progress.ts: { functionalAreas: [progress] }
+  samples.spec.ts: { functionalAreas: [work-items, areas, progress] }
+  journey.dom.spec.tsx: { functionalAreas: [work-items, progress] }
+  list-fixture.tsx: { functionalAreas: [work-items] }
+  request-fixture.tsx: { functionalAreas: [work-items] }
+  work.spec.ts: { functionalAreas: [work-items] }
+  settings.spec.ts: { functionalAreas: [work-items] }
+  list.dom.spec.tsx: { functionalAreas: [work-items] }
+  groups.dom.spec.tsx: { functionalAreas: [work-items] }
+  areas.dom.spec.tsx: { functionalAreas: [work-items] }
+  status.dom.spec.tsx: { functionalAreas: [work-items] }
+  notice.dom.spec.tsx: { functionalAreas: [work-items] }
+  preview.dom.spec.tsx: { functionalAreas: [work-items] }
+  request.dom.spec.tsx: { functionalAreas: [work-items] }
+  related.dom.spec.tsx: { functionalAreas: [work-items] }
+  activities.dom.spec.tsx: { functionalAreas: [progress] }
+  story.dom.spec.tsx: { functionalAreas: [progress] }
+  places.dom.spec.tsx: { functionalAreas: [app-shell] }
+  roles.dom.spec.tsx: { functionalAreas: [app-shell] }
+  contracts/writes.ts: { functionalAreas: [work-items] }
+  new-work.dom.spec.tsx: { functionalAreas: [work-items] }
+  writes.spec.ts: { functionalAreas: [work-items] }
+  baseline.dom.spec.tsx: { functionalAreas: [work-items] }
+  baseline.txt: { functionalAreas: [work-items] }
+  contracts/intake.ts: { functionalAreas: [intake] }
+  intake.dom.spec.tsx: { functionalAreas: [intake] }
+  intake.spec.ts: { functionalAreas: [intake] }
+  area-management-page.dom.spec.tsx: { functionalAreas: [areas] }
+  area-management.dom.spec.tsx: { functionalAreas: [areas] }
+  area-management.spec.ts: { functionalAreas: [areas] }
+  progress.spec.ts: { functionalAreas: [progress] }
+  contracts/assistant.ts: { functionalAreas: [assistant] }
+  assistant.spec.ts: { functionalAreas: [assistant] }
+  assistant-actions.spec.ts: { functionalAreas: [assistant] }
+  conversation.dom.spec.tsx: { functionalAreas: [assistant] }
+  events.spec.ts: { functionalAreas: [live-updates] }
+  contracts/events.ts: { functionalAreas: [live-updates] }
+  live.dom.spec.tsx: { functionalAreas: [live-updates] }
+  places.spec.ts: { functionalAreas: [app-shell] }
+  source.ts: { functionalAreas: [app-shell] }
+  core-config.spec.ts: { functionalAreas: [app-shell] }
+  core-connection.spec.ts: { functionalAreas: [app-shell] }
+  core-errors.spec.ts: { functionalAreas: [app-shell] }
+  core-secrets.spec.ts: { functionalAreas: [app-shell] }
+  api-person.spec.ts: { functionalAreas: [app-shell] }
+  mapping-person.spec.ts: { functionalAreas: [app-shell] }
+  api-errors.spec.ts: { functionalAreas: [app-shell] }
+  core/fake-areas.ts: { functionalAreas: [areas] }
+  api-areas.spec.ts: { functionalAreas: [areas] }
+  api-area-writes.spec.ts: { functionalAreas: [areas] }
+  mapping-areas.spec.ts: { functionalAreas: [areas] }
+  core/fake-requests.ts: { functionalAreas: [work-items, intake] }
+  api-work.spec.ts: { functionalAreas: [work-items] }
+  mapping-work.spec.ts: { functionalAreas: [work-items] }
+  api-related.dom.spec.tsx: { functionalAreas: [work-items] }
+  api-write.spec.ts: { functionalAreas: [work-items] }
+  mapping-writes.spec.ts: { functionalAreas: [work-items] }
+  api-settings.spec.ts: { functionalAreas: [work-items] }
+  mapping-settings.spec.ts: { functionalAreas: [work-items] }
+  core/fake-progress.ts: { functionalAreas: [progress] }
+  api-progress.spec.ts: { functionalAreas: [progress] }
+  mapping-progress.spec.ts: { functionalAreas: [progress] }
+  api-intake.spec.ts: { functionalAreas: [intake] }
+  mapping-intake.spec.ts: { functionalAreas: [intake] }
+  core/fake-conversations.ts: { functionalAreas: [assistant] }
+  api-assistant.spec.ts: { functionalAreas: [assistant] }
+  mapping-assistant.spec.ts: { functionalAreas: [assistant] }
+  route-stream.ts: { functionalAreas: [live-updates] }
+  core/fake-events.ts: { functionalAreas: [live-updates] }
+  api-events.spec.ts: { functionalAreas: [live-updates] }
+  mapping-events.spec.ts: { functionalAreas: [live-updates] }
+  core/fake-files.ts: { functionalAreas: [work-items, assistant] }
+  routes.spec.ts: { functionalAreas: [work-items, assistant, live-updates] }

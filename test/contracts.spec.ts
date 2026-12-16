@@ -1,0 +1,24 @@
+import { beforeEach } from 'vitest';
+import { sampleFixture } from './sample-fixture';
+import { personContract } from './contracts/person';
+import { areasContract, areaWritesContract } from './contracts/areas';
+import { progressContract } from './contracts/progress';
+import { settingsContract } from './contracts/settings';
+import { workContract } from './contracts/work';
+import { writeContract } from './contracts/writes';
+import { eventsContract } from './contracts/events';
+import { intakeContract } from './contracts/intake';
+import { assistantContract } from './contracts/assistant';
+
+const fixture = sampleFixture();
+beforeEach(() => fixture.reset());
+personContract(fixture);
+areasContract(fixture);
+progressContract(fixture);
+settingsContract(fixture);
+workContract(fixture);
+writeContract(fixture);
+areaWritesContract(fixture);
+eventsContract(fixture);
+intakeContract(fixture);
+assistantContract(fixture);

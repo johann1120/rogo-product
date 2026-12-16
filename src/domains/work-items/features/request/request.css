@@ -1,0 +1,19 @@
+.back { text-decoration: none; color: var(--pine); font-weight: 550; font-size: var(--control); }
+.back:hover { text-decoration: underline; }
+.request {
+  display: grid;
+  gap: clamp(32px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
+  margin-block: var(--lg);
+}
+.request .title { margin-block: var(--xs) var(--sm); }
+.request .muted { font-size: var(--control); margin-bottom: var(--md); }
+.request .lead { font-size: 1.08rem; margin: var(--sm) 0 var(--lg); max-width: 70ch; }
+.request h2 { font-weight: 600; font-size: var(--control); color: var(--muted); margin-bottom: var(--sm); }
+.request blockquote { line-height: 1.6; }
+@media (max-width: 900px) {
+  .request { grid-template-columns: minmax(0, 1fr); }
+}
+
+.attachments { margin-top: var(--sm); color: var(--muted); font-size: var(--control); }
+.attachments li::before { content: "↳"; margin-right: var(--sm); }

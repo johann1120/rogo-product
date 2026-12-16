@@ -1,0 +1,4 @@
+engineStrict: true
+allowBuilds:
+  sharp: true
+  esbuild: true

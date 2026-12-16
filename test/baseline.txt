@@ -1,0 +1,5646 @@
+Work
+12
+in flight,
+9
+not started,
+15
+done
+One request needs your answer
+Add Spanish labels to the detail view
+Mine
+Everyone
+In flight
+12
+Not started
+9
+Done
+15
+All
+36
+Areas
+All
+Group by
+Area
+Status
+Kind
+Asked by
+Nothing
+Label
+Line
+Area
+No.
+Work
+Asked by
+Status
+Changed
+Product views
+5
+Cards
+RQ-128
+Interest rate is cut off on narrow cards
+Bug
+Maria Alvarez
+Build 2/3
+Dec 15
+RQ-141
+Show the account fee on the card
+Request
+You
+Design review
+Dec 15
+Detail view
+RQ-133
+Add Spanish labels to the detail view
+Request
+You
+Needs you
+Dec 15
+Compare view
+RQ-125
+Remember the products chosen for compare
+Request
+Tom Okafor
+Final review
+Dec 15
+RQ-144
+Compare shows “Not stated” for fees that exist
+Bug
+Maria Alvarez
+Up next
+Dec 14
+Conversation
+1
+Speech matching
+RQ-131
+“Kids account” does not find Child Saver
+Bug
+Lena Fischer
+Plan
+Dec 15
+Mapping
+5
+Field mapping
+RQ-129
+Map the minimum opening deposit for every savings product
+Request
+Dev Patel
+Held up
+Dec 15
+RQ-141
+Show the account fee on the card
+Request
+You
+Design review
+Dec 15
+RQ-142
+Account fee shows “Not stated” when the bank sends 0
+Bug
+Maria Alvarez
+Build 1/2
+Dec 15
+RQ-144
+Compare shows “Not stated” for fees that exist
+Bug
+Maria Alvarez
+Up next
+Dec 14
+Mapping checks
+RQ-134
+Warn when a mapped field has no data
+Request
+Dev Patel
+Up next
+Dec 14
+Publishing
+2
+Source bundles
+RQ-136
+Load a bank release without restarting
+Request
+Tom Okafor
+Build 1/2
+Dec 15
+RQ-151
+Simulator shows yesterday’s bundle
+Bug
+Lena Fischer
+Intake
+Dec 15
+Simulator
+RQ-151
+Simulator shows yesterday’s bundle
+Bug
+Lena Fischer
+Intake
+Dec 15
+Tests and chat
+1
+Test runs
+RQ-143
+Run all tests for one category
+Request
+Dev Patel
+Plan
+Dec 15
+
+‹ Back to Work
+Bug
+RQ-128
+Interest rate is cut off on narrow cards
+Asked by
+Maria Alvarez
+on
+Dec 14
+·
+Product views / Cards
+Build 2/3
+The rate fits on wide cards. On narrow cards it still clipped, so the spacing was corrected and is being checked again.
+Workflow
+Story
+Intake
+Only the rate. Other facts on the card are not part of this request.
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Only the rate. Other facts on the card are not part of this request.
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+The rate gets smaller on a narrow card. It is never shortened or wrapped.
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a small change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+The rate gets smaller on a narrow card. It is never shortened or wrapped.
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Design review
+Approach approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Plan
+What it means for you
+The approach is what will be built.
+Detailed design review
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Plan
+Split into 3 phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Split into 3 phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved, covers wide and narrow cards
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved, covers wide and narrow cards
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+The rate fits on wide cards. On narrow cards it still clipped, so the spacing was corrected and is being checked again.
+current
+Build
+current
+What happened
+The rate fits on wide cards. On narrow cards it still clipped, so the spacing was corrected and is being checked again.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+The team is working on this. No action is needed from you.
+Rate on wide cards
+done
+What happened
+The rate fits on wide cards.
+What was decided
+The rate fits on wide cards.
+What comes next
+Round 1
+What it means for you
+The wide card is ready for the next check.
+Round 1
+sent back
+What happened
+The rate still clipped at the narrowest width
+What was decided
+Correction requested.
+What comes next
+Correct the issue and check again.
+What it means for you
+The team needs to correct this before work can continue.
+Corrected
+done
+What happened
+Spacing adjusted, the full rate fits
+What was decided
+Spacing adjusted, the full rate fits
+What comes next
+Rate on narrow cards, round 2
+What it means for you
+You do not need to do anything.
+Rate on narrow cards, round 2
+current
+What happened
+Checking the corrected card
+What was decided
+No decision recorded.
+What comes next
+Other facts stay unchanged
+What it means for you
+You do not need to do anything.
+Other facts stay unchanged
+ahead
+What happened
+This part will follow the current work.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+You can follow this part here.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+On the small branch screens the interest rate on a savings card loses its last digit. Screenshot attached.
+child-saver-narrow.png
+Similar requests
+1
+Long product names overlap the rate
+Released
+RQ-112
+Also in flight in these areas
+1
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-141
+Show the account fee on the card
+Asked by
+you
+on
+Dec 10
+·
+Product views / Cards, Mapping / Field mapping
+Design review
+The approach adds the fee as the fourth key fact. It is being checked now.
+Workflow
+Story
+Intake
+Agreed on the monthly fee, as a fourth key fact
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on the monthly fee, as a fourth key fact
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Fee shown as the fourth fact, “No fee” when it is zero
+partly done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Fee shown as the fourth fact, “No fee” when it is zero
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design review
+The approach adds the fee as the fourth key fact. It is being checked now.
+current
+Design review
+current
+What happened
+The approach adds the fee as the fourth key fact. It is being checked now.
+What was decided
+No decision recorded.
+What comes next
+Detailed design
+What it means for you
+The team is working on this. No action is needed from you.
+Detailed design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan
+ahead
+Plan
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+Customers ask about the monthly fee first. Put it on the card as a key fact.
+Similar requests
+1
+Group fees together in the detail view
+Done
+RQ-119
+Also in flight in these areas
+4
+Interest rate is cut off on narrow cards
+Build 2/3
+RQ-128
+Map the minimum opening deposit for every savings product
+Held up
+RQ-129
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+
+‹ Back to Work
+Request
+RQ-150
+Show a “new” badge on recently added products
+Asked by
+you
+on
+Dec 14
+·
+Product views / Cards
+Not started
+Asked yesterday. Not started.
+The request
+When a bank adds a product, mark it on its card for the first month.
+Also in flight in these areas
+2
+Interest rate is cut off on narrow cards
+Build 2/3
+RQ-128
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Bug
+RQ-112
+Long product names overlap the rate
+Asked by
+Maria Alvarez
+on
+Nov 24
+·
+Product views / Cards
+Released
+Released on Dec 2. Long names now wrap onto a second line.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+“Club Lloyds Advantage Saver” runs into the rate on the card.
+Similar requests
+1
+Interest rate is cut off on narrow cards
+Build 2/3
+RQ-128
+Also in flight in these areas
+1
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-097
+Show two key facts side by side on wide cards
+Asked by
+Tom Okafor
+on
+Nov 9
+·
+Product views / Cards
+Released
+Released on Nov 20.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 3 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 3 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Wide screens have room for two facts on one line.
+Also in flight in these areas
+2
+Interest rate is cut off on narrow cards
+Build 2/3
+RQ-128
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-133
+Add Spanish labels to the detail view
+Asked by
+you
+on
+Dec 15
+·
+Product views / Detail view
+Needs you
+Should Spanish apply to product names too, or to labels only?
+Workflow
+Story
+Intake
+Should Spanish apply to product names too, or to labels only?
+current
+Intake
+current
+What happened
+Should Spanish apply to product names too, or to labels only?
+What was decided
+No decision recorded.
+What comes next
+Queued
+What it means for you
+Should Spanish apply to product names too, or to labels only?
+Queued
+ahead
+Queued
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design
+ahead
+Design triage
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+High-level design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design review
+ahead
+Design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan
+ahead
+Plan
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+The card already has Spanish. The detail view still shows English labels.
+Similar requests
+3
+Group fees together in the detail view
+Done
+RQ-119
+Preview a card in Spanish in the simulator
+Released
+RQ-139
+Detail view opens on the wrong tab
+Released
+RQ-088
+
+‹ Back to Work
+Request
+RQ-119
+Group fees together in the detail view
+Asked by
+Dev Patel
+on
+Dec 1
+·
+Product views / Detail view
+Done
+Finished on Friday. Waiting for the next release, so the detail view still shows fees on three tabs.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use it once it is released.
+The request
+Fees are spread over three tabs. Put them in one place.
+Similar requests
+3
+Add Spanish labels to the detail view
+Needs you
+RQ-133
+Show the account fee on the card
+Design review
+RQ-141
+Detail view opens on the wrong tab
+Released
+RQ-088
+
+‹ Back to Work
+Bug
+RQ-088
+Detail view opens on the wrong tab
+Asked by
+Lena Fischer
+on
+Oct 20
+·
+Product views / Detail view
+Released
+Released on Oct 28.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Opening a product from compare lands on Features, not Overview.
+Similar requests
+2
+Add Spanish labels to the detail view
+Needs you
+RQ-133
+Group fees together in the detail view
+Done
+RQ-119
+
+‹ Back to Work
+Request
+RQ-125
+Remember the products chosen for compare
+Asked by
+Tom Okafor
+on
+Dec 11
+·
+Product views / Compare view
+Final review
+The change is built. Its checks pass, and the whole change is being read before it goes to preview.
+Workflow
+Story
+Intake
+Agreed on remembered for the length of one conversation
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on remembered for the length of one conversation
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Split into 2 phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Split into 2 phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+The change is built. Its checks pass, and the whole change is being read before it goes to preview.
+current
+Final review
+current
+What happened
+The change is built. Its checks pass, and the whole change is being read before it goes to preview.
+What was decided
+No decision recorded.
+What comes next
+Preview
+What it means for you
+The team is working on this. No action is needed from you.
+Verification
+side by side
+What happened
+All checks pass
+What was decided
+All checks pass
+What comes next
+Review
+What it means for you
+The checks have passed. The review is still in progress.
+Review
+side by side
+What happened
+Reading the whole change
+What was decided
+No decision recorded.
+What comes next
+Preview
+What it means for you
+The team is reading the change while the checks run.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+Going back from the detail view empties the compare selection.
+Similar requests
+1
+Compare up to four products
+Released
+RQ-103
+Also in flight in these areas
+1
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+
+‹ Back to Work
+Bug
+RQ-144
+Compare shows “Not stated” for fees that exist
+Asked by
+Maria Alvarez
+on
+Dec 12
+·
+Product views / Compare view, Mapping / Field mapping
+Up next
+Starts when RQ-142 finishes, because both change how a missing fee is read.
+Workflow
+Story
+Intake
+Agreed on compare must show what the card shows
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on compare must show what the card shows
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Starts when RQ-142 finishes, because both change how a missing fee is read.
+current
+Queued
+current
+What happened
+Starts when RQ-142 finishes, because both change how a missing fee is read.
+What was decided
+No decision recorded.
+What comes next
+Design triage
+What it means for you
+The team is working on this. No action is needed from you.
+Design
+ahead
+Design triage
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+High-level design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design review
+ahead
+Design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan
+ahead
+Plan
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+The card shows the fee, compare shows “Not stated” for the same product.
+Similar requests
+4
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Warn when a mapped field has no data
+Up next
+RQ-134
+Show data gaps per category
+Released
+RQ-116
+Fall back to the fact rate when the price is missing
+Released
+RQ-101
+Also in flight in these areas
+3
+Remember the products chosen for compare
+Final review
+RQ-125
+Map the minimum opening deposit for every savings product
+Held up
+RQ-129
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-103
+Compare up to four products
+Asked by
+Dev Patel
+on
+Oct 27
+·
+Product views / Compare view
+Released
+Released on Nov 6.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 3 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 3 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Three is not enough for savings accounts.
+Similar requests
+1
+Remember the products chosen for compare
+Final review
+RQ-125
+Also in flight in these areas
+1
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+
+‹ Back to Work
+Idea
+RQ-152
+Highlight the best value in compare
+Asked by
+Tom Okafor
+on
+Dec 8
+·
+Product views / Compare view
+Idea
+An idea. Nobody has asked for work on it yet.
+The request
+Mark the highest rate or lowest fee in each row.
+Also in flight in these areas
+2
+Remember the products chosen for compare
+Final review
+RQ-125
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+
+‹ Back to Work
+Bug
+RQ-131
+“Kids account” does not find Child Saver
+Asked by
+Lena Fischer
+on
+Dec 14
+·
+Conversation / Speech matching
+Plan
+The team approved the approach. Everyday words for children’s accounts lead to the same products. The work is being split into phases.
+Workflow
+Story
+Intake
+Agreed on everyday words for children’s accounts
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on everyday words for children’s accounts
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+A shared list of everyday words per product family
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a small change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+A shared list of everyday words per product family
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Design review
+Approach approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Plan
+What it means for you
+The approach is what will be built.
+Detailed design review
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Plan
+The team approved the approach. Everyday words for children’s accounts lead to the same products. The work is being split into phases.
+current
+Plan
+current
+What happened
+The team approved the approach. Everyday words for children’s accounts lead to the same products. The work is being split into phases.
+What was decided
+No decision recorded.
+What comes next
+Plan review
+What it means for you
+The team is working on this. No action is needed from you.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+Saying “kids account” shows nothing. “Child Saver” by name works.
+Similar requests
+1
+“Savings for children” finds nothing
+Released
+RQ-109
+
+‹ Back to Work
+Request
+RQ-147
+Understand product nicknames
+Asked by
+Tom Okafor
+on
+Dec 9
+·
+Conversation / Speech matching
+Not started
+Asked last week. Not started.
+The request
+Staff say “the kids one” or “the easy saver”. The screen should follow.
+Similar requests
+2
+“Kids account” does not find Child Saver
+Plan
+RQ-131
+“Savings for children” finds nothing
+Released
+RQ-109
+
+‹ Back to Work
+Bug
+RQ-109
+“Savings for children” finds nothing
+Asked by
+Lena Fischer
+on
+Nov 5
+·
+Conversation / Speech matching
+Released
+Released on Nov 14. That phrase now finds the children’s accounts.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+The phrase “savings for children” shows an empty screen.
+Similar requests
+1
+“Kids account” does not find Child Saver
+Plan
+RQ-131
+
+‹ Back to Work
+Request
+RQ-138
+Slow the card transition so it can be read
+Asked by
+Maria Alvarez
+on
+Nov 30
+·
+Conversation / Motion
+Released
+Released on Dec 9.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Cards swap too fast to follow while talking.
+
+‹ Back to Work
+Idea
+RQ-153
+Animate the rate when it changes
+Asked by
+Dev Patel
+on
+Dec 3
+·
+Conversation / Motion
+Idea
+An idea. Nobody has asked for work on it yet.
+The request
+Draw the eye to the rate when a different product is shown.
+Similar requests
+1
+Fall back to the fact rate when the price is missing
+Released
+RQ-101
+
+‹ Back to Work
+Request
+RQ-129
+Map the minimum opening deposit for every savings product
+Asked by
+Dev Patel
+on
+Dec 11
+·
+Mapping / Field mapping
+Held up
+The plan was sent back three times. The delivery team is looking at it. Nothing is needed from you.
+Workflow
+Story
+Intake
+Agreed on every savings product shows its minimum deposit
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on every savings product shows its minimum deposit
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Split into 4 phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Split into 4 phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+The plan was sent back three times. The delivery team is looking at it. Nothing is needed from you.
+current
+Plan review
+current
+What happened
+The plan was sent back three times. The delivery team is looking at it. Nothing is needed from you.
+What was decided
+No decision recorded.
+What comes next
+Build
+What it means for you
+The team is working on this. No action is needed from you.
+Round 1
+sent back
+What happened
+Two phases overlapped
+What was decided
+Correction requested.
+What comes next
+Correct the issue and check again.
+What it means for you
+The team needs to correct this before work can continue.
+Round 2
+sent back
+What happened
+A check was missing for products without a deposit
+What was decided
+Correction requested.
+What comes next
+Correct the issue and check again.
+What it means for you
+The team needs to correct this before work can continue.
+Round 3
+sent back
+What happened
+Sent back again, waiting on the delivery team
+What was decided
+Correction requested.
+What comes next
+Correct the issue and check again.
+What it means for you
+The team needs to correct this before work can continue.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+Eight of nine savings products show the deposit. Fill the gap and keep it filled.
+Also in flight in these areas
+3
+Show the account fee on the card
+Design review
+RQ-141
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+
+‹ Back to Work
+Bug
+RQ-142
+Account fee shows “Not stated” when the bank sends 0
+Asked by
+Maria Alvarez
+on
+Dec 11
+·
+Mapping / Field mapping
+Build 1/2
+A fee of zero now reads as “No fee”. The first of two phases is being built.
+Workflow
+Story
+Intake
+Agreed on zero is a value, empty is missing
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on zero is a value, empty is missing
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Approach written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a small change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Design review
+Approach approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Plan
+What it means for you
+The approach is what will be built.
+Detailed design review
+skipped
+What happened
+Skipped for a small change.
+What was decided
+No decision recorded.
+What it means for you
+No extra review is needed.
+Plan
+Split into 2 phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Split into 2 phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+A fee of zero now reads as “No fee”. The first of two phases is being built.
+current
+Build
+current
+What happened
+A fee of zero now reads as “No fee”. The first of two phases is being built.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+The team is working on this. No action is needed from you.
+Read zero as a value
+current
+What happened
+A fee of zero now reads as “No fee”. The first of two phases is being built.
+What was decided
+No decision recorded.
+What comes next
+Show “No fee” on every view
+What it means for you
+You can follow this part here.
+Show “No fee” on every view
+ahead
+What happened
+This part will follow the current work.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+You can follow this part here.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+A fee of 0 is a real answer. The card shows “Not stated” instead of “No fee”.
+Similar requests
+4
+Warn when a mapped field has no data
+Up next
+RQ-134
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+Show data gaps per category
+Released
+RQ-116
+Fall back to the fact rate when the price is missing
+Released
+RQ-101
+Also in flight in these areas
+2
+Map the minimum opening deposit for every savings product
+Held up
+RQ-129
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-101
+Fall back to the fact rate when the price is missing
+Asked by
+Tom Okafor
+on
+Oct 22
+·
+Mapping / Field mapping
+Released
+Released on Nov 3.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Some products have a rate in the facts but no price. Use it.
+Similar requests
+4
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Warn when a mapped field has no data
+Up next
+RQ-134
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+Show data gaps per category
+Released
+RQ-116
+Also in flight in these areas
+2
+Map the minimum opening deposit for every savings product
+Held up
+RQ-129
+Show the account fee on the card
+Design review
+RQ-141
+
+‹ Back to Work
+Request
+RQ-134
+Warn when a mapped field has no data
+Asked by
+Dev Patel
+on
+Dec 14
+·
+Mapping / Mapping checks
+Up next
+Starts when RQ-142 finishes, because both change how missing data is read.
+Workflow
+Story
+Intake
+Agreed on a warning per category, before publishing
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on a warning per category, before publishing
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Starts when RQ-142 finishes, because both change how missing data is read.
+current
+Queued
+current
+What happened
+Starts when RQ-142 finishes, because both change how missing data is read.
+What was decided
+No decision recorded.
+What comes next
+Design triage
+What it means for you
+The team is working on this. No action is needed from you.
+Design
+ahead
+Design triage
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+High-level design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design review
+ahead
+Design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan
+ahead
+Plan
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+I only find empty fields by opening each product. Tell me up front.
+Similar requests
+4
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+Show data gaps per category
+Released
+RQ-116
+Fall back to the fact rate when the price is missing
+Released
+RQ-101
+
+‹ Back to Work
+Request
+RQ-116
+Show data gaps per category
+Asked by
+Maria Alvarez
+on
+Nov 16
+·
+Mapping / Mapping checks
+Released
+Released on Nov 27.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+A count of products with missing facts, per category.
+Similar requests
+4
+Account fee shows “Not stated” when the bank sends 0
+Build 1/2
+RQ-142
+Warn when a mapped field has no data
+Up next
+RQ-134
+Compare shows “Not stated” for fees that exist
+Up next
+RQ-144
+Fall back to the fact rate when the price is missing
+Released
+RQ-101
+
+‹ Back to Work
+Bug
+RQ-146
+Unsaved mapping is lost when switching category
+Asked by
+Lena Fischer
+on
+Dec 12
+·
+Mapping / Mapping editor
+Not started
+Asked on Friday. Not started.
+The request
+I changed three fields, clicked another category, and the changes were gone without a warning.
+
+‹ Back to Work
+Request
+RQ-122
+Sort categories by name
+Asked by
+Tom Okafor
+on
+Dec 4
+·
+Mapping / Mapping editor
+Released
+Released on Dec 11. Categories now sort by name.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+The category list is in the order the bank sent it.
+
+‹ Back to Work
+Request
+RQ-136
+Load a bank release without restarting
+Asked by
+Tom Okafor
+on
+Dec 10
+·
+Publishing / Source bundles
+Build 1/2
+A new release can be picked from a list. The first of two phases is being reviewed.
+Workflow
+Story
+Intake
+Agreed on pick a release from a list, no restart
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on pick a release from a list, no restart
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Split into 2 phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Split into 2 phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+A new release can be picked from a list. The first of two phases is being reviewed.
+current
+Build
+current
+What happened
+A new release can be picked from a list. The first of two phases is being reviewed.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+The team is working on this. No action is needed from you.
+Pick a release from a list
+current
+What happened
+A new release can be picked from a list. The first of two phases is being reviewed.
+What was decided
+No decision recorded.
+What comes next
+Keep the previous release to go back to
+What it means for you
+You can follow this part here.
+Keep the previous release to go back to
+ahead
+What happened
+This part will follow the current work.
+What was decided
+No decision recorded.
+What comes next
+Final review
+What it means for you
+You can follow this part here.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+Every new release file means asking someone to restart the service.
+Similar requests
+1
+A release file with a missing category stops the load
+Released
+RQ-105
+Also in flight in these areas
+1
+Simulator shows yesterday’s bundle
+Intake
+RQ-151
+
+‹ Back to Work
+Bug
+RQ-105
+A release file with a missing category stops the load
+Asked by
+you
+on
+Nov 2
+·
+Publishing / Source bundles
+Released
+Released on Nov 10.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+One empty category and nothing loads at all.
+Similar requests
+1
+Load a bank release without restarting
+Build 1/2
+RQ-136
+Also in flight in these areas
+1
+Simulator shows yesterday’s bundle
+Intake
+RQ-151
+
+‹ Back to Work
+Request
+RQ-126
+Show what changed before publishing a bundle
+Asked by
+Maria Alvarez
+on
+Dec 3
+·
+Publishing / Bundle publishing
+Done
+Finished on Friday. Waiting for the next release.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 3 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 3 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use it once it is released.
+The request
+Before I publish I want to see what is different from the last bundle.
+
+‹ Back to Work
+Request
+RQ-148
+Publish to one branch first
+Asked by
+Tom Okafor
+on
+Dec 10
+·
+Publishing / Bundle publishing
+Not started
+Asked last week. Not started.
+The request
+Try a bundle in one branch for a day before all of them get it.
+
+‹ Back to Work
+Request
+RQ-091
+Keep a history of published bundles
+Asked by
+Dev Patel
+on
+Oct 21
+·
+Publishing / Bundle publishing
+Released
+Released on Oct 30.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 2 phases
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 2 phases
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+Which bundle went out when, and who published it.
+
+‹ Back to Work
+Bug
+RQ-151
+Simulator shows yesterday’s bundle
+Asked by
+Lena Fischer
+on
+Dec 15
+·
+Publishing / Simulator, Publishing / Source bundles
+Intake
+The request is being shaped. We are confirming which bundle the simulator should show after a new release loads.
+Workflow
+Story
+Intake
+The request is being shaped. We are confirming which bundle the simulator should show after a new release loads.
+current
+Intake
+current
+What happened
+The request is being shaped. We are confirming which bundle the simulator should show after a new release loads.
+What was decided
+No decision recorded.
+What comes next
+Queued
+What it means for you
+The team is working on this. No action is needed from you.
+Queued
+ahead
+Queued
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design
+ahead
+Design triage
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+High-level design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Design review
+ahead
+Design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Detailed design review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan
+ahead
+Plan
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+After loading today’s release the simulator still shows the old rates.
+Also in flight in these areas
+1
+Load a bank release without restarting
+Build 1/2
+RQ-136
+
+‹ Back to Work
+Request
+RQ-139
+Preview a card in Spanish in the simulator
+Asked by
+you
+on
+Nov 26
+·
+Publishing / Simulator
+Released
+Released on Dec 4. The simulator has an EN and ES switch.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+I cannot check the Spanish card without publishing.
+Similar requests
+1
+Add Spanish labels to the detail view
+Needs you
+RQ-133
+Also in flight in these areas
+1
+Simulator shows yesterday’s bundle
+Intake
+RQ-151
+
+‹ Back to Work
+Request
+RQ-143
+Run all tests for one category
+Asked by
+Dev Patel
+on
+Dec 11
+·
+Tests and chat / Test runs
+Plan
+The approach is approved. The work is being split into phases.
+Workflow
+Story
+Intake
+Agreed on choose a category, run only its tests
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Agreed on choose a category, run only its tests
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+The approach is approved. The work is being split into phases.
+current
+Plan
+current
+What happened
+The approach is approved. The work is being split into phases.
+What was decided
+No decision recorded.
+What comes next
+Plan review
+What it means for you
+The team is working on this. No action is needed from you.
+Plan review
+ahead
+Plan review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Build
+ahead
+Build
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Final review
+ahead
+Final review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Preview
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Integration review
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Close
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+Done
+ahead
+Done
+ahead
+What happened
+This has not started yet.
+What was decided
+No decision recorded.
+What it means for you
+No action is needed yet.
+The request
+After changing the savings mapping I only want the savings tests.
+
+‹ Back to Work
+Bug
+RQ-114
+A test run stops at the first failure
+Asked by
+Lena Fischer
+on
+Nov 12
+·
+Tests and chat / Test runs
+Released
+Released on Nov 21.
+Workflow
+Story
+Intake
+Request agreed
+done
+Intake
+done
+What happened
+We went through the request and wrote down exactly what is wanted.
+What was decided
+Request agreed
+What comes next
+Queued
+What it means for you
+Nothing has changed for you yet.
+Queued
+Work started
+done
+Queued
+done
+What happened
+The request waited until the work before it was out of the way.
+What was decided
+Work started
+What comes next
+Design triage
+What it means for you
+Nothing has changed for you yet.
+Design
+Details written
+done
+Design triage
+done
+What happened
+We judged how large the change is, to give it the right amount of design.
+What was decided
+Sized as a standard change
+What comes next
+High-level design
+What it means for you
+Small changes skip the detailed design.
+High-level design
+done
+What happened
+We worked out how the change will behave for the people using it.
+What was decided
+Approach written
+What comes next
+Design review
+What it means for you
+This is the first point where the outcome is described.
+Detailed design
+done
+What happened
+We worked out the details the approach left open.
+What was decided
+Details written
+What comes next
+Detailed design review
+What it means for you
+Nothing has changed for you yet.
+Design review
+Details approved
+done
+Design review
+done
+What happened
+A second reviewer checked the approach against what you asked for.
+What was decided
+Approach approved
+What comes next
+Detailed design
+What it means for you
+The approach is what will be built.
+Detailed design review
+done
+What happened
+A second reviewer checked the details.
+What was decided
+Details approved
+What comes next
+Plan
+What it means for you
+Nothing has changed for you yet.
+Plan
+Work split into phases
+done
+Plan
+done
+What happened
+We split the work into phases that can each be built and checked.
+What was decided
+Work split into phases
+What comes next
+Plan review
+What it means for you
+You can now see how many phases there are.
+Plan review
+Plan approved
+done
+Plan review
+done
+What happened
+A second reviewer checked that the plan covers the whole request.
+What was decided
+Plan approved
+What comes next
+Build
+What it means for you
+Building can start.
+Build
+Built in 1 phase
+done
+Build
+done
+What happened
+The change was built phase by phase. Each phase was reviewed and checked before the next.
+What was decided
+Built in 1 phase
+What comes next
+Final review
+What it means for you
+The change exists, but you cannot use it yet.
+Final review
+Ready for release
+done
+Final review
+done
+What happened
+The whole change was checked: its tests ran, and a reviewer read all of it.
+What was decided
+Change approved
+What comes next
+Preview
+What it means for you
+The change is approved as a whole.
+Preview
+done
+What happened
+A preview of the change was put up and looked at.
+What was decided
+Preview ready
+What comes next
+Integration review
+What it means for you
+The change works in a preview.
+Integration review
+done
+What happened
+We checked the change against everything that changed around it.
+What was decided
+Works with everything else
+What comes next
+Close
+What it means for you
+Nothing else was broken by it.
+Close
+done
+What happened
+The change was added to the finished work.
+What was decided
+Ready for release
+What comes next
+Done
+What it means for you
+It will be in the next release.
+Done
+Complete
+done
+Done
+done
+What happened
+The work is complete.
+What was decided
+Complete
+What it means for you
+You can use the change now.
+The request
+One failing test hides every result after it.
+Also in flight in these areas
+1
+Run all tests for one category
+Plan
+RQ-143
+
+‹ Back to Work
+Request
+RQ-149
+Keep the chat history between sessions
+Asked by
+Maria Alvarez
+on
+Dec 7
+·
+Tests and chat / Chat
+Not started
+Asked last week. Not started.
+The request
+Closing the tab loses the conversation I was testing.
+Similar requests
+1
+Keep a history of published bundles
+Released
+RQ-091
+
+‹ Back to Work
+Idea
+RQ-154
+Suggest a test from a chat
+Asked by
+Lena Fischer
+on
+Dec 2
+·
+Tests and chat / Chat
+Idea
+An idea. Nobody has asked for work on it yet.
+The request
+When a chat goes wrong, offer to save it as a test.
+
+‹ Back to Work
+Request
+RQ-155
+Make everything load faster
+Asked by
+Tom Okafor
+on
+Dec 14
+·
+No area yet
+Not started
+Asked yesterday. Not linked to an area yet.
+The request
+It all feels slow in the branch.

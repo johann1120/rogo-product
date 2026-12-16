@@ -1,0 +1,6 @@
+functionalAreas: [app-shell]
+files:
+  work/: { functionalAreas: [work-items] }
+  areas/: { functionalAreas: [areas] }
+  conversations/: { functionalAreas: [assistant] }
+  events/: { functionalAreas: [live-updates] }

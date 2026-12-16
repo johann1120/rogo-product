@@ -1,0 +1,29 @@
+functionalAreas:
+  - id: app-shell
+    name: Application shell
+    purpose: Connect to Core for the current person or use the sample, switch places and present the available actions.
+  - id: work-items
+    name: Work list and requests
+    purpose: Find and create requests, bugs and ideas, remember list choices and add notes and files.
+  - id: areas
+    name: Product areas
+    purpose: Manage the product tree and show the ancestry of each area.
+  - id: progress
+    name: Request progress
+    purpose: Show status, requests needing an answer, the workflow and its dated story.
+  - id: assistant
+    name: Conversations
+    purpose: Discuss a product, area or request privately and decide on proposed changes.
+  - id: intake
+    name: Questions and answers
+    purpose: Present and answer one batch of questions about a request.
+  - id: live-updates
+    name: Live updates
+    purpose: Keep open pages and conversations current as work changes in another view.
+  - id: verification
+    name: Build and checks
+    purpose: Check the build, imports and adapter contracts against sample data, a stand-in or a local Core site.
+  - id: shared
+    name: Shared foundations
+    purpose: Repository-wide conventions, the copied Core site client, small primitives and reusable UI.
+    crossCutting: true

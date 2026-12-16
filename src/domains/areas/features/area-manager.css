@@ -1,0 +1,24 @@
+.area-manager { max-width: 56rem; margin: var(--md) auto var(--xl) 0; }
+.area-line, .area-actions { display: flex; align-items: center; gap: var(--md); flex-wrap: wrap; }
+.area-line { justify-content: space-between; padding-block: var(--sm); gap: var(--sm); }
+.area-name { flex: 1 1 9rem; min-width: 0; }
+.area-root { border-top: 1px solid var(--rule); margin-top: var(--md); }
+.area-root .area-name { font-weight: 650; }
+.area-actions { font-size: var(--control); }
+.area-actions button { min-height: 32px; }
+.area-editor { background: var(--wash); padding: var(--md); border-radius: var(--sm); }
+.area-editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.area-editor legend { padding: 0; font-weight: 650; }
+.area-editor :is(label, .switch, .area-actions, p) { margin-top: var(--md); }
+.area-editor .switch { background: var(--rule); }
+.area-editor label { display: grid; gap: var(--xs); font-size: var(--control); max-width: 32rem; }
+.area-editor :is(input, select) {
+  border: 1px solid var(--faint); border-radius: var(--sm); width: 100%; min-width: 0;
+  padding: var(--sm); background: var(--paper);
+}
+.area-editor [role=alert] { color: var(--red); }
+.area-result { color: var(--pine); }
+@media (max-width: 560px) {
+  .area-actions { gap: var(--sm); }
+  .area-line { row-gap: 0; }
+}

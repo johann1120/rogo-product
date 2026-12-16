@@ -1,0 +1,9 @@
+.intake-questions {
+  margin-block: var(--lg);
+  padding: var(--md);
+  scroll-margin-block: var(--lg);
+  background: var(--honey);
+  border-radius: var(--sm);
+}
+.intake-questions [role=alert] { color: var(--red); margin-bottom: var(--sm); }
+.intake-questions button:disabled { opacity: .7; cursor: wait; }

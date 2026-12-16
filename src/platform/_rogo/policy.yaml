@@ -1,0 +1,6 @@
+functionalAreas: [shared]
+files:
+  shell/: { functionalAreas: [app-shell] }
+  authentication/: { functionalAreas: [app-shell] }
+  connection/: { functionalAreas: [app-shell] }
+  events/: { functionalAreas: [live-updates] }

@@ -1,0 +1,52 @@
+:root {
+  --paper: #fff;
+  --ink: #1e2420;
+  --muted: #636860;
+  --rule: #e3e5de;
+  --faint: #b6bab1;
+  --wash: #f5f5f1;
+  --sand: #f0ece5;
+  --pine: #00594a;
+  --mint: #e4efea;
+  --amber: #9a5a10;
+  --honey: #fbf2e2;
+  --red: #a2382b;
+  --shadow: 0 0 0 1px var(--rule), 0 12px 32px #1e242024;
+  --small: .85rem;
+  --control: .94rem;
+  --title: 1.85rem;
+  --xs: 4px;
+  --sm: 8px;
+  --md: 16px;
+  --lg: 24px;
+  --xl: 32px;
+  --gutter: clamp(16px, 3vw, 40px);
+  font: 15px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+:where(body, h1, h2, h3, p, ul, ol, dl, dd, blockquote) { margin: 0; }
+:where(ol, ul) { padding: 0; list-style: none; }
+:where(a) { color: inherit; text-underline-offset: .2em; }
+:where(button, input, select) { font: inherit; color: inherit; }
+:where(button) { background: transparent; padding: 0; border: 0; text-align: left; cursor: pointer; }
+:where(button, a, input, select):focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; }
+.title { font-size: var(--title); line-height: 1.2; font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
+.muted { color: var(--muted); }
+.text-action { color: var(--pine); text-decoration: underline; text-underline-offset: .2em; }
+.primary { border-radius: var(--sm); background: var(--pine); color: var(--paper); padding: var(--sm) var(--md); text-decoration: none; font-weight: 600; }
+.freshness { display: block; color: var(--amber); font-size: var(--small); margin-block: var(--sm); white-space: normal; }
+
+:where(textarea) { font: inherit; color: inherit; resize: vertical; }
+:where(summary, textarea):focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; }
+:where(button:disabled) { opacity: .6; cursor: wait; }
+.editor { display: grid; gap: var(--md); justify-items: start; min-width: 0; }
+.editor label { display: grid; gap: var(--xs); width: 100%; min-width: 0; font-weight: 550; }
+.editor :is(textarea, select, input:not([type=checkbox])) { width: 100%; min-width: 0; padding: 10px; font-weight: 400; background: var(--paper); border-radius: var(--sm); border: 1px solid var(--faint); }
+.editor input[type=file] { font-size: var(--small); }
+.updates { display: grid; gap: var(--sm); margin-top: var(--md); }
+.updates .editor { font-size: var(--control); border-top: 1px solid var(--rule); margin-top: var(--sm); padding-top: var(--md); gap: var(--xs); }
+[role=alert] { color: var(--red); }

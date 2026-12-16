@@ -1,0 +1,7 @@
+.question-fields fieldset { border: 0; min-width: 0; margin: 0 0 var(--md); padding: 0; }
+.question-fields legend { padding: 0; margin-bottom: var(--xs); font-weight: 600; }
+.question-fields label { display: flex; gap: var(--sm); align-items: center; cursor: pointer; padding-block: var(--sm); }
+.question-fields input { accent-color: var(--pine); margin: 0; width: var(--md); height: var(--md); flex-shrink: 0; }
+.question-fields small { display: block; color: var(--muted); }
+.question-fields textarea { font: inherit; display: block; width: 100%; min-width: 0; resize: vertical; padding: var(--sm); border: 1px solid var(--rule); border-radius: var(--sm); }
+.question-fields p { margin-bottom: var(--sm); }
