@@ -7,6 +7,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { boundaries } from '../tools/boundaries.mjs';
 
 const imports = [
+  ['adapters-by-composition', 'src/app/routes', '@/domains/areas/core/ports/areas', '@/domains/areas/infrastructure/sample'],
   ['connection-by-app', 'src/platform/authentication', './current-person', '@/platform/connection/connection'],
   ['places-by-resolver', 'src/app/routes', '@/app/resolve', '@/app/core-place'],
   ['assistant-by-composition', 'src/domains/work-items/features', '../core/ports/work', '@/domains/assistant/core/ports/assistant'],
@@ -16,13 +17,14 @@ const imports = [
   ['server-sample-state', 'src/app/routes', '@/app/resolve', '@/app/sample-state'],
   ['events-use-port', 'src/platform/shell', '@/platform/events/port', '@/platform/events/sample'],
   ['app-is-entry', 'src/platform/shell', '@/shared/ui/brand', '@/app/page'],
-  ['only-app-selects-clients', 'src/domains/ideas/features', '@/shared/ui/brand', '@clients/default/config'],
+  ['only-app-selects-clients', 'src/domains/work-items/features', '@/shared/ui/brand', '@clients/default/config'],
+  ['independent-customers', 'clients/example/customers/a', './theme', '../b/theme'],
   ['independent-clients', 'clients/example', './theme', '../other/theme'],
   ['core-api-by-adapters', 'src/domains/work-items/features', '../core/ports/work', '@/shared/core-api/index'],
   ['shared-is-independent', 'src/shared/ui', '../primitives/text', '../../platform/shell/menu'],
   ['primitives-have-no-ui', 'src/shared/primitives', './text', '../ui/brand'],
-  ['domain-internals', 'src/domains/ideas/features', '@/domains/areas/core/ports/read', '@/domains/areas/core/services/read'],
-  ['public-domain-ports', 'clients/example', '@/domains/ideas/core/ports/read', '@/domains/ideas/features/list'],
+  ['domain-internals', 'src/domains/work-items/features', '@/domains/areas/core/ports/read', '@/domains/areas/core/services/read'],
+  ['public-domain-ports', 'clients/example', '@/domains/work-items/core/ports/read', '@/domains/work-items/features/list'],
   ['platform-contracts', 'clients/example', '@/platform/customization/contracts/theme', '@/platform/customization/resolver/theme'],
   ['inward-core', 'src/domains/intake/core/services', '../ports/read', '../../infrastructure/api/read'],
   ['features-use-ports', 'src/domains/intake/features', '../core/ports/read', '../infrastructure/api/read'],
@@ -43,6 +45,8 @@ const fixtures = imports.flatMap(([rule, folder, allowed, denied]) =>
 );
 
 fixtures.push({
+  source: 'src/proxy.ts', specifier: '@/platform/connection/host', expected: [],
+}, {
   source: 'src/app/sample-place.ts', specifier: '@/app/sample-state', expected: [],
 }, {
   source: 'src/app/resolve.ts', specifier: '@/app/sample-place', expected: [],
@@ -67,7 +71,11 @@ fixtures.push({
   specifier: '@/shared/core-api/index',
   expected: ['core-api-by-adapters'],
 }, {
-  source: 'src/app/assemble.ts',
+  source: 'src/app/assemble.ts', specifier: '@clients/default/config', expected: ['only-app-selects-clients'],
+}, {
+  source: 'src/domains/work-items/core/ports/extensions.ts', specifier: '@/platform/customization/contracts/types', expected: [],
+}, {
+  source: 'src/app/extensions.ts',
   specifier: '@clients/default/config',
   expected: [],
 });

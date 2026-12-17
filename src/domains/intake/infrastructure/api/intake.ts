@@ -1,7 +1,7 @@
 import type { SiteApi, SiteRequestQuestions } from '@/shared/core-api';
 import type { Batch, Intake } from '../../core/ports/intake';
 
-type Place = { productId: string; projectId: string | null; can: { canAnswerQuestions: boolean } };
+type Place = { productId: string; can: { canAnswerQuestions: boolean } };
 
 function batch({ version, questions }: SiteRequestQuestions): Batch | null {
   if (!questions.length) return null;
@@ -14,8 +14,8 @@ function batch({ version, questions }: SiteRequestQuestions): Batch | null {
   };
 }
 
-export function apiIntake(call: SiteApi['call'], { productId, projectId, can }: Place): Intake {
-  const request = (id: string) => ({ params: { productId, id }, query: { project: projectId ?? undefined } });
+export function apiIntake(call: SiteApi['call'], { productId, can }: Place): Intake {
+  const request = (id: string) => ({ params: { productId, id }, query: {} });
   return {
     async read(id) {
       if (!can.canAnswerQuestions) return null;

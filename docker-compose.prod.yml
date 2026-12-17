@@ -1,0 +1,48 @@
+name: ${ROGO_PROJECT:?Set a unique project name}
+services:
+  product:
+    image: rogo-product:${RELEASE_TAG:?Set the customer release tag}
+    build:
+      context: .
+      args:
+        CUSTOMER: ${CUSTOMER:-}
+    restart: unless-stopped
+    network_mode: service:tailnet
+    depends_on:
+      - tailnet
+    environment:
+      PRODUCT_HOSTED: "1"
+      PRODUCT_DATA: core
+      PRODUCT_HOST: ${PRODUCT_HOST:?Set the accepted host}
+      PRODUCT_CUSTOMER: ${PRODUCT_CUSTOMER:?Set the Core site name}
+      CORE_API_URL: ${CORE_API_URL:?Set the Core origin}
+      CORE_CLIENT_CERT_FILE: /run/site/client.crt
+      CORE_CLIENT_KEY_FILE: /run/site/client.key
+      CORE_CA_FILE: /run/site/ca.crt
+    volumes:
+      - ${SITE_CREDENTIALS:?Set the credential directory}:/run/site:ro
+  tailnet:
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun:/dev/net/tun]
+    environment:
+      TS_AUTHKEY: ${PRODUCT_TS_AUTHKEY:?Set the Product Tailscale key}
+      TS_HOSTNAME: ${ROGO_PROJECT}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_AUTH_ONCE: "true"
+    ports:
+      - "127.0.0.1:${PORT:-19640}:3000"
+    volumes:
+      - tailnet:/var/lib/tailscale
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set the Cloudflare tunnel token}
+    depends_on:
+      - product
+volumes:
+  tailnet:

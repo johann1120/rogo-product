@@ -4,7 +4,7 @@ import { createAreaState } from '@/domains/areas/infrastructure/sample';
 import { createIntakeState } from '@/domains/intake/infrastructure/sample';
 import { requests } from '@/domains/work-items/infrastructure/requests';
 import { fromSeed, type RecordItem } from '@/domains/work-items/infrastructure/sample';
-import { histories, twoWorkflows, type History } from '@/domains/progress/infrastructure/history';
+import { histories, statementHistory, twoWorkflows, type History } from '@/domains/progress/infrastructure/history';
 import { eventLog } from '@/platform/events/sample';
 import type { Receipts } from '@/shared/primitives/operations';
 
@@ -12,28 +12,31 @@ function productState(productId: string) {
   const items: RecordItem[] = [];
   const history = new Map<string, History | History[]>();
   if (productId === 'visuals') {
-    items.push(...requests.map(item => fromSeed(item, 'studio')), fromSeed({
+    items.push(...requests.map(fromSeed), fromSeed({
       id: 'archived', title: 'Rounded amounts', kind: 'Request', text: 'Round statements to cents.',
       creator: null, areas: [], asked: '2026-05-01', attachments: [],
-    }, 'studio'));
+    }));
     for (const [id, entry] of Object.entries(histories)) history.set(id, entry);
+    history.set('RQ-156', statementHistory);
     history.set('archived', { started: '2026-05-01', changed: '2026-05-30', at: 'done', summary: 'Completed in May.' });
   }
   if (productId === 'catalog') {
     items.push(fromSeed({ id: 'languages', title: 'Offer a language choice', kind: 'Request', creator: null,
-      text: 'Let each reader choose their preferred language.', areas: [], asked: '2026-12-01', attachments: [] }, 'library'));
+      text: 'Let each reader choose their preferred language.', areas: [], asked: '2026-12-01', attachments: [] }));
     history.set('languages', twoWorkflows);
   }
   return {
     items, history, areas: createAreaState(), intake: createIntakeState(),
     files: new Map<string, Uint8Array<ArrayBuffer>>(),
     events: eventLog(),
-    nextNumber: 156,
+    nextNumber: 157,
   };
 }
 
+const seed = JSON.stringify([requests, histories, statementHistory, twoWorkflows]);
+
 function fresh() {
-  return { remembered: new Map<string, PlaceId>(), assistantState: createAssistantState(), products: new Map<string, ReturnType<typeof productState>>(), receipts: new Map() as Receipts };
+  return { seed, remembered: new Map<string, PlaceId>(), assistantState: createAssistantState(), products: new Map<string, ReturnType<typeof productState>>(), receipts: new Map() as Receipts };
 }
 
 const server = globalThis as typeof globalThis & { productSample?: ReturnType<typeof fresh> };
@@ -43,6 +46,7 @@ export function resetSample() {
 }
 
 function site() {
+  if (server.productSample?.seed !== seed) resetSample();
   return server.productSample ??= fresh();
 }
 

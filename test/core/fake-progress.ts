@@ -19,8 +19,22 @@ export function status(station: SiteStationId | null, at: string): SiteStatus {
   };
 }
 
+export function multipartStatus(at: string): SiteStatus {
+  const waiting: SiteStatus = { ...status('queued', at), label: 'Waiting', waitingOn: 'delivery',
+    sentence: 'The download needs the monthly totals first.' };
+  return { ...waiting, parts: [
+    { id: 'totals', title: 'Calculate monthly totals', waitsFor: [], ended: [], status: status('build', at) },
+    { id: 'download', title: 'Download a statement', waitsFor: ['totals'], ended: [], status: waiting },
+  ] };
+}
+
 export function workflow(shown: SiteStatus): SiteWorkflow {
   const { computedAt, released, upToDate } = shown;
+  if (shown.parts) return {
+    computedAt, upToDate,
+    changes: shown.parts.flatMap(({ id: partId, title, waitsFor, ended, status }) =>
+      workflow(status).changes.map(change => ({ ...change, partId, title, waitsFor, ended }))),
+  };
   const design = {
     name: 'High-level design', outcome: 'done' as const,
     happened: 'The design was reviewed.', decided: 'The rate gets smaller on a narrow card. It is never shortened or wrapped.',

@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { apiIntake } from '@/domains/intake/infrastructure/api/intake';
 import { createSiteApi, siteRequestQuestionSchema } from '@/shared/core-api';
 
-const place = { productId: 'p', projectId: 's', can: { canAnswerQuestions: true } };
+const place = { productId: 'p', can: { canAnswerQuestions: true } };
 const version = 'batch-1';
 const answer = {
   operationId: 'first-attempt', version,
@@ -39,11 +39,11 @@ it('maps both question sources and choice details, and submits one versioned bat
   const intake = apiIntake(call, place);
   expect(await intake.read('r')).toStrictEqual({ version, questions });
   await intake.answer('r', answer);
-  await apiIntake(call, { ...place, projectId: null }).read('r');
+  await apiIntake(call, { ...place }).read('r');
   const path = 'https://core.test/site/v1/products/p/requests/r/questions';
   expect(calls).toEqual([
-    ['GET', path + '?project=s', undefined],
-    ['POST', path + '/answers?project=s', { opId: answer.operationId, version, answers: answer.answers }],
+    ['GET', path, undefined],
+    ['POST', path + '/answers', { opId: answer.operationId, version, answers: answer.answers }],
     ['GET', path, undefined],
   ]);
 });

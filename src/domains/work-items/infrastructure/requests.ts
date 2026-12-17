@@ -86,7 +86,7 @@ export const requests: Seed[] = [
     text: "Three is not enough for savings accounts.", attachments: [],
   },
   {
-    id: 'RQ-152', title: "Highlight the best value in compare", kind: 'Idea',
+    id: 'RQ-152', title: "Highlight the best value in compare", kind: 'Request',
     creator: people.p3, areas: ["compare"], asked: '2026-12-08',
     text: "Mark the highest rate or lowest fee in each row.", attachments: [],
   },
@@ -111,7 +111,7 @@ export const requests: Seed[] = [
     text: "Cards swap too fast to follow while talking.", attachments: [],
   },
   {
-    id: 'RQ-153', title: "Animate the rate when it changes", kind: 'Idea',
+    id: 'RQ-153', title: "Animate the rate when it changes", kind: 'Request',
     creator: people.p4, areas: ["motion"], asked: '2026-12-03',
     text: "Draw the eye to the rate when a different product is shown.", attachments: [],
   },
@@ -201,7 +201,7 @@ export const requests: Seed[] = [
     text: "Closing the tab loses the conversation I was testing.", attachments: [],
   },
   {
-    id: 'RQ-154', title: "Suggest a test from a chat", kind: 'Idea',
+    id: 'RQ-154', title: "Suggest a test from a chat", kind: 'Request',
     creator: people.p5, areas: ["chat"], asked: '2026-12-02',
     text: "When a chat goes wrong, offer to save it as a test.", attachments: [],
   },
@@ -209,5 +209,9 @@ export const requests: Seed[] = [
     id: 'RQ-155', title: "Make everything load faster", kind: 'Request',
     creator: people.p3, areas: [], asked: '2026-12-14',
     text: "It all feels slow in the branch.", attachments: [],
+  },
+  {
+    id: 'RQ-156', title: 'Export monthly statements', kind: 'Request', creator: null,
+    text: 'Download a statement for each month.', areas: [], asked: '2026-12-12', attachments: [],
   },
 ];

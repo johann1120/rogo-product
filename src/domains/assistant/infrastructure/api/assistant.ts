@@ -3,6 +3,7 @@ import type {
 } from '@/shared/core-api';
 import { SiteError } from '@/shared/primitives/errors';
 import type { Assistant, Reply, Subject, Thread, Turn } from '../../core/ports/assistant';
+import { proposalSummary } from '../../core/services/proposals';
 
 const states: Record<SiteConversationState, Thread['state']> = {
   thinking: 'Thinking', working: 'Working', waiting_for_you: 'Waiting for you', ended: 'Ended',
@@ -30,12 +31,12 @@ type Events = { [Event in SiteConversationEvent as Event['type']]: Event };
 type Content = Omit<Turn, 'sequence'>;
 const contents: { [K in keyof Events]: (event: Events[K]) => Content | undefined } = {
   message: ({ text }) => ({ message: { author: 'You', text } }),
-  answer: ({ text }) => ({ message: { author: 'Agent', text } }),
+  answer: ({ text, comparison }) => comparison ? { comparison } : { message: { author: 'Agent', text } },
   image: ({ fileId, label }) => ({ images: [{ fileId, label }] }),
   question: ({ id, questions }) => ({ question: { id, questions } }),
   'question.answered': ({ id, answers, complete }) => ({ answered: { id, answers: answers.flatMap(answerOf), complete } }),
   proposal: ({ id, summary, reason, before, after }) => ({
-    proposal: { id, summary, reason, before, after, status: 'pending', canUndo: false },
+    proposal: { id, ...proposalSummary(summary), reason, before, after, status: 'pending', canUndo: false },
   }),
   'proposal.decided': ({ id, outcome }) => ({ decision: { id, outcome } }),
   'proposal.undoable': ({ id }) => ({ undoable: id }),

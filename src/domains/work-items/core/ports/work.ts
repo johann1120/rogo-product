@@ -5,13 +5,13 @@ export type Summary = {
   id: string;
   number: string | null;
   title: string;
-  kind: 'Bug' | 'Request' | 'Idea';
+  kind: 'Bug' | 'Request';
   status: Status;
 };
 export type Row = Summary & {
+  version?: string;
   creator: Creator | null;
   areas: string[];
-  projectId: string;
   asked: string;
   text: string;
   expected?: string;
@@ -23,7 +23,7 @@ export type Related = { similar: Summary[]; nearby: Summary[] };
 export type WorkPage = { rows: Row[]; olderDone: string | null };
 
 export interface Work {
-  similar(text: string, projectId: string): Promise<Summary[]>;
+  similar(text: string): Promise<Summary[]>;
   list(before?: string): Promise<WorkPage>;
   request(id: string): Promise<RequestItem>;
   related(ids: string[]): Promise<Record<string, Related>>;

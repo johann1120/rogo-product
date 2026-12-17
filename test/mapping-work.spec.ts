@@ -8,8 +8,8 @@ import {
 import { status } from './core/fake-progress';
 
 const at = '2026-12-01T09:00:00Z';
-const place = { productId: 'cards', projectId: 'web', projects: [{ projectId: 'web' }] };
-const product = { ...place, projectId: null, projects: [...place.projects, { projectId: 'app' }] };
+const place = { productId: 'cards' };
+const product = place;
 const one: SiteRequest = {
   id: crypto.randomUUID(), kind: 'bug', number: 'B-3', title: 'Missing rate', text: 'The rate is cut off.',
   expected: 'See the full rate.', severity: 'high', createdBy: { id: 'a', name: 'Ada', me: true },
@@ -31,31 +31,31 @@ function client(...replies: unknown[]) {
   return { call, urls, bodies };
 }
 
-it('maps every kind, both unknown author ids and a numberless idea in the first applicable project', async () => {
-  const requests = siteRequestKindSchema.options.map((kind, i) => ({
+it('filters legacy ideas and maps both unknown author ids', async () => {
+  const requests = [...siteRequestKindSchema.options, 'request' as const].map((kind, i) => ({
     ...one, kind, number: kind === 'idea' ? null : one.number,
     createdBy: i === 0 ? one.createdBy : { id: i === 1 ? 'unknown' : 'unknown-a123456789012345', name: 'Unknown', me: false },
   }));
   const { call, urls } = client({ requests, olderDone: null });
   const { rows } = await apiWork(call, product, mapStatus).list();
-  expect(rows.map(row => row.kind)).toEqual(['Request', 'Bug', 'Idea']);
+  expect(rows.map(row => row.kind)).toEqual(['Request', 'Bug', 'Request']);
   expect(rows.map(row => row.creator)).toEqual([{ id: 'a', me: true, name: 'You' }, null, null]);
-  expect(rows[2]).toMatchObject({ number: null, projectId: 'app', areas: ['rates'], asked: at });
+  expect(rows[2]).toMatchObject({ number: one.number, areas: ['rates'], asked: at });
   expect(urls[0]?.search).toBe('');
 });
 
-it('keeps bug expectations, notes and files and prefers the selected project for every Core severity', async () => {
+it('keeps bug expectations, notes and files for every Core severity', async () => {
   const notes = [{ id: 'n', text: 'Fixed', createdBy: one.createdBy, createdAt: at }];
   const files = [{ id: 'f', name: 'one.png', contentType: 'image/png', bytes: 3, createdAt: at }];
   expect(siteSeveritySchema.options).toEqual(['critical', 'high', 'medium', 'low']);
   for (const severity of siteSeveritySchema.options) {
     const { call, urls } = client({ ...one, severity, notes, files });
     expect(await apiWork(call, place, mapStatus).request(one.id)).toMatchObject({
-      id: one.id, kind: 'Bug', projectId: 'web', expected: one.expected, text: one.text, notes, files,
+      id: one.id, kind: 'Bug', expected: one.expected, text: one.text, notes, files,
       status: { current: 'Design review' },
     });
     expect(urls[0]?.pathname).toBe('/site/v1/products/cards/requests/' + one.id);
-    expect(urls[0]?.search).toBe('?project=web');
+    expect(urls[0]?.search).toBe('');
   }
 });
 
@@ -74,7 +74,7 @@ it('reads two older pages in order with exactly one before prefix on each cursor
   expect([...first.rows, ...second.rows].map(row => row.id)).toEqual(['first', 'second']);
   expect(second.olderDone).toBeNull();
   expect(urls.map(url => url.searchParams.get('done'))).toEqual([null, 'before:a_b-c', 'before:next']);
-  expect(urls.every(url => url.searchParams.get('project') === 'web')).toBe(true);
+  expect(urls.every(url => url.searchParams.get('project') === null)).toBe(true);
 });
 
 it('sorts an unknown change date after dated work without using a computed time instead', async () => {
@@ -84,16 +84,15 @@ it('sorts an unknown change date after dated work without using a computed time 
   expect(rows.sort(compareRows).map(row => row.id)).toEqual([one.id, 'undated']);
 });
 
-it('limits similar reads to the chosen project and returns only summaries with a status', async () => {
+it('reads similar requests across the product and returns only summaries with a status', async () => {
   const match = { ...one, reason: 'Same area' };
   const { call, urls } = client({ similar: [match, { ...match, id: 'old', status: undefined }] });
   const work = apiWork(call, product, mapStatus);
-  expect(await work.similar('Rate & fee', 'app')).toEqual([{
+  expect(await work.similar('Rate & fee')).toEqual([{
     id: one.id, title: one.title, number: one.number, kind: 'Bug', status: mapStatus(one.status),
   }]);
   expect(urls[0]?.pathname).toBe('/site/v1/products/cards/requests/similar');
-  expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ project: 'app', text: 'Rate & fee' });
-  expect(await work.similar('Rate', 'private')).toEqual([]);
+  expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ text: 'Rate & fee' });
   expect(urls).toHaveLength(1);
 });
 
@@ -109,7 +108,7 @@ it('keeps the first occurrence across both lists and leaves missing ids absent',
   expect(related[one.id]!.similar.map(row => row.id)).toEqual(['match']);
   expect(related[one.id]!.nearby.map(row => row.id)).toEqual(['nearby']);
   expect(bodies).toEqual([{ ids }]);
-  expect(urls.map(url => url.search)).toEqual(['?project=web']);
+  expect(urls.map(url => url.search)).toEqual(['']);
 });
 
 it('never sends an empty or oversized batch and never splits the caller’s batch', async () => {

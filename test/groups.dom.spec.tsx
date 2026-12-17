@@ -21,7 +21,7 @@ it('shows each chosen location, counts a shared request once and folds only one 
 it('includes work without an area and repeats a request in both matching sub-areas', async () => {
   await renderList();
   expect(screen.getAllByText('RQ-151')).toHaveLength(2);
-  await userEvent.click(screen.getByRole('button', { name: 'All 36' }));
+  await userEvent.click(screen.getByRole('button', { name: 'All 37' }));
   expect(screen.getByRole('button', { name: /No area yet/ })).toBeTruthy();
   expect(screen.getByText('RQ-155')).toBeTruthy();
 });

@@ -6,11 +6,12 @@ export type Draft = {
   text: string;
   expected?: string;
   areas: string[];
-  projectId: string;
 };
+export type Edit = Pick<Draft, 'title' | 'text' | 'areas'> & { version: string };
 export type Upload = { name: string; contentType: string; data: Uint8Array<ArrayBuffer> };
 
 export interface WorkWrites {
+  edit(operationId: string, id: string, input: Edit): Promise<void>;
   create(operationId: string, draft: Draft): Promise<string>;
   note(operationId: string, id: string, text: string): Promise<Note>;
   attach(operationId: string, id: string, file: Upload): Promise<Attachment>;

@@ -9,11 +9,10 @@ export function personContract({ connect, ids }: Fixture<'identity'>) {
     const product = current.places.find(place => place.productId === ids.product)!;
     expect(product.name).toBeTruthy();
     expect(Object.keys(product.can)).toHaveLength(7);
-    expect(product.projects.find(p => p.projectId === ids.project)?.can).toBeTruthy();
     expect(await identity.current()).toEqual(current);
-    const remembered = { productId: ids.product, projectId: ids.project };
+    const remembered = { productId: ids.product };
     await identity.remember(remembered);
     expect((await identity.current()).lastPlace).toEqual(remembered);
-    await expect(identity.remember({ productId: ids.missing, projectId: null })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(identity.remember({ productId: ids.missing })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 }

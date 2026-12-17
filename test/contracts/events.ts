@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import type { Fixture } from './fixture';
 
 export function eventsContract({ ids, connect, emit }: Fixture<'cursor' | 'events'>) {
-  it('delivers a change in its own project once and advances the cursor', async () => {
+  it('delivers a change in its own product once and advances the cursor', async () => {
     const { events, cursor } = await connect();
-    const elsewhere = await connect('requester', ids.otherProject);
+    await expect(connect('requester', ids.missing)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await emit();
     const page = await events.after(cursor);
     expect(page.reread).toBe(false);
@@ -12,7 +12,6 @@ export function eventsContract({ ids, connect, emit }: Fixture<'cursor' | 'event
     const change = { type: 'request.changed', id: ids.request };
     expect(page.events).toContainEqual(change);
     expect((await events.after(page.cursor)).events).not.toContainEqual(change);
-    expect((await elsewhere.events.after(elsewhere.cursor)).events).not.toContainEqual(change);
   });
 
   it('asks the caller to re-read after a cursor from another epoch', async () => {

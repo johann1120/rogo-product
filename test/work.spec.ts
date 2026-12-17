@@ -11,7 +11,7 @@ const leaf = { ...unassigned, id: 'c', name: 'Leaf', ancestors: ['a', 'b'] };
 const other = { ...unassigned, id: 'z', name: 'Last', ancestors: [] };
 const tree = [root, child, leaf, { ...leaf, id: 'd' }, { ...child, id: 'e' }, other];
 const row: Row = {
-  id: '1', number: null, projectId: 'x', title: 'New rate', creator: { id: '1', name: 'Alex', me: true }, kind: 'Bug', areas: ['c', 'z'],
+  id: '1', number: null, title: 'New rate', creator: { id: '1', name: 'Alex', me: true }, kind: 'Bug', areas: ['c', 'z'],
   asked: '', text: 'Long name', 
   status: { waitingOn: null, bucket: 'flight', label: 'Ready', current: null, summary: '', changed: '', states: [], computedAt: "", behind: false, released: false },
 };

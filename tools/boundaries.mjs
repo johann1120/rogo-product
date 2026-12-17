@@ -5,8 +5,13 @@ const platformContracts = '^src/platform/customization/contracts/';
 
 export const boundaries = [
   {
+    name: 'adapters-by-composition',
+    from: { path: '^src/app/(?!(?:core-place|sample-place|sample-state|conversation)[.]ts$)' },
+    to: { path: domains + '[^/]+/infrastructure/' },
+  },
+  {
     name: 'connection-by-app',
-    from: { path: '^(src/(?!app/|platform/connection/)|clients/)' },
+    from: { path: '^(src/(?!app/|proxy[.]ts$|platform/connection/)|clients/)' },
     to: { path: '^src/platform/connection/' },
   },
   {
@@ -51,8 +56,13 @@ export const boundaries = [
   },
   {
     name: 'only-app-selects-clients',
-    from: { path: '^src/(?!app/)' },
+    from: { path: '^src/(?!app/extensions[.]ts$)' },
     to: { path: '^clients/' },
+  },
+  {
+    name: 'independent-customers',
+    from: { path: '^clients/([^/]+/customers/[^/]+)/' },
+    to: { path: '^clients/[^/]+/customers/', pathNot: '^clients/$1/' },
   },
   {
     name: 'independent-clients',
@@ -92,7 +102,7 @@ export const boundaries = [
   {
     name: 'inward-core',
     from: { path: domain + 'core/' },
-    to: { path: '^src/(domains/$1/(features|infrastructure)|shared/ui|platform)/' },
+    to: { path: '^src/(domains/$1/(features|infrastructure)|shared/ui|platform)/', pathNot: platformContracts },
   },
   {
     name: 'features-use-ports',

@@ -4,7 +4,7 @@ functionalAreas:
     purpose: Connect to Core for the current person or use the sample, switch places and present the available actions.
   - id: work-items
     name: Work list and requests
-    purpose: Find and create requests, bugs and ideas, remember list choices and add notes and files.
+    purpose: Find and create requests and bugs, remember list choices and add notes and files.
   - id: areas
     name: Product areas
     purpose: Manage the product tree and show the ancestry of each area.

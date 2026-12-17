@@ -1,3 +1,4 @@
+import { extensions } from '@/app/extensions';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { Shell } from '@/platform/shell/shell';
 
 it('links back to Work, shows the current place and has one footer', async () => {
   const { place, me } = await resolvePlace();
-  render(<Shell place={place} me={me} change={async () => {}}>Work</Shell>);
+  render(<Shell {...extensions(place)} place={place} me={me} change={async () => {}}>Work</Shell>);
   expect(screen.getByRole('contentinfo').textContent).toBe('© Shyfox AI LLC');
   expect(screen.getByRole('link', { name: 'Rogo Product' }).getAttribute('href')).toBe('/visuals/work');
   const user = userEvent.setup();

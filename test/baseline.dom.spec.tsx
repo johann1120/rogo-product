@@ -1,8 +1,10 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { listSource } from '@/app/resolve';
 import { renderList } from './list-fixture';
 import { requestView } from '@/app/request-view';
 import { render } from '@testing-library/react';
+
+vi.mock('@/domains/work-items/infrastructure/requests', () => import('./original-requests'));
 
 function copy(view: Awaited<ReturnType<typeof renderList>>) {
   const walker = document.createTreeWalker(view.container, NodeFilter.SHOW_TEXT);

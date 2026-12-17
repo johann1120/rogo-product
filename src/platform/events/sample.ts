@@ -10,7 +10,7 @@ export function eventLog(capacity = 128) {
     if (entries.length > capacity) entries.shift();
     cursor++;
   }
-  function forPlace(key: string, projects: string[], person: string, canTalk: boolean): PlaceEvents {
+  function forPlace(key: string, person: string, canTalk: boolean): PlaceEvents {
     return {
       async after(after) {
         const start = cursor - entries.length;
@@ -20,7 +20,7 @@ export function eventLog(capacity = 128) {
         }
         const events = entries.slice(position - start).filter(entry => entry.person !== undefined
           ? canTalk && entry.person === person && entry.scope === key
-          : entry.scope === undefined || projects.includes(entry.scope)).map(entry => entry.change);
+          : entry.scope === undefined || entry.scope === key).map(entry => entry.change);
         return { cursor: String(cursor), reread: false, events };
       },
     };

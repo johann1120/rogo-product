@@ -1,5 +1,10 @@
-.with-chat[data-open=true] { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 455px); }
+.with-chat { --chat-width: min(var(--chat, clamp(340px, 31vw, 455px)), calc(100vw - 400px)); }
+.with-chat[data-open=true] { display: grid; grid-template-columns: minmax(0, 1fr) var(--chat-width); }
 .conversation { position: sticky; top: 0; height: 100dvh; min-width: 0; border-left: 1px solid var(--rule); background: var(--paper); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow-wrap: anywhere; }
+.chat-resize { position: absolute; inset: 0 auto 0 -6px; z-index: 1; width: 12px; cursor: col-resize; touch-action: none; }
+.chat-resize::after { content: ""; position: absolute; inset: 0 auto 0 5px; width: 2px; background: transparent; transition: background .12s; }
+.chat-resize:is(:hover, :focus-visible, [data-active=true])::after { background: var(--pine); }
+.chat-resize:focus-visible { outline: none; }
 .conversation header, .conversation footer { display: grid; gap: var(--sm); padding: var(--md); min-width: 0; }
 .conversation header { border-bottom: 1px solid var(--rule); }
 .conversation header button { font-size: 1.6rem; padding-inline: var(--sm); }
@@ -17,12 +22,15 @@
 .agent-question fieldset { margin-bottom: var(--xs); }
 .proposal p { white-space: pre-wrap; }
 .proposal { border: 1px solid var(--rule); border-left: 3px solid var(--pine); border-radius: var(--sm); padding: var(--md); font-size: var(--control); }
+.proposal ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sm); }
+.proposal li::marker { color: var(--pine); }
+.proposal li p { color: var(--muted); font-size: var(--small); }
 .proposal strong { font-size: 1rem; }
 .comparison { display: flex; gap: var(--sm); }
 .comparison figure { flex: 1; min-width: 0; margin: 0; font-size: var(--small); color: var(--muted); }
 .comparison img { width: 100%; height: auto; }
 .area-talk { float: right; }
-.with-chat[data-open=true] .preview { right: clamp(340px, 31vw, 455px); }
+.with-chat[data-open=true] .preview { right: var(--chat-width); }
 @media (max-width: 1100px) {
   .with-chat[data-open=true] .preview { right: 0; }
 }
@@ -31,6 +39,7 @@
 @media (max-width: 1100px) {
   .with-chat[data-open=true] { grid-template-columns: minmax(0, 1fr); }
   .conversation { position: fixed; inset: auto 0 0; z-index: 14; height: 78dvh; border: none; box-shadow: var(--shadow); }
+  .chat-resize { display: none; }
   .with-chat[data-open=true] > div { padding-bottom: 78dvh; }
   .conversation header, .conversation footer { padding-block: var(--sm); }
 }

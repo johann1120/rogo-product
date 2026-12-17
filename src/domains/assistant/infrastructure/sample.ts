@@ -102,7 +102,7 @@ export function sampleAssistant(options: Options): Assistant {
         }
         effect.requestId = options.create(effect.suggestion, session.thread.subject);
         append(session, { state, decision: { id: proposalId, outcome: 'accepted' } });
-        if (effect.suggestion.kind === 'Idea') append(session, { state, undoable: proposalId });
+        append(session, { state, undoable: proposalId });
       });
     };
   }

@@ -1,3 +1,4 @@
+import { ScreenComparison } from './screen-comparison';
 import { QuestionFields, readAnswers } from '@/shared/ui/question-fields';
 import { proposalsOf } from '../core/services/proposals';
 import { openQuestion } from '../core/services/conversation';
@@ -11,6 +12,12 @@ function Card({ proposal, respond, busy, ended }: Controls & { proposal: Proposa
   return <section className="proposal" aria-label={proposal.summary}>
     <strong>{proposal.summary}</strong>
     {proposal.reason && <p>{proposal.reason}</p>}
+    {proposal.parts?.length ? <ul aria-label="Request parts">
+      {proposal.parts.map(({ title, waitsFor }, index) => <li key={index}>
+        <b>{title}</b>
+        {waitsFor.length > 0 && <p>Waits for {waitsFor.join(', ')}</p>}
+      </li>)}
+    </ul> : null}
     {proposal.before && <p><b>Before</b> {proposal.before}</p>}
     {proposal.after && <p><b>After</b> {proposal.after}</p>}
     {proposal.status === 'failed' && <p>Couldn’t apply this change.</p>}
@@ -32,7 +39,7 @@ export function Transcript({ events, base, ...controls }: Controls & { events: T
   const proposals = proposalsOf(events);
   const questions = new Map(events.flatMap(turn => turn.question ? [[turn.question.id, turn.question] as const] : []));
   const shown = new Set<string>();
-  return events.map(({ sequence, message, question, answered, images, proposal }) => {
+  return events.map(({ sequence, message, question, answered, comparison, images, proposal }) => {
     const current = proposal && !shown.has(proposal.id) && proposals.get(proposal.id);
     if (proposal) shown.add(proposal.id);
     return <div key={sequence}>
@@ -53,6 +60,7 @@ export function Transcript({ events, base, ...controls }: Controls & { events: T
           return answer.text ?? choice?.label ?? 'Answer sent';
         }).join('\n')}
       </p>}
+      {comparison && <ScreenComparison view={comparison} />}
       {images && <div className="comparison">{images.map(({ fileId, label }) => <figure key={fileId}>
         <img src={base + encodeURIComponent(fileId)} width="240" height="172" alt={label} />
         <figcaption>{label}</figcaption>

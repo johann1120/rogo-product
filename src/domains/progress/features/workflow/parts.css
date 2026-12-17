@@ -1,0 +1,7 @@
+.request-parts { margin-block: var(--lg); border-bottom: 1px solid var(--rule); }
+.request-parts > section { border-top: 1px solid var(--rule); padding-block: var(--md); overflow-wrap: anywhere; }
+.request-parts header { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--xs) var(--md); justify-content: space-between; }
+.request-parts header h2 { margin: 0; font-size: 1rem; color: var(--ink); }
+.request-parts header strong { color: var(--pine); font-size: var(--control); font-weight: 600; }
+.request-parts p { color: var(--muted); margin-top: var(--xs); }
+.request-parts > section > details > summary { color: var(--pine); font-size: var(--control); cursor: pointer; padding-block: var(--sm); }

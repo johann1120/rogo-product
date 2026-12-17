@@ -4,10 +4,10 @@ import type { Fixture } from './fixture';
 export function areasContract({ connect, ids }: Fixture<'tree'>) {
   it('returns tree order with ancestor paths and the allowed levels', async () => {
     const { tree } = await connect('owner');
-    expect(tree.canAddRoot).toBe(false);
+    expect(tree.canAddRoot).toBe(true);
     const root = tree.areas.find(item => item.id === ids.root)!;
     const child = tree.areas.find(item => item.id === ids.area)!;
-    expect(root).toMatchObject({ ancestors: [], parentId: null, archived: false, canAdd: false });
+    expect(root).toMatchObject({ ancestors: [], parentId: null, archived: false, canAdd: true });
     expect(child).toMatchObject({ ancestors: [ids.root], parentId: ids.root, archived: false, canAdd: true });
     expect(tree.areas.indexOf(root)).toBeLessThan(tree.areas.indexOf(child));
   });
@@ -27,12 +27,11 @@ export function areaWritesContract({ connect, op, ids }: Fixture) {
     await expect(areaWrites.apply({ ...add, parentId: ids.missing })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('refuses creation on the closed levels advertised by the tree', async () => {
+  it('allows root and child creation in the product tree', async () => {
     const { tree, areaWrites, add } = await setup();
-    const closed = { code: 'INVALID', reason: 'area_level_closed' };
     const root = tree.areas.find(item => item.id === ids.root)!;
-    await expect(areaWrites.apply({ ...add, parentId: null, version: 0 })).rejects.toMatchObject(closed);
-    await expect(areaWrites.apply({ ...add, parentId: root.id, version: root.version, operationId: op() })).rejects.toMatchObject(closed);
+    await expect(areaWrites.apply({ ...add, parentId: null, version: 0 })).resolves.toBeDefined();
+    await expect(areaWrites.apply({ ...add, parentId: root.id, version: root.version, operationId: op() })).resolves.toBeDefined();
   });
 
   it('replays once, refuses a changed payload and fences stale edits', async () => {

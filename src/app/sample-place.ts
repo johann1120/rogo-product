@@ -1,7 +1,8 @@
+import { activeAreas } from '@/domains/areas/core/services/tree';
 import { cookies } from 'next/headers';
 import { currentIdentity } from '@/platform/authentication/sample';
 import { selectPlace } from '@/platform/authentication/places';
-import { sampleProgress } from '@/domains/progress/infrastructure/sample';
+import { proposedHistory, sampleProgress } from '@/domains/progress/infrastructure/sample';
 import { sampleNow } from '@/domains/progress/infrastructure/history';
 import { managedAreas } from '@/domains/areas/infrastructure/sample';
 import { sampleIntake } from '@/domains/intake/infrastructure/sample';
@@ -18,12 +19,10 @@ export async function samplePlace(key?: string, identity = currentIdentity(remem
   const person = me.person.id;
   const { product, assistantState, receipts, emit } = sampleState(place.productId);
   const once = operations(receipts, person, place.key);
-  const projects = place.projects.map(p => p.projectId);
-  const events = product.events.forPlace(place.key, projects, person, place.can.canTalkToAgent);
+  const events = product.events.forPlace(place.key, person, place.can.canTalkToAgent);
   const cursor = product.events.position();
-  const visible = (item: RecordItem) => projects.includes(item.projectId);
-  const find = (id: string) => product.items.find(item => item.id === id && visible(item));
-  const changed = (item: RecordItem) => emit({ type: 'request.changed', id: item.id }, item.projectId);
+  const find = (id: string) => product.items.find(item => item.id === id);
+  const changed = (item: RecordItem) => emit({ type: 'request.changed', id: item.id });
   const intake = sampleIntake(product.intake, place.can.canAnswerQuestions, id => !!find(id), once, id => changed(find(id)!));
   const progress = sampleProgress(person, id => {
     const entry = find(id) && product.history.get(id);
@@ -34,21 +33,22 @@ export async function samplePlace(key?: string, identity = currentIdentity(remem
   });
   const managed = managedAreas(product.areas, place.can.canManageAreas, once, () => emit({ type: 'areas.changed' }));
   const tree = await managed.read.tree();
-  const areas = tree.areas.filter(area => !area.archived);
+  const areas = activeAreas(tree);
   const validArea = (id: string) => areas.some(area => area.id === id);
-  const work = sampleWork(person, () => product.items.filter(visible).map(item => ({
+  const work = sampleWork(person, () => product.items.map(item => ({
     ...item, areas: item.areas.filter(validArea),
   })), progress.status, sampleNow);
   const changes = sampleWrites({
-    person: me.person, can: place.can, projects, validArea, items: product.items, files: product.files,
+    editable: id => progress.status(id).bucket === 'open',
+    person: me.person, can: place.can, validArea, items: product.items, files: product.files,
     number: () => product.nextNumber++, once, changed,
     removed(item) {
       product.history.delete(item.id);
       changed(item);
     },
-    created(item) {
-      product.history.set(item.id, { changed: item.asked, summary: 'Not started' });
-      emit({ type: 'request.created', id: item.id }, item.projectId);
+    created(item, parts) {
+      product.history.set(item.id, parts?.length ? proposedHistory(parts, item.asked) : { changed: item.asked, summary: 'Not started' });
+      emit({ type: 'request.created', id: item.id });
     },
   });
   const { writes, files } = changes;

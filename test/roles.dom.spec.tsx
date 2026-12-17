@@ -25,7 +25,7 @@ describe.each(sources)('%s roles', data => {
   function setup(role: 'viewer' | 'owner' | 'requester') {
     const { ids } = useSource(data, role);
     vi.stubGlobal('EventSource', RouteStream);
-    const place = ids.product + '~' + ids.project;
+    const place = ids.product;
     const params = Promise.resolve({ place });
     const frame = (children: ReactNode) => Layout({ params, children });
     return { place, params, frame, waiting: ids.waiting };
@@ -48,7 +48,7 @@ describe.each(sources)('%s roles', data => {
     const user = userEvent.setup();
     const count = (await source.work.list()).rows.length;
     const open = vi.fn();
-    const view = render(<NewRequest place={place} projects={source.place.projects} areas={source.areas}
+    const view = render(<NewRequest place={place} areas={source.areas}
       open={open} createAction={create.bind(null, place)} similarAction={similar.bind(null, place)} />);
     await user.type(screen.getByLabelText('Title'), 'Travel savings');
     await user.type(screen.getByLabelText(/What would/), 'Display the annual interest');

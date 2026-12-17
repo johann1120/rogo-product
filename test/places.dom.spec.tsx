@@ -1,3 +1,4 @@
+import { extensions } from '@/app/extensions';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
@@ -12,7 +13,7 @@ async function shell(profile: Profile, key?: string) {
   const identity = sampleIdentity(profile);
   const { place, me } = await resolvePlace(key, identity);
   const change = vi.fn(async (key: string) => identity.remember((await resolvePlace(key, identity)).place));
-  render(<Shell talk={<button>Ask the agent</button>} place={place} me={me} change={change}>Work</Shell>);
+  render(<Shell {...extensions(place)} talk={<button>Ask the agent</button>} place={place} me={me} change={change}>Work</Shell>);
   return { change, identity };
 }
 
@@ -41,15 +42,14 @@ it('remembers a switch, keeps another tab scoped and recovers from a revoked pla
   await expect(resolvePlace('catalog', revoked)).rejects.toMatchObject({ code: 'NOT_FOUND' });
 });
 
-it('shows a project-only member only their project', async () => {
-  const { identity } = await shell('project');
-  await userEvent.click(screen.getByRole('button', { name: /Nexus Visuals.*Studio/ }));
-  expect(screen.queryByText('Mobile')).toBeNull();
-  await expect(resolvePlace('visuals', identity)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+it('does not expose project links in the product switcher', async () => {
+  await shell('requester');
+  await userEvent.click(screen.getByRole('button', { name: /Nexus Visuals/ }));
+  expect(screen.queryByText(/Studio|Mobile/)).toBeNull();
 });
 
-it('renders the same missing request when a project excludes it', async () => {
-  const page = (id: string) => Request({ params: Promise.resolve({ place: 'visuals~mobile', id }) });
+it('renders the same missing request when another product owns it', async () => {
+  const page = (id: string) => Request({ params: Promise.resolve({ place: 'catalog', id }) });
   const view = render(await page('RQ-128'));
   const missing = view.container.innerHTML;
   expect(missing).toContain('No such request');

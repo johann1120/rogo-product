@@ -1,8 +1,8 @@
 'use server';
 
 import { attempt, SiteError } from '@/shared/primitives/errors';
-import type { Draft } from '@/domains/work-items/core/ports/writes';
-import { maxBytes, text, validateDraft, validateFile } from '@/domains/work-items/core/services/validation';
+import type { Draft, Edit } from '@/domains/work-items/core/ports/writes';
+import { validateUploadSize, text, validateDraft, validateEdit, validateFile } from '@/domains/work-items/core/services/validation';
 import { resolvePlace } from './resolve';
 
 export async function create(key: string, operation: string, input: Draft) {
@@ -12,11 +12,17 @@ export async function create(key: string, operation: string, input: Draft) {
   });
 }
 
-export async function similar(key: string, project: string, query: string) {
+export async function edit(key: string, id: string, operation: string, input: Edit) {
   return attempt(async () => {
-    const { place, work } = await resolvePlace(text(key, 300));
-    if (!place.projects.some(p => p.projectId === project)) throw new SiteError('NOT_FOUND');
-    return work.similar(text(query, 2000), project);
+    const change = validateEdit(input);
+    await (await resolvePlace(text(key, 300))).writes.edit(text(operation, 128), text(id, 200), change);
+  });
+}
+
+export async function similar(key: string, query: string) {
+  return attempt(async () => {
+    const { work } = await resolvePlace(text(key, 300));
+    return work.similar(text(query, 2000));
   });
 }
 
@@ -26,7 +32,8 @@ export async function note(key: string, id: string, operation: string, body: str
 
 export async function attach(key: string, id: string, operation: string, file: File) {
   return attempt(async () => {
-    if (!(file instanceof File) || file.size > maxBytes) throw new SiteError('INVALID');
+    if (!(file instanceof File)) throw new SiteError('INVALID');
+    validateUploadSize(file.size);
     const upload = validateFile({ name: file.name, contentType: file.type, data: new Uint8Array(await file.arrayBuffer()) });
     return (await resolvePlace(text(key, 300))).writes.attach(text(operation, 128), text(id, 200), upload);
   });

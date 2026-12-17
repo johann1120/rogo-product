@@ -13,8 +13,8 @@ export function coreFixture(core = fakeCore(), fetch = core.fetch) {
   }
   return {
     ...core, client, op: () => crypto.randomUUID(),
-    async connect(role?: Role, project?: string) {
-      return corePlace(await client(role), project ? ids.product + '~' + project : ids.product);
+    async connect(role?: Role, productId = ids.product) {
+      return corePlace(await client(role), productId);
     },
   };
 }

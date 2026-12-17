@@ -7,7 +7,7 @@ import { draft } from './sample-fixture';
 
 function create() {
   const log = eventLog(6);
-  return { feed: log.forPlace('visuals', ['studio'], 'p1', true), emit: log.emit };
+  return { feed: log.forPlace('visuals', 'p1', true), emit: log.emit };
 }
 
 const read = (query: string, accept = 'application/json') =>
@@ -42,14 +42,14 @@ it('delivers only ids and sequence within the selected place and private convers
     { type: 'request.created', id: 'x' }, { type: 'request.changed', id: 'x' },
     { type: 'areas.changed' }, { type: 'conversation.event', id: 'private', sequence: 1 },
   ];
-  emit(changes[0]!, 'studio');
+  emit(changes[0]!, 'visuals');
   const first = await feed.after('0');
   expect(first.events).toEqual(changes.slice(0, 1));
-  emit(changes[1]!, 'studio');
+  emit(changes[1]!, 'visuals');
   emit(changes[2]!);
   emit(changes[3]!, 'visuals', 'p1');
   emit(changes[3]!, 'visuals', 'another');
-  emit(changes[1]!, 'mobile');
+  emit(changes[1]!, 'catalog');
   const result = await feed.after(first.cursor);
   expect(result.events).toEqual(changes.slice(1));
   expect((await feed.after(result.cursor)).events).toEqual([]);

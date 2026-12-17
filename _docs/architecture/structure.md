@@ -4,7 +4,7 @@ One Next application hosts the default site and its optional client extensions.
 For each request, `resolvePlace` in `src/app/resolve.ts` selects the sample or
 Core from `PRODUCT_DATA`. Both resolve the current person and return the
 `ResolvedPlace` ports defined in `src/app/place.ts` for an authorized place.
-A place key names the product, optionally followed by `~` and a project.
+A place key is the product ID. Core handles routing across repositories.
 Each tab keeps the place in its URL. The shell remembers a choice through
 `CurrentPerson`.
 
@@ -12,7 +12,7 @@ Each tab keeps the place in its URL. The shell remembers a choice through
 | --- | --- |
 | `/`, `/work`, `/work/[id]` | Open the equivalent page at the remembered place, falling back to the first available place |
 | `/[place]/work` | Render the list and preferences, page older work, and open a preview or an area discussion |
-| `/[place]/work/new` | Create a request, bug or idea and check for similar work while typing |
+| `/[place]/work/new` | Create a request or bug and check for similar work while typing |
 | `/[place]/work/[id]` | Read work, related summaries, one Story per workflow, questions, notes and files |
 | `/[place]/work/[id]/files/[file]` | Download an attachment belonging to a request the person can read |
 | `/[place]/areas` | Manage the product tree |
@@ -60,8 +60,15 @@ local Core listener.
 
 The composition root selects client code. Client folders can use shared UI,
 published domain ports and `src/platform/customization/contracts`.
-`clients/default` reserves space for default contributions. The ideas domain
-remains empty because ideas are a kind of work.
+`clients/default` supplies the shared application. The registry merges client,
+customer and product settings for the authorized place. The build stages one
+customer. Hosted requests pass through `tools/hosted.mjs` and `src/proxy.ts`
+before Next serves a page or asset. Browser writes carry a session proof.
+
+New request opens a private conversation. The agent proposes linked work and
+edits. Core checks the decision, scope and version. Work shows one status and
+the dependency holding up each part. The shared editor covers adjustments,
+notes and files. Assistant renders structured before and after views inline.
 
 [arch.structure](../../_rogo/architecture/structure.md) and `tools/boundaries.mjs`
 describe dependencies. The [code map](../../_rogo/functional-area-list.yaml)

@@ -2,22 +2,26 @@ import type { SiteApi, SiteCreateRequestBody, SiteRequestKind } from '@/shared/c
 import { SiteError } from '@/shared/primitives/errors';
 import type { RequestItem } from '../../core/ports/work';
 import type { Files, WorkWrites } from '../../core/ports/writes';
-import { text, validateDraft, validateFile } from '../../core/services/validation';
+import { text, validateDraft, validateEdit, validateFile } from '../../core/services/validation';
 import { kinds } from './work';
 
-type Place = { productId: string; projectId: string | null };
+type Place = { productId: string };
 type Requests = { request(id: string): Promise<Pick<RequestItem, 'files'>> };
 const coreKinds = new Map(Object.entries(kinds).map(([key, value]) => [value, key as SiteRequestKind]));
 
 export function apiWrites(api: Pick<SiteApi, 'call' | 'download' | 'upload'>, place: Place, work: Requests) {
   const params = { productId: place.productId };
-  const query = { project: place.projectId ?? undefined };
+  const query = {};
   const writes: WorkWrites = {
     async create(opId, input) {
       const { kind, areas, ...draft } = validateDraft(input);
       const body: SiteCreateRequestBody = { ...draft, opId, kind: coreKinds.get(kind)!, areaIds: areas };
       const { data } = await api.call('createRequest', { params, query, body });
       return data.id;
+    },
+    async edit(opId, id, input) {
+      const { areas, ...change } = validateEdit(input);
+      await api.call('editRequest', { params: { ...params, id }, query, body: { ...change, opId, areaIds: areas } });
     },
     async note(opId, id, value) {
       const body = { opId, text: text(value) };

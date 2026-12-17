@@ -7,18 +7,18 @@ import { topics, type Seed } from './requests';
 
 export type RecordItem = Omit<RequestItem, 'status' | 'creator'> & { creator: Seed['creator'] };
 
-export function fromSeed({ attachments, ...seed }: Seed, projectId: string): RecordItem {
+export function fromSeed({ attachments, ...seed }: Seed): RecordItem {
   return {
-    ...seed, reference: seed.id, projectId, number: seed.kind === 'Idea' ? null : seed.id, notes: [],
+    ...seed, version: '1', reference: seed.id, number: seed.id, notes: [],
     files: attachments.map(name => ({ id: name, name, contentType: 'image/png', bytes: 0, createdAt: seed.asked })),
   };
 }
 
 export function sampleWork(person: string, items: () => RecordItem[], status: (id: string) => Status, now: string): Work {
   const cutoff = Date.parse(now) - 90 * 86400000;
-  function row({ id, number, title, kind, creator, areas, projectId, asked, text, expected }: RecordItem): Row {
+  function row({ id, version, number, title, kind, creator, areas, asked, text, expected }: RecordItem): Row {
     const me = creator?.id === person;
-    return { id, number, title, kind, areas, projectId, asked, text, expected, status: status(id),
+    return { id, version, number, title, kind, areas, asked, text, expected, status: status(id),
       creator: creator && { ...creator, me, name: me ? 'You' : creator.name } };
   }
   function find<T extends {id: string}>(rows: T[], id: string) {
@@ -27,9 +27,9 @@ export function sampleWork(person: string, items: () => RecordItem[], status: (i
     return item;
   }
   return {
-    async similar(input, projectId) {
+    async similar(input) {
       const terms = new Set(text(input, 2000).toLowerCase().match(/[a-z0-9]{3,}/g));
-      return items().filter(item => item.projectId === projectId)
+      return items()
         .map(item => ({ item, score: [...terms].filter(term => (item.title + ' ' + item.text).toLowerCase().includes(term)).length }))
         .filter(match => match.score).sort((a, b) => b.score - a.score).slice(0, 5)
         .map(({ item }) => ({ id: item.id, title: item.title, number: item.number, kind: item.kind, status: status(item.id) }));

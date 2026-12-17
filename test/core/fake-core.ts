@@ -16,7 +16,7 @@ const people = {
 
 function token(role: Role = 'requester') { return 'fake-' + role; }
 
-function world(ids: Ids) {
+function world(ids: Ids, enforced: boolean) {
   const feed = eventFeed();
   const files = fakeFiles();
   const remembered = new Map<Role, SiteLastPlace>();
@@ -30,7 +30,7 @@ function world(ids: Ids) {
   }
 
   const handlers: Handlers = {
-    ...areaHandlers(ids, feed.publish),
+    ...areaHandlers(ids, feed.publish, enforced),
     ...requestHandlers(ids, people, files, feed.publish),
     ...conversationHandlers(files, feed.publish),
     file: files.file,
@@ -47,10 +47,7 @@ function world(ids: Ids) {
         lastPlace: remembered.get(actor) ?? null,
         places: [{
           productId: ids.product, name: 'Visuals', ...access,
-          projects: [
-            { projectId: ids.project, name: 'Studio', ...access },
-            { projectId: ids.otherProject, name: 'Mobile', ...access },
-          ],
+          projects: [],
         }],
       } };
     },
@@ -75,17 +72,17 @@ function world(ids: Ids) {
   };
 }
 
-export function fakeCore() {
+export function fakeCore(enforced = false) {
   const ids: Ids = {
-    product: uuid(), project: uuid(), otherProject: uuid(), request: uuid(), waiting: uuid(),
+    product: uuid(), multipart: uuid(), project: uuid(), otherProject: uuid(), request: uuid(), waiting: uuid(),
     activeMatch: uuid(), pastMatch: uuid(), nearby: uuid(), root: uuid(), area: uuid(),
     destination: uuid(), missing: uuid(),
   };
-  let state = world(ids);
+  let state = world(ids, enforced);
   const fetch: typeof globalThis.fetch = (input, init) => state.fetch(input, init);
   return {
     ids, token, fetch,
-    async reset() { state = world(ids); },
+    async reset() { state = world(ids, enforced); },
     async revoke() { state.revoke(); },
     async emit() { state.emit(); },
   };

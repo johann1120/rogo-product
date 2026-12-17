@@ -11,7 +11,10 @@ export type Thread = {
 
 export type Decision = 'accepted' | 'undone' | 'dismissed' | 'failed' | 'expired';
 
+export type ProposalPart = { title: string; waitsFor: string[] };
+
 export type Proposal = {
+  parts?: ProposalPart[];
   id: string;
   summary: string;
   reason: string;
@@ -24,7 +27,12 @@ export type Proposal = {
 export type Reply = { questionId: string; answers: Answer[] };
 export type Question = { id: string; text: string; choices: { id: string; label: string }[] };
 
+type Drawing = { label: string; change: 'added' | 'changed' | 'removed' | 'moved' | 'unchanged'; note?: string };
+type Region = Drawing & { layout: 'row' | 'column'; items: (Drawing & { type: string })[] };
+export type Comparison = { title: string; surface: string; why: string; before: Region[]; after: Region[] };
+
 export type Turn = {
+  comparison?: Comparison;
   sequence: number;
   message?: { author: 'You' | 'Agent'; text: string };
   question?: { id: string; questions: Question[] };

@@ -2171,7 +2171,7 @@ Up next
 RQ-144
 
 ‹ Back to Work
-Idea
+Request
 RQ-152
 Highlight the best value in compare
 Asked by
@@ -2180,8 +2180,8 @@ on
 Dec 8
 ·
 Product views / Compare view
-Idea
-An idea. Nobody has asked for work on it yet.
+Not started
+Waiting for work to start.
 The request
 Mark the highest rate or lowest fee in each row.
 Also in flight in these areas
@@ -2783,7 +2783,7 @@ The request
 Cards swap too fast to follow while talking.
 
 ‹ Back to Work
-Idea
+Request
 RQ-153
 Animate the rate when it changes
 Asked by
@@ -2792,8 +2792,8 @@ on
 Dec 3
 ·
 Conversation / Motion
-Idea
-An idea. Nobody has asked for work on it yet.
+Not started
+Waiting for work to start.
 The request
 Draw the eye to the rate when a different product is shown.
 Similar requests
@@ -5616,7 +5616,7 @@ Released
 RQ-091
 
 ‹ Back to Work
-Idea
+Request
 RQ-154
 Suggest a test from a chat
 Asked by
@@ -5625,8 +5625,8 @@ on
 Dec 2
 ·
 Tests and chat / Chat
-Idea
-An idea. Nobody has asked for work on it yet.
+Not started
+Waiting for work to start.
 The request
 When a chat goes wrong, offer to save it as a test.
 

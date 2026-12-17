@@ -18,6 +18,7 @@ import './list.css';
 type Page = WorkPage & { similar: Record<string, Summary[]>; relatedNotice?: string };
 
 type Props = {
+  labels: { workTitle: string; areaPlural: string; flightLabel: string; openLabel: string; doneLabel: string };
   rows: Row[];
   similar: Page['similar'];
   relatedNotice?: string;
@@ -30,7 +31,7 @@ type Props = {
   saveAction: (value: ListSettings) => Promise<void | Result<void>>;
 };
 
-export function WorkList({ rows: recent, similar: matches, relatedNotice, olderDone, olderAction, stations, areas, place, initial, saveAction }: Props) {
+export function WorkList({ labels, rows: recent, similar: matches, relatedNotice, olderDone, olderAction, stations, areas, place, initial, saveAction }: Props) {
   const [pages, setPages] = useState<Page[]>([]);
   const notice = pages.at(-1)?.relatedNotice ?? relatedNotice;
   const [loading, setLoading] = useState(false);
@@ -84,7 +85,7 @@ export function WorkList({ rows: recent, similar: matches, relatedNotice, olderD
   }
 
   return <>
-    <h1 className="title">Work</h1>
+    <h1 className="title">{labels.workTitle}</h1>
     <p className="work-summary">{totals.flight} in flight, {totals.open} not started, {totals.done} done</p>
     {notice && <p className="muted" role="status">{notice}</p>}
     <Notice place={place} rows={rows} />
@@ -92,12 +93,12 @@ export function WorkList({ rows: recent, similar: matches, relatedNotice, olderD
       <Switch label="Whose work" options={[{ value: 'Mine' }, { value: 'Everyone' }]}
         value={settings.who} onChange={who => change({ who })} />
       <Switch label="Show" value={scope} onChange={setScope} options={[
-        { value: 'flight', label: 'In flight', count: totals.flight },
-        { value: 'open', label: 'Not started', count: totals.open },
-        { value: 'done', label: 'Done', count: totals.done },
+        { value: 'flight', label: labels.flightLabel, count: totals.flight },
+        { value: 'open', label: labels.openLabel, count: totals.open },
+        { value: 'done', label: labels.doneLabel, count: totals.done },
         { value: 'all', label: 'All', count: totals.all },
       ]} />
-      <AreaFilter {...areaOptions} pool={search(pool, areas, scope, '')} />
+      <AreaFilter label={labels.areaPlural} {...areaOptions} pool={search(pool, areas, scope, '')} />
       <label className="word-filter">
         <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <circle cx="8" cy="8" r="6" /><path d="m13 13 5 5" />

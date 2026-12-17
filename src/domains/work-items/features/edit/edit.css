@@ -1,0 +1,6 @@
+.edit-open { margin-top: var(--sm); color: var(--pine); font-weight: 550; }
+.request-editor { margin-top: var(--md); border-top: 1px solid var(--rule); padding-top: var(--md); }
+.request-editor summary { color: var(--pine); cursor: pointer; }
+.request-editor .edit-area { display: flex; align-items: center; gap: var(--sm); padding-top: var(--sm); font-weight: 400; }
+.request-editor .edit-area input { accent-color: var(--pine); flex: none; }
+.edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md); }

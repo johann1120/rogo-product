@@ -1,19 +1,14 @@
 import { SiteError } from '@/shared/primitives/errors';
 import type { Person, Place, PlaceId } from './current-person';
 
-export function placeKey({ productId, projectId }: PlaceId) {
-  return projectId === null ? productId : productId + '~' + projectId;
+export function placeKey({ productId }: PlaceId) {
+  return productId;
 }
 
 export function placesFor(me: Person): Place[] {
-  return me.places.flatMap(product => {
-    const base = { productId: product.productId, customer: me.site.name, product: product.name };
-    const places = product.role ? [{ ...base, projectId: null, projects: product.projects, can: product.can }] : [];
-    return [...places, ...product.projects.map(project => ({
-      ...base, product: product.name + ' / ' + project.name, projectId: project.projectId,
-      projects: [project], can: project.can,
-    }))].map(place => ({ ...place, key: placeKey(place) }));
-  });
+  return me.places.flatMap(({ productId, name, role, can }) => role
+    ? [{ productId, key: productId, customer: me.site.name, product: name, can }]
+    : []);
 }
 
 export function selectPlace(me: Person, key?: string) {

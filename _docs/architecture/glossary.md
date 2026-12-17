@@ -9,9 +9,9 @@
 | Client | A source-level customization scope that can contain customers. |
 | Customer | The boundary for a site's content and identity. |
 | Composition root | The application code that supplies adapters and selects client contributions. |
-| Place | A product on this customer’s site, optionally narrowed to a project. |
+| Place | A product on this customer’s site. |
 | Area | A part of a product, with zero or more ancestors. |
-| Mine | Requests, bugs and ideas the current person created. |
+| Mine | Requests and bugs the current person created. |
 | Station | A named stage in the workflow that summarizes its activities. |
 | Activity | One piece of work with an outcome and its meaning for the person. |
 | Story | A dated account of the same progress, newest first. |

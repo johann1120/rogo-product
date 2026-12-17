@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { apiPerson } from '@/platform/authentication/api';
 import { createSiteApi, siteRoleSchema, siteSwitchesSchema } from '@/shared/core-api';
 
-it('keeps every role, project-only grants and the switches returned by Core', async () => {
+it('keeps product switches and drops legacy project details', async () => {
   const roles = siteRoleSchema.options;
   expect(roles).toEqual(['viewer', 'requester', 'product_owner']);
   const can = { canCreate: true, canAddNotes: false, canAddFiles: false, canTalkToAgent: true,
@@ -17,7 +17,10 @@ it('keeps every role, project-only grants and the switches returned by Core', as
   };
   const client = createSiteApi({ baseUrl: 'https://core.test', headers: () => ({}),
     fetch: async () => Response.json({ data: me }) });
-  expect(await apiPerson(client.call).current()).toEqual(me);
+  expect(await apiPerson(client.call).current()).toEqual({
+    ...me, lastPlace: { productId: 'product' },
+    places: [{ productId: 'product', name: 'Product', role: null, can }],
+  });
 });
 
 it('sends only the two place ids when remembering a resolved place', async () => {

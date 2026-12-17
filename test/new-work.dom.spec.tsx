@@ -14,27 +14,27 @@ import type { Summary } from '@/domains/work-items/core/ports/work';
 beforeEach(resetSample);
 
 async function setup(match = similar.bind(null, 'visuals'), send = create.bind(null, 'visuals'), key = 'visuals') {
-  const { areas, place } = await resolvePlace(key);
+  const { areas } = await resolvePlace(key);
   const open = vi.fn();
-  const view = render(<NewRequest areas={areas} place={key} projects={place.projects}
+  const view = render(<NewRequest areas={areas} place={key}
     similarAction={match} createAction={send} open={open} />);
   return { open, view, user: userEvent.setup() };
 }
 
-it.each(['Request', 'Bug', 'Idea'])('creates a %s and opens its page and list row', async kind => {
+it.each(['Request', 'Bug'])('creates a %s and opens its page and list row', async kind => {
   const { open, view, user } = await setup();
   await user.click(screen.getByText(kind));
-  await user.selectOptions(screen.getByLabelText('Project'), 'studio');
+  expect(screen.queryByLabelText('Project')).toBeNull();
   const title = kind + ' for statements';
   await user.type(screen.getByLabelText('Title'), title);
   await user.type(screen.getAllByRole('textbox')[1]!, 'Show the full rate');
   if (kind === 'Bug') await user.type(screen.getByLabelText('Expected result'), 'Four decimals');
-  if (kind === 'Idea') expect(screen.queryByText(/Areas/)).toBeNull();
-  else {
+  expect(screen.queryByText('Idea')).toBeNull();
+  {
     await user.click(screen.getByText(/Areas/));
     await user.click(screen.getByLabelText(/Product views \/ Cards/));
   }
-  await user.click(screen.getByText(kind === 'Idea' ? 'Save idea' : 'Send request'));
+  await user.click(screen.getByText('Send request'));
   await waitFor(() => expect(open).toHaveBeenCalledOnce());
   const id = open.mock.calls[0]![0].split('/').at(-1);
   view.unmount();
@@ -47,9 +47,9 @@ it.each(['Request', 'Bug', 'Idea'])('creates a %s and opens its page and list ro
   expect(screen.getByRole('link', { name: title })).toBeTruthy();
 });
 
-it('keeps the draft on failure and retries with one id at a single project', async () => {
+it('keeps the draft on failure and retries with one id without a project', async () => {
   const send = vi.fn<typeof create>().mockRejectedValue(new Error('private'));
-  const { user } = await setup(undefined, send.bind(null, 'visuals'), 'visuals~studio');
+  const { user } = await setup(undefined, send.bind(null, 'visuals'), 'visuals');
   expect(screen.queryByLabelText('Project')).toBeNull();
   await user.type(screen.getByLabelText('Title'), 'Fees');
   await user.type(screen.getAllByRole('textbox')[1]!, 'Show fees');
@@ -57,20 +57,20 @@ it('keeps the draft on failure and retries with one id at a single project', asy
   expect((await screen.findByRole('alert')).textContent).not.toContain('private');
   await user.click(screen.getByText('Send request'));
   expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
-  expect(send.mock.calls[1]?.[2].projectId).toBe('studio');
+  expect(send.mock.calls[1]?.[2]).not.toHaveProperty('projectId');
 });
 
-it('does not offer a form without projects', async () => {
+it('offers a form for an empty product', async () => {
   await setup(undefined, undefined, 'research');
-  expect(screen.getByText(/No projects/)).toBeTruthy();
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.getByLabelText('Title')).toBeTruthy();
+  expect(screen.queryByLabelText('Project')).toBeNull();
 });
 
 it('shows current matches and discards a late reply while keeping a limited draft', async () => {
   const late = Promise.withResolvers<Result<Summary[]>>();
   const match = vi.fn<typeof similar>().mockImplementationOnce(() => late.promise)
     .mockImplementationOnce(similar).mockResolvedValueOnce({ error: { code: 'LIMIT_REACHED', message: 'Daily limit', retryAt: 'tomorrow' } });
-  await setup(match.bind(null, 'visuals'), undefined, 'visuals~studio');
+  await setup(match.bind(null, 'visuals'), undefined, 'visuals');
   const input = screen.getByLabelText('Title');
   fireEvent.change(input, { target: { value: 'fee' } });
   await waitFor(() => expect(match).toHaveBeenCalledOnce());

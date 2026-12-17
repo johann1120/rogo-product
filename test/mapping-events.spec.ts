@@ -3,7 +3,7 @@ import { createSiteApi, siteEventSchema, siteStreamFrameSchema, type SiteApiOpti
 import { apiEvents } from '@/platform/events/api';
 import type { EventPage } from '@/platform/events/port';
 
-const place = { productId: 'p', projectId: 'studio' };
+const place = { productId: 'p' };
 const options = (fetch: typeof globalThis.fetch): SiteApiOptions => ({ baseUrl: 'https://core.test', headers: () => ({}), fetch });
 
 it('polls without waiting, starts at the current cursor and skips an unrecognized event', async () => {
@@ -23,7 +23,7 @@ it('polls without waiting, starts at the current cursor and skips an unrecognize
   expect(await events.after('A:+/1=')).toEqual({ events: [
     ...data.slice(0, 3), { type: 'conversation.event', id: 'c', sequence: 42 },
   ], cursor: 'c/2', reread: false });
-  expect(Object.fromEntries(calls[1]!.searchParams)).toEqual({ wait: '0', project: 'studio', after: 'A:+/1=' });
+  expect(Object.fromEntries(calls[1]!.searchParams)).toEqual({ wait: '0', after: 'A:+/1=' });
 });
 
 it('forwards exact event, heartbeat and reread cursors under the lifetime of the held stream', async () => {
@@ -48,7 +48,7 @@ it('forwards exact event, heartbeat and reread cursors under the lifetime of the
     if (page.reread) stop.abort();
   });
   expect(calls).toHaveLength(1);
-  expect(calls[0]![0]).toBe('https://core.test/site/v1/products/p/events?project=studio&after=start');
+  expect(calls[0]![0]).toBe('https://core.test/site/v1/products/p/events?after=start');
   expect(calls[0]![1]?.signal).toBe(stop.signal);
   expect(pages).toEqual([
     { cursor: 'start', reread: false, events: [] },

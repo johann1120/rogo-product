@@ -4,8 +4,7 @@
 
 Core owns durable customer facts and release evidence. The standalone sample uses
 one server process. Restarting it clears writes, conversations, files and the
-remembered place. The product owns the area tree. An authorized project view
-shares its requests with the wider product. List settings belong to the person
+remembered place. The product owns the area tree. One request groups all its delivery parts. List settings belong to the person
 and place. Core stores them for a connected site. The sample uses an HTTP-only,
 SameSite=Lax cookie. Unknown and archived area ids drop out.
 
@@ -59,8 +58,7 @@ that setting. See [AGENTS.md](../../AGENTS.md) for configuration.
 A place in the URL selects among that person's grants. The shell uses switches
 to show controls. Core checks access on each operation. A Viewer reads work.
 Requesters and Product owners can submit and discuss it. Owners also manage
-areas. Core scopes private conversations to the product and participant,
-including when the page shows one project.
+areas. Core scopes private conversations to the product and participant.
 
 Any reader of a request can download its attachments. The server checks
 that the file belongs to the requested item before download. A conversation

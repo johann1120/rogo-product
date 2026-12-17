@@ -3,14 +3,14 @@ import { SiteError } from '@/shared/primitives/errors';
 import type { Area, Areas } from '../../core/ports/areas';
 import type { AreaChange, AreaWrites } from '../../core/ports/area-writes';
 import { validChange } from '../../core/services/area-change';
-import { ancestorPaths } from '../tree';
+import { ancestorPaths } from '../../core/services/tree';
 
-type Place = { productId: string; projectId: string | null };
+type Place = { productId: string };
 type Changes = { [K in AreaChange['kind']]: Extract<AreaChange, { kind: K }> };
 type Commands = { [K in keyof Changes]: (change: Changes[K]) => Promise<{ data: SiteArea }> };
 
-function scope({ productId, projectId }: Place) {
-  return { params: { productId }, query: { project: projectId ?? undefined } };
+function scope({ productId }: Place) {
+  return { params: { productId }, query: {} };
 }
 
 function fromCore(item: SiteArea, ancestors: string[]): Area {

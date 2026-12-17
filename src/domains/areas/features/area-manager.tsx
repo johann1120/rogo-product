@@ -46,7 +46,7 @@ export function AreaManager({ tree, changeAction, conversations }: Props) {
     <div className="area-line">
       <h1 className="title" ref={heading} tabIndex={-1}>Manage areas</h1>
       {tree.canAddRoot && <button className="primary" disabled={pending}
-        onClick={event => open({ kind: 'add', area: null }, event.currentTarget)}>Add area</button>}
+        onClick={event => open({ kind: 'add', area: null }, event.currentTarget)}>Add top-level area</button>}
     </div>
     {editor(null)}
     {message && <p className="area-result" role="status">{message}</p>}

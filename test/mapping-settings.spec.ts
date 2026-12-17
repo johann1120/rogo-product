@@ -3,7 +3,7 @@ import { createSiteApi, workListSettingsSchema, WORK_LIST_DEFAULTS } from '@/sha
 import { apiSettings } from '@/domains/work-items/infrastructure/api/settings';
 import { defaults } from '@/domains/work-items/core/ports/settings';
 
-const place = { productId: 'product', projectId: 'project' };
+const place = { productId: 'product' };
 const areas = [{ id: 'kept' }];
 
 it('maps all five groupings, both views and both scopes, with one legacy grouping', async () => {
@@ -28,7 +28,7 @@ it('maps all five groupings, both views and both scopes, with one legacy groupin
         const saved = await settings.read();
         expect(saved).toEqual({ areas: ['kept', 'none'], grouping: names[mode], view: views[view], who: who[person] });
         await settings.save({ ...saved, areas: data.areaIds });
-        expect(writes).toEqual([['https://core.test/site/v1/products/product/me/settings/work-list?project=project',
+        expect(writes).toEqual([['https://core.test/site/v1/products/product/me/settings/work-list',
           { ...data, areaIds: ['kept', 'none'], groupBy: mode === 'area' ? 'area' : 'none' }]]);
       }
     }
@@ -41,7 +41,7 @@ it('reads older preferences and rejects invalid presentation settings before sav
     calls.push(String(url));
     return Response.json({ data: { ...WORK_LIST_DEFAULTS, groupBy: 'none' } });
   } });
-  const settings = apiSettings(call, { ...place, projectId: null }, areas);
+  const settings = apiSettings(call, { ...place }, areas);
   expect(await settings.read()).toEqual({ ...defaults, grouping: 'Nothing' });
   await expect(settings.save({ ...defaults, view: 'Other' as 'Label' })).rejects.toMatchObject({ code: 'INVALID' });
   expect(calls).toEqual(['https://core.test/site/v1/products/product/me/settings/work-list']);

@@ -97,8 +97,8 @@ it('keeps the committed copy unedited', () => {
 
 it('checks only the stamp unless a checkout was named', () => {
   const root = folder();
-  const product = join(root, 'x/y/z');
-  const checkout = join(root, 'rogo-core/_repos/rogo-core');
+  const product = join(root, 'rogo/_repos/rogo-product');
+  const checkout = join(root, 'rogo/_repos/rogo-core');
   mkdirSync(join(checkout, SHARED_FOLDER), { recursive: true });
   writeFileSync(join(checkout, SHARED_FOLDER, 'index.ts'), 'export {};');
   copy(checkout, product);

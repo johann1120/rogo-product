@@ -8,6 +8,5 @@ export function settingsContract({ ids, connect }: Fixture<'settings'>) {
     await (await connect()).settings.save({ ...saved, areas: [...saved.areas, ids.missing] });
     expect(await (await connect()).settings.read()).toEqual(saved);
     expect(await (await connect('owner')).settings.read()).toEqual(defaults);
-    expect(await (await connect('requester', ids.project)).settings.read()).toEqual(defaults);
   });
 }

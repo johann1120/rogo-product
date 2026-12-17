@@ -25,10 +25,10 @@ it('selects a branch, deselects a grandchild and restores the remaining choices'
   expect(save).toHaveBeenLastCalledWith(initial);
   view.unmount();
   await renderList({ areas: deep, initial });
-  expect(screen.getByRole('button', { name: 'All 4' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'All 5' })).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Remove No area yet' }));
   expect(screen.getByRole('button', { name: 'All 3' })).toBeTruthy();
   const tags = within(screen.getByRole('group', { name: 'Chosen areas' }));
   await user.click(tags.getByText('Show all areas'));
-  expect(screen.getByRole('button', { name: 'All 36' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'All 37' })).toBeTruthy();
 });

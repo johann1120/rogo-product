@@ -1,0 +1,16 @@
+.drawing { container-type: inline-size; }
+.drawing h3 { font-size: 1rem; margin: 0; }
+.drawing small { color: var(--muted); display: block; }
+.drawing .comparison { flex-wrap: wrap; margin-top: var(--sm); }
+.drawing .comparison figure { color: var(--ink); border-radius: var(--sm); border: 1px solid var(--rule); overflow: hidden; }
+.drawing figcaption { padding: var(--sm); font-weight: 600; background: var(--wash); }
+.drawing figure:last-child figcaption { background: var(--mint); color: var(--pine); }
+.drawing-region { padding: var(--md); display: flex; flex-direction: column; gap: var(--sm); border-top: 1px solid var(--rule); }
+.drawing-region[data-layout=row] { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.drawing-region [data-element=heading] { font-weight: 700; font-size: 1.1rem; }
+.drawing-region [data-element=button], .drawing-region [data-element=chip] { display: inline-block; border-radius: var(--xs); color: var(--paper); background: var(--pine); padding: var(--xs) var(--sm); }
+.drawing-region [data-element=input] { display: block; border: 1px solid var(--faint); border-radius: var(--xs); padding: var(--xs); }
+.drawing-region [data-element=link] { text-decoration: underline; }
+.drawing-region [data-change=removed] span { color: var(--red); text-decoration: line-through; }
+.drawing-region [data-change=added] small { color: var(--pine); font-weight: 600; }
+@container (width < 32rem) { .drawing .comparison { flex-direction: column; } }

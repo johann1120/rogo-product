@@ -2,7 +2,7 @@ import type { SiteApi, WorkListSettings } from '@/shared/core-api';
 import type { ListSettings, Settings } from '../../core/ports/settings';
 import { validateSettings } from '../../core/services/settings';
 
-type Place = { productId: string; projectId: string | null };
+type Place = { productId: string };
 type Grouping = NonNullable<WorkListSettings['grouping']>;
 const names = {
   area: 'Area', status: 'Status', kind: 'Kind', askedBy: 'Asked by', none: 'Nothing',
@@ -29,8 +29,8 @@ function toCore(value: ListSettings): WorkListSettings {
   };
 }
 
-export function apiSettings(call: SiteApi['call'], { productId, projectId }: Place, areas: { id: string }[]): Settings {
-  const scope = { params: { productId }, query: { project: projectId ?? undefined } };
+export function apiSettings(call: SiteApi['call'], { productId }: Place, areas: { id: string }[]): Settings {
+  const scope = { params: { productId }, query: {} };
   return {
     async read() {
       const { data } = await call('workListSettings', scope);

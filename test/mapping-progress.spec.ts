@@ -10,7 +10,7 @@ import { stations, status, workflow } from './core/fake-progress';
 const at = '2026-12-05T10:00:00Z';
 const earlier = '2026-12-02T15:00:00Z';
 const base = status('design_review', at);
-const place = { productId: 'cards', projectId: 'web' };
+const place = { productId: 'cards' };
 
 function client(data: unknown) {
   const urls: URL[] = [];
@@ -30,7 +30,7 @@ it('translates every station id to a name and reads the ordered station list for
   expect(mapStatus({ ...base, station: null }).current).toBeNull();
   const { progress, urls } = client({ stations: [...stations].reverse() });
   expect(await progress.stations()).toEqual([...names].reverse());
-  expect(String(urls[0])).toBe('https://core.test/site/v1/products/cards/progress/stations?project=web');
+  expect(String(urls[0])).toBe('https://core.test/site/v1/products/cards/progress/stations');
 });
 
 it('translates every bucket, release, station and waiting state from the copy', () => {
@@ -59,7 +59,7 @@ it('keeps two changes in Core order, each with its own status and only its known
     changes: [{ ...completed, startedAt: earlier }, { ...active, startedAt: null }], computedAt: at, upToDate: true,
   });
   const flows = await progress.workflows('change');
-  expect(String(urls[0])).toBe('https://core.test/site/v1/products/cards/requests/change/workflow?project=web');
+  expect(String(urls[0])).toBe('https://core.test/site/v1/products/cards/requests/change/workflow');
   expect(flows).toMatchObject([
     { started: earlier, released: at, status: { current: 'Done', released: true, behind: false } },
     { started: null, status: { current: 'Design review', released: false, behind: true, changed: null } },

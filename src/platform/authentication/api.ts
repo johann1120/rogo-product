@@ -4,10 +4,12 @@ import type { CurrentPerson } from './current-person';
 export function apiPerson(call: SiteApi['call']): CurrentPerson {
   return {
     async current() {
-      return (await call('me')).data;
+      const { data } = await call('me');
+      return { ...data, places: data.places.map(({ productId, name, role, can }) => ({ productId, name, role, can })),
+        lastPlace: data.lastPlace && { productId: data.lastPlace.productId } };
     },
-    async remember({ productId, projectId }) {
-      await call('rememberPlace', { body: { productId, projectId } });
+    async remember({ productId }) {
+      await call('rememberPlace', { body: { productId, projectId: null } });
     },
   };
 }

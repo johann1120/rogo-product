@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { browserTransport, follow, type Transport } from '@/platform/events/feed';
+import { browserTransport, classifyEvents, follow, type Transport } from '@/platform/events/feed';
 import { Chat } from './chat';
 
 type Props = {
@@ -22,14 +22,9 @@ export function Live({ place, initial, canTalk, children, transport }: Props) {
   useEffect(() => {
     if (place !== start.current.place) start.current = { place, initial };
     return follow(place, start.current.initial, transport ?? browserTransport(), page => {
-      const sequences: Record<string, number> = {};
-      let reload = page.reread;
-      for (const event of page.events) {
-        if (event.type === 'conversation.event') sequences[event.id] = event.sequence;
-        else reload = true;
-      }
+      const { reload, signal } = classifyEvents(page);
       if (reload) refresh.current();
-      if (page.reread || Object.keys(sequences).length) setSignal({ sequences, reread: page.reread });
+      if (signal) setSignal(signal);
     });
   }, [place, transport]);
 

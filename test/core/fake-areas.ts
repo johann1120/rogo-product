@@ -3,10 +3,10 @@ import type { Ids } from '../contracts/fixture';
 import type { Publish } from './fake-events';
 import { receipts, refuse, type Handlers, type Scope } from './fake-wire';
 
-export function areaHandlers(ids: Ids, publish: Publish): Handlers {
+export function areaHandlers(ids: Ids, publish: Publish, enforced = false): Handlers {
   const replay = receipts();
   const areas: SiteArea[] = [
-    { id: ids.root, name: 'Product views', parentId: null, order: 0, archived: false, version: 1, canAdd: false },
+    { id: ids.root, name: 'Product views', parentId: null, order: 0, archived: false, version: 1, canAdd: !enforced },
     { id: ids.area, name: 'Cards', parentId: ids.root, order: 0, archived: false, version: 1, canAdd: true },
     { id: ids.destination, name: 'Detail view', parentId: ids.root, order: 1, archived: false, version: 1, canAdd: true },
   ];
@@ -19,7 +19,8 @@ export function areaHandlers(ids: Ids, publish: Publish): Handlers {
   }
 
   function destination(id: string | null, version?: number) {
-    if (!id || !checked(id, version).canAdd) refuse('INVALID', 'area_level_closed');
+    if (!id && enforced) refuse('INVALID', 'area_level_closed');
+    if (id && !checked(id, version).canAdd) refuse('INVALID', 'area_level_closed');
     return id;
   }
 
@@ -34,7 +35,7 @@ export function areaHandlers(ids: Ids, publish: Publish): Handlers {
   }
 
   return {
-    areas: () => ({ data: areas, canAddRoot: false }),
+    areas: () => ({ data: areas, canAddRoot: !enforced }),
     createArea({ actor, body }) {
       return replay(actor, 'createArea', body, () => {
         const parentId = destination(body.parentId, body.parentVersion);

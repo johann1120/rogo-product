@@ -1,0 +1,12 @@
+*
+!src/
+!src/**
+!clients/
+!clients/**
+!tools/
+!tools/**
+!tsconfig.json
+!package.json
+!next.config.ts
+!pnpm-lock.yaml
+!pnpm-workspace.yaml

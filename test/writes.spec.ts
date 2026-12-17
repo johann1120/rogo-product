@@ -15,21 +15,21 @@ it('validates server inputs and serves only the original file uncached', async (
   const id = 'RQ-128';
   for (const result of [
     await create(key, 'a', { ...draft, kind: 'Bug' }), await create(key, 'a', { ...draft, areas: ['bad'] }),
-    await note(key, id, 'a', ' '), await similar(key, 'studio', ''), await attach(key, id, 'a', new File([], 'no.txt')),
+    await note(key, id, 'a', ' '), await similar(key, ''), await attach(key, id, 'a', new File([], 'no.txt')),
   ]) expect(result.error?.code).toBe('INVALID');
   const file = (await attach(key, id, 'op', new File(['Rate'], 'card.txt', { type: 'text/plain' }))).value!.id;
   const read = (place: string) => GET(new Request('http://localhost'), { params: Promise.resolve({ id, file, place }) });
   const response = await read(key);
   expect(await response.text()).toBe('Rate');
   expect(response.headers.get('Cache-Control')).toContain('no-store');
-  expect((await read('visuals~mobile')).status).toBe(404);
+  expect((await read('catalog')).status).toBe(404);
   resetSample();
   expect((await read(key)).status).toBe(404);
 });
 
 it('clears the same wait and notice for both eligible people', async () => {
   const requester = await resolvePlace('visuals', sampleIdentity());
-  const owner = await resolvePlace('visuals~studio', sampleIdentity('owner'));
+  const owner = await resolvePlace('visuals', sampleIdentity('owner'));
   const status = async (source: typeof requester) => (await source.work.list()).rows.find(row => row.id === request)!.status;
   for (const source of [requester, owner]) expect((await status(source)).waitingOn).toBe('you');
   await owner.intake.answer(request, answers((await owner.intake.read(request))!));
@@ -47,7 +47,7 @@ it('binds sample receipts to one operation, caller, place, target and file conte
   for (const action of [
     () => writes.note('first', id, 'Wrong command'),
     async () => (await resolvePlace('visuals', sampleIdentity('owner'))).writes.create('first', draft),
-    async () => (await resolvePlace('visuals~studio')).writes.create('first', draft),
+    async () => (await resolvePlace('catalog')).writes.create('first', { ...draft, areas: [] }),
     () => writes.note('second', 'RQ-128', 'Please include fees'),
     () => writes.attach('third', id, { ...upload, data: new Uint8Array([66]) }),
   ]) await expect(action()).rejects.toMatchObject({ code: 'INVALID' });

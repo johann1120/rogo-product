@@ -14,3 +14,13 @@ export function checkChoices(batch: Batch, { version, answers }: Submission) {
   if (batch.version !== version) throw new SiteError('INVALID');
   answerLabels(batch.questions, answers);
 }
+
+export function questionLead(batch: Batch) {
+  return batch.questions.length === 1
+    ? 'One question needs your answer.' : batch.questions.length + ' questions need your answers.';
+}
+
+export function validateAnswer(key: string, id: string, submission: Submission) {
+  if (!isId(key) || !isId(id)) throw new SiteError('INVALID');
+  validateSubmission(submission);
+}

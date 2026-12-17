@@ -1,6 +1,15 @@
-import type { Workflow } from '../ports/progress';
+import type { Part, Workflow } from '../ports/progress';
 
 export type Asked = { name: string; date: string; text: string };
+
+export function partStories(parts: Part[], flows: Workflow[]) {
+  const titles = new Map(parts.map(part => [part.id, part.title]));
+  const names = (ids: string[]) => ids.flatMap(id => titles.get(id) ?? []);
+  return parts.map(part => ({
+    ...part, waiting: names(part.waitsFor), stopped: names(part.ended),
+    flows: flows.filter(flow => flow.partId === part.id),
+  }));
+}
 
 export function story(workflow: Workflow, asked: Asked) {
   const { status } = workflow;

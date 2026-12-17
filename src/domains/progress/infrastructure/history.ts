@@ -53,6 +53,7 @@ export const activities = [
 ];
 
 export type History = {
+  part?: { id: string; title: string; waitsFor: string[] };
   computedAt?: string;
   behind?: boolean;
   label?: string;
@@ -135,8 +136,8 @@ export const histories: Record<string, History> = {
     decisions: {build: "Built in 3 phases"},
   },
   'RQ-152': {
-    label: 'Idea', changed: '2026-12-08',
-    summary: "An idea. Nobody has asked for work on it yet.",
+    label: 'Not started', changed: '2026-12-08',
+    summary: "Waiting for work to start.",
   },
   'RQ-131': {
     label: 'Plan', changed: '2026-12-15', started: '2026-12-14', at: 'plan',
@@ -159,8 +160,8 @@ export const histories: Record<string, History> = {
     decisions: {build: "Built in 1 phase"},
   },
   'RQ-153': {
-    label: 'Idea', changed: '2026-12-03',
-    summary: "An idea. Nobody has asked for work on it yet.",
+    label: 'Not started', changed: '2026-12-03',
+    summary: "Waiting for work to start.",
   },
   'RQ-129': {
     label: 'Held up', changed: '2026-12-15', started: '2026-12-11', at: 'planr',
@@ -258,8 +259,8 @@ export const histories: Record<string, History> = {
     summary: "Asked last week. Not started.",
   },
   'RQ-154': {
-    label: 'Idea', changed: '2026-12-02',
-    summary: "An idea. Nobody has asked for work on it yet.",
+    label: 'Not started', changed: '2026-12-02',
+    summary: "Waiting for work to start.",
   },
   'RQ-155': {
     label: 'Not started', changed: '2026-12-14',
@@ -276,5 +277,18 @@ export const twoWorkflows: History[] = [
     started: '2026-12-10', changed: '2026-12-13', at: 'hld', label: 'Design',
     summary: 'We are checking where to offer a language choice.',
     computedAt: '2026-12-14T10:15:00Z', behind: true,
+  },
+];
+
+export const statementHistory: History[] = [
+  {
+    part: { id: 'totals', title: 'Calculate monthly totals', waitsFor: [] },
+    started: '2026-12-12', changed: '2026-12-15', at: 'build', label: 'Build',
+    summary: 'We are adding the totals for each account.',
+  },
+  {
+    part: { id: 'download', title: 'Download a statement', waitsFor: ['totals'] },
+    started: '2026-12-12', changed: '2026-12-14', at: 'queued', label: 'Waiting',
+    summary: 'The download needs the monthly totals first.',
   },
 ];

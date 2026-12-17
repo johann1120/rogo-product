@@ -11,7 +11,7 @@ export function pageError(error: unknown) {
   const messages = {
     NOT_FOUND: 'No such request',
     NOT_ALLOWED: 'This action isn’t available to you.',
-    INVALID: 'Check the details and try again.',
+    INVALID: failure.reason === 'stale_version' ? 'This has changed since you opened it. Reload to see the latest version.' : 'Check the details and try again.',
     LIMIT_REACHED: failure.message === 'LIMIT_REACHED' ? 'Limit reached.' : failure.message,
     UNAVAILABLE: 'Not up to date',
   };

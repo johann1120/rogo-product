@@ -3,7 +3,7 @@ import type { Once } from '@/shared/primitives/operations';
 import type { Areas } from '../core/ports/areas';
 import type { AreaWrites } from '../core/ports/area-writes';
 import { checkChange, validChange } from '../core/services/area-change';
-import { areaTree, type AreaState } from './tree';
+import { areaTree, type AreaState } from '../core/services/tree';
 
 type Node = { id: string; name: string; parent?: string };
 
@@ -28,7 +28,7 @@ const nodes: Node[] = [
   {id: "chat",name: "Chat",parent: "tests"},
 ];
 
-export function createAreaState(source = nodes, depth = 2): AreaState {
+export function createAreaState(source = nodes, depth = 0): AreaState {
   const items = source.map(({ id, name, parent }) => ({
     id, name, parentId: parent ?? null, archived: false, version: 1,
   }));
@@ -39,7 +39,7 @@ function readAreas(state: AreaState): Areas {
   return { async tree() { return areaTree(state); } };
 }
 
-export function sampleAreas(source = nodes, depth = 2): Areas {
+export function sampleAreas(source = nodes, depth = 0): Areas {
   return readAreas(createAreaState(source, depth));
 }
 

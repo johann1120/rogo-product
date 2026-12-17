@@ -55,15 +55,15 @@ function describe(history: History, personId: string) {
   const status: Status = {
     bucket: !history.started ? 'open' : current ? 'flight' : 'done',
     label: statusLabel(history, question),
-    current, waitingOn: question ? 'you' : history.wait ? 'delivery' : null, changed: history.changed, summary: history.summary,
+    current, waitingOn: question ? 'you' : history.wait || history.part?.waitsFor.length ? 'delivery' : null, changed: history.changed, summary: history.summary,
     states: history.started ? details.map(station => station.state) : stations.map(() => 'ahead'),
     computedAt: history.computedAt ?? sampleNow,
     behind: history.behind ?? false, released: !!history.released,
   };
   const workflow: Workflow | undefined = history.started
-    ? { started: history.started, released: history.released, status, stations: details }
+    ? { ...(history.part && { partId: history.part.id }), started: history.started, released: history.released, status, stations: details }
     : undefined;
-  return { status, workflow, position };
+  return { status, workflow, position, part: history.part };
 }
 
 type Entry = History | History[];
@@ -85,10 +85,20 @@ export function sampleProgress(personId = 'p2', source: Source = histories): Pro
         (a.position === b.position && !a.status.released) ? a : b);
       const stale = all.map(item => item.status).filter(item => item.behind)
         .sort((a, b) => a.computedAt.localeCompare(b.computedAt))[0];
+      const parts = all.flatMap(({ part, status }) => part ? [{ ...part, status, ended: [] }] : []);
       return {
-        ...status, released: all.every(item => item.status.released),
+        ...status, ...(parts.length > 1 && { parts }), released: all.every(item => item.status.released),
         behind: !!stale, computedAt: stale?.computedAt ?? status.computedAt,
       };
     },
   };
+}
+
+export function proposedHistory(parts: { title: string; waitsFor: string[] }[], changed: string): History[] {
+  const ids = new Map(parts.map(({ title }, index) => [title, String(index + 1)]));
+  return parts.map(({ title, waitsFor }, index) => ({
+    changed, summary: waitsFor.length ? 'Waits for ' + waitsFor.join(', ') : 'Not started',
+    label: waitsFor.length ? 'Waiting' : 'Not started',
+    part: { id: String(index + 1), title, waitsFor: waitsFor.flatMap(name => ids.get(name) ?? []) },
+  }));
 }

@@ -1,5 +1,5 @@
 import { SiteError } from '@/shared/primitives/errors';
-import type { Area, Tree } from '../core/ports/areas';
+import type { Area, Tree } from '../ports/areas';
 
 type Item = Pick<Area, 'id' | 'name' | 'version' | 'parentId' | 'archived'>;
 export type AreaState = { items: Item[]; depth: number };
@@ -36,4 +36,8 @@ export function areaTree({ items, depth }: AreaState): Tree {
     return { ...item, order, archived, canAdd, ancestors };
   });
   return { areas, canAddRoot: depth === 0 };
+}
+
+export function activeAreas(tree: Tree) {
+  return tree.areas.filter(area => !area.archived);
 }

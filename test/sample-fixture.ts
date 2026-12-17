@@ -6,13 +6,13 @@ import { sampleIdentity } from '@/platform/authentication/sample';
 import type { Fixture, Ids, Role } from './contracts/fixture';
 
 export const ids: Ids = {
-  product: 'visuals', project: 'studio', otherProject: 'mobile',
+  product: 'visuals', multipart: 'RQ-156', project: 'studio', otherProject: 'mobile',
   request: 'RQ-142', waiting: 'RQ-133', activeMatch: 'RQ-144', pastMatch: 'RQ-101', nearby: 'RQ-141',
   root: 'views', area: 'cards', destination: 'detail', missing: crypto.randomUUID(),
 };
 export const request = ids.waiting;
 export const draft: Draft = { kind: 'Request', title: 'Show the rate', text: 'On the new card',
-  areas: [ids.area], projectId: ids.project };
+  areas: [ids.area] };
 
 export function sampleFixture(): Fixture {
   const jar = new Map<string, { value: string }>();
@@ -22,8 +22,7 @@ export function sampleFixture(): Fixture {
   });
   let revoked = false;
   const op = () => crypto.randomUUID();
-  async function connect(role: Role = 'requester', project?: string) {
-    const key = project ? ids.product + '~' + project : ids.product;
+  async function connect(role: Role = 'requester', key = ids.product) {
     const identity = sampleIdentity(role);
     if (role === 'requester' && revoked) {
       const { person } = await identity.current();

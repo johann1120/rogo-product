@@ -59,3 +59,14 @@ export function follow(place: string, initial: string, transport: Transport, not
     close?.();
   };
 }
+
+export function classifyEvents(page: EventPage) {
+  const sequences: Record<string, number> = {};
+  let reload = page.reread;
+  for (const event of page.events) {
+    if (event.type === 'conversation.event') sequences[event.id] = event.sequence;
+    else reload = true;
+  }
+  const signal = page.reread || Object.keys(sequences).length ? { sequences, reread: page.reread } : undefined;
+  return { reload, signal };
+}

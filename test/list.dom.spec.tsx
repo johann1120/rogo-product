@@ -9,12 +9,12 @@ it('counts Everyone and Mine across scopes without narrowing counts by words', a
   await renderList();
   const scopes = within(screen.getByRole('group', { name: 'Show' }));
   const names = () => scopes.getAllByRole('button').map(button => button.textContent);
-  expect(names()).toEqual(['In flight 12', 'Not started 9', 'Done 15', 'All 36']);
+  expect(names()).toEqual(['In flight 13', 'Not started 9', 'Done 15', 'All 37']);
   await user.click(scopes.getByText('All'));
   await user.type(screen.getByRole('searchbox'), 'Badge');
   expect(screen.getByText(/“new” badge/)).toBeTruthy();
   expect(screen.queryByText(/monthly fee/)).toBeNull();
-  expect(names().at(-1)).toBe('All 36');
+  expect(names().at(-1)).toBe('All 37');
   await user.click(screen.getByText('Mine'));
   expect(names()).toEqual(['In flight 2', 'Not started 1', 'Done 2', 'All 5']);
   await user.click(scopes.getByText('Done'));

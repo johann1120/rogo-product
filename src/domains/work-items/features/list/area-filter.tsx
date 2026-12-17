@@ -6,8 +6,8 @@ import { Popover, Tag } from '@/shared/ui/controls';
 
 type Props = { areas: Area[]; chosen: string[]; update: (ids: string[]) => void };
 
-export function AreaFilter({ areas, chosen, update, pool }: Props & { pool: Row[] }) {
-  return <Popover label="Choose areas" trigger={<>Areas <span className="muted">{chosen.length || 'All'}</span></>}>
+export function AreaFilter({ label, areas, chosen, update, pool }: Props & { label: string; pool: Row[] }) {
+  return <Popover label="Choose areas" trigger={<>{label} <span className="muted">{chosen.length || 'All'}</span></>}>
     {[...areas, unassigned].map(area => {
       const state = selection(area, areas, chosen);
       return <label key={area.id} className="area-option" style={{ paddingInlineStart: 8 + Math.min(7, area.ancestors.length) * 18 }}>

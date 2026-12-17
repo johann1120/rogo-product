@@ -26,6 +26,7 @@
       "@/*": [
         "./src/*"
       ],
+      "@customer/*": ["./clients/default/*"],
       "@clients/*": [
         "./clients/*"
       ]

@@ -4,7 +4,7 @@ import type {
 import type { Ids, Role } from '../contracts/fixture';
 import type { Publish } from './fake-events';
 import type { FakeFiles } from './fake-files';
-import { stations, status, workflow } from './fake-progress';
+import { multipartStatus, stations, status, workflow } from './fake-progress';
 import { receipts, refuse, type Handlers, type Scope } from './fake-wire';
 
 function pending(at: string): SiteRequestQuestions {
@@ -35,13 +35,14 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
       id, title, number, kind, text: title + '.', createdBy: { ...people[by], me: false },
       areaIds: [id === ids.waiting ? ids.destination : ids.area], projectIds: [ids.project],
       createdAt: at, updatedAt: at, doneAt: station === 'done' ? at : null,
-      status: status(station, at), files: [], notes: [],
+      status: id === ids.multipart ? multipartStatus(at) : status(station, at), files: [], notes: [],
     });
   }
   seed(ids.request, 'Interest rate is cut off on narrow cards', 'RQ-128', 'requester', 'bug', 'design_review');
   seed(ids.activeMatch, 'Long product names overlap the rate', 'RQ-112', 'requester', 'bug', 'build');
   seed(ids.pastMatch, 'Show two key facts side by side on wide cards', 'RQ-097', 'owner', 'request', 'done');
   seed(ids.nearby, 'Show the account fee on the card', 'RQ-141', 'owner', 'request', 'plan');
+  seed(ids.multipart, 'Export monthly statements', 'RQ-156', 'owner', 'request', 'build');
   seed(ids.waiting, 'Add Spanish labels to the detail view', 'RQ-133', 'owner', 'request', 'intake');
 
   function visible({ project }: Scope, row: SiteRequestDetail) {
@@ -85,20 +86,29 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
     },
     createRequest(scope) {
       const { actor, body, project } = scope;
-      const projectId = body.projectId ?? project;
-      if (!projectId) refuse('INVALID', 'project_required');
+      const projectId = body.projectId ?? project ?? ids.project;
       if (![ids.project, ids.otherProject].includes(projectId) || (project && project !== projectId)) refuse('NOT_FOUND');
       return replay(actor, 'createRequest', body, () => {
         const { title, text, kind } = body;
         const id = crypto.randomUUID();
         const item: SiteRequestDetail = {
-          id, title, kind, text, projectIds: [projectId], createdBy: { ...people[actor], me: true },
+          id, title, kind, text, version: '1', projectIds: [projectId], createdBy: { ...people[actor], me: true },
           number: kind === 'idea' ? null : 'RQ-' + (150 + rows.size), areaIds: kind === 'idea' ? [] : body.areaIds,
           ...(kind === 'bug' && { severity: body.severity, expected: body.expected }),
           status: status(null, at), createdAt: at, updatedAt: at, doneAt: null, files: [], notes: [],
         };
         rows.set(id, item);
         publish({ type: 'request.created', id }, projectId);
+        return { data: item };
+      });
+    },
+    editRequest(scope) {
+      const item = find(scope);
+      const { actor, body } = scope;
+      return replay(actor, 'edit:' + item.id, body, () => {
+        if (body.version !== item.version) refuse('INVALID', 'stale_version');
+        Object.assign(item, { title: body.title, text: body.text, areaIds: body.areaIds, version: crypto.randomUUID() });
+        changed(item);
         return { data: item };
       });
     },

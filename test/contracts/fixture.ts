@@ -11,6 +11,7 @@ import type { PlaceEvents } from '@/platform/events/port';
 
 export type Ids = {
   product: string;
+  multipart: string;
   project: string;
   otherProject: string;
   request: string;
@@ -43,7 +44,7 @@ export type Ports = {
 export type Fixture<K extends keyof Ports = keyof Ports> = {
   ids: Ids;
   op(): string;
-  connect(role?: Role, project?: string): Promise<Pick<Ports, K>>;
+  connect(role?: Role, productId?: string): Promise<Pick<Ports, K>>;
   emit(): Promise<void>;
   revoke(): Promise<void>;
   reset(): Promise<void>;

@@ -9,9 +9,8 @@ export type Switches = {
   canOrderWork: boolean;
 };
 type Site = { name: string; link: string };
-export type Project = { projectId: string; name: string; role: Role; can: Switches };
-export type Product = { productId: string; name: string; role: Role | null; can: Switches; projects: Project[] };
-export type PlaceId = { productId: string; projectId: string | null };
+export type Product = { productId: string; name: string; role: Role | null; can: Switches };
+export type PlaceId = { productId: string };
 export type Person = {
   person: { id: string; name: string };
   site: Site;
@@ -19,7 +18,7 @@ export type Person = {
   otherSites: Site[];
   lastPlace: PlaceId | null;
 };
-export type Place = PlaceId & { key: string; customer: string; product: string; can: Switches; projects: Project[] };
+export type Place = PlaceId & { key: string; customer: string; product: string; can: Switches };
 
 export interface CurrentPerson {
   current(): Promise<Person>;

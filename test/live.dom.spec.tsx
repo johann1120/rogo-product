@@ -72,7 +72,7 @@ it.each(['poll', 'stream'])('re-reads work created in another view over %s', asy
   const view = render(await page());
   await userEvent.click(screen.getByText('Not started'));
   refresh.mockImplementation(async () => view.rerender(await page()));
-  await (await resolvePlace('visuals~studio')).writes.create('op', draft);
+  await (await resolvePlace('visuals')).writes.create('op', draft);
   await act(async () => {
     const result = await session.events.after('0');
     if (mode === 'stream') input.send(result);

@@ -19,20 +19,20 @@ function factory(person: string) {
     [waiting.id]: { started: '2026-11-05', changed: '2026-11-06', at: 'intake', label: 'Needs you',
       summary: 'Fee amount', wait: { personId: waiting.person, question: waiting.question } },
   });
-  const item = fromSeed({ ...requests[0]!, id: waiting.id, creator: waiting.creator }, 'studio');
+  const item = fromSeed({ ...requests[0]!, id: waiting.id, creator: waiting.creator });
   return { progress, work: sampleWork(person, () => [item], progress.status, sampleNow) };
 }
 
-it('reads an idea without a number and a past request without a known creator', async () => {
-  expect((await work.request('RQ-152')).number).toBeNull();
+it('reads a numbered request and a past request without a known creator', async () => {
+  expect((await work.request('RQ-152')).number).toBe('RQ-152');
   expect((await work.request('archived')).creator).toBeNull();
   await expect(work.list('bad')).rejects.toMatchObject({ code: 'INVALID' });
 });
 
-it('covers the full sample including open ideas and unreleased work', async () => {
+it('covers the full sample including open requests and unreleased work', async () => {
   const { rows } = await work.list();
-  expect(counts(rows)).toEqual({ flight: 12, open: 9, done: 15, all: 36 });
-  expect(rows.filter(row => row.kind === 'Idea').every(row => row.status.bucket === 'open')).toBe(true);
+  expect(counts(rows)).toEqual({ flight: 13, open: 9, done: 15, all: 37 });
+  expect(rows.every(row => ['Bug','Request'].includes(row.kind))).toBe(true);
   expect((await work.request('RQ-119')).status.label).toBe('Done');
   expect(await progress.workflows('RQ-155')).toEqual([]);
   expect((await work.request('RQ-141')).status.states).toContain('partly done');
@@ -65,8 +65,8 @@ it('returns tree order with the full path of ancestors', async () => {
     { id: '2', parent: '1', name: 'Cards' },
   ]);
   const tree = await areas.tree();
-  expect(tree.canAddRoot).toBe(false);
-  expect(tree.areas[0]).toMatchObject({ version: 1, order: 0, parentId: null, archived: false, canAdd: false });
+  expect(tree.canAddRoot).toBe(true);
+  expect(tree.areas[0]).toMatchObject({ version: 1, order: 0, parentId: null, archived: false, canAdd: true });
   expect(tree.areas[1]).toMatchObject({ parentId: '1', canAdd: true });
   expect(tree.areas).toMatchObject([
     { id: '1', name: 'Products', ancestors: [] },

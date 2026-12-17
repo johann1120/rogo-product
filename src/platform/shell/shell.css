@@ -1,5 +1,5 @@
 .shell { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
-.wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; padding-inline: var(--gutter); }
 .mast { background: var(--sand); }
 .mast .wrap, .brand { display: flex; align-items: center; gap: var(--sm); }
 .mast .wrap { min-height: 60px; justify-content: space-between; flex-wrap: wrap; padding-block: var(--sm); }

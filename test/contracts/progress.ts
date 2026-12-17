@@ -25,6 +25,21 @@ export function progressContract({ connect, ids }: Fixture<'work' | 'progress'>)
     }
   });
 
+  it('keeps the ordered parts under one status in both the list and the request', async () => {
+    const { work, progress } = await connect();
+    const item = await work.request(ids.multipart);
+    const rows = (await work.list()).rows.filter(row => row.id === ids.multipart);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.status.label).toBe(item.status.label);
+    const parts = item.status.parts ?? [];
+    expect(parts).toHaveLength(2);
+    const waiting = parts.find(part => part.waitsFor.length);
+    expect(waiting?.waitsFor).toEqual([parts.find(part => part !== waiting)?.id]);
+    for (const flow of await progress.workflows(ids.multipart)) {
+      expect(parts.some(part => part.id === flow.partId)).toBe(true);
+    }
+  });
+
   it('refuses to disclose missing workflows', async () => {
     await expect((await connect()).progress.workflows(ids.missing)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });

@@ -10,10 +10,10 @@ request offers two views of the same progress. Workflow opens from station to
 activity. Story puts the newest events first. The page also links to similar
 requests and other active work in the same areas.
 
-A Requester can submit a request, bug or idea, add notes and files, and
+A Requester can submit a request or bug, add notes and files, and
 answer questions. A Product owner also manages the area tree. The conversation
 panel keeps the page in view while the person decides on proposals. A Viewer
-can read the same progress. A place switch changes the product or project.
+can read the same progress. A place switch changes the product.
 Live updates reach other open tabs.
 
 Next serves the sample on loopback by default. The sample keeps preferences

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { openQuestion, maxMessage } from '../core/services/conversation';
 import type { Subject, Thread, Updates } from '../core/ports/assistant';
 import { pageError, type Result } from '@/shared/primitives/errors';
@@ -20,6 +20,10 @@ type Props = { signal?: Signal; place: string; children: ReactNode; actions: Act
 
 class DisplayError extends Error {}
 
+const narrowest = 340;
+const besideWork = 400;
+const step = 32;
+
 function unwrap<T>(result: Result<T>): T {
   if (result.error) {
     const { message, retryAt } = result.error;
@@ -36,6 +40,9 @@ export function Panel({ place, signal, actions, refresh, children }: Props) {
   const [error, setError] = useState('');
   const [thinking, setThinking] = useState(false);
   const [draft, setDraft] = useState('');
+  const [width, setWidth] = useState<number>();
+  const [dragging, setDragging] = useState(false);
+  const side = useRef<HTMLElement>(null);
   const initiator = useRef<HTMLElement | null>(null);
   const hide = useRef<HTMLButtonElement>(null);
   const messages = useRef<HTMLDivElement>(null);
@@ -43,6 +50,12 @@ export function Panel({ place, signal, actions, refresh, children }: Props) {
   const retry = useRef<{ key: string; op: string } | null>(null);
   const thread = log?.thread;
   const ended = thread?.state === 'Ended';
+
+  const widest = () => Math.max(narrowest, window.innerWidth - besideWork);
+
+  function resize(next: number) {
+    setWidth(Math.round(Math.min(Math.max(next, narrowest), widest())));
+  }
 
   function closePanel() {
     show(false);
@@ -126,11 +139,31 @@ export function Panel({ place, signal, actions, refresh, children }: Props) {
   }, [thread, visible, busy, ended, load, signal]);
 
   return <Discuss.Provider value={start}>
-    <div className="with-chat" data-open={visible}>
+    <div className="with-chat" data-open={visible} style={width ? { '--chat': width + 'px' } as CSSProperties : undefined}>
       <div>{children}</div>
-      {visible && <aside className="conversation" aria-label="Conversation" onKeyDown={event => {
+      {visible && <aside ref={side} className="conversation" aria-label="Conversation" onKeyDown={event => {
         if (event.key === 'Escape') closePanel();
       }}>
+        <div className="chat-resize" role="separator" aria-orientation="vertical" aria-label="Resize conversation"
+          title="Drag to resize. Double-click to reset." tabIndex={0} data-active={dragging}
+          aria-valuemin={narrowest} aria-valuenow={width}
+          onPointerDown={event => {
+            event.preventDefault();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
+          }}
+          onPointerMove={event => {
+            if (dragging && side.current) resize(side.current.getBoundingClientRect().right - event.clientX);
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onDoubleClick={() => setWidth(undefined)}
+          onKeyDown={event => {
+            const direction = event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0;
+            if (!direction) return;
+            event.preventDefault();
+            resize((width ?? side.current?.offsetWidth ?? narrowest) + direction * step);
+          }} />
         <header>
           <div className="chat-actions"><strong>Conversation</strong>
             <button ref={hide} aria-label="Hide conversation" onClick={closePanel}>×</button>
@@ -159,7 +192,7 @@ export function Panel({ place, signal, actions, refresh, children }: Props) {
             e.preventDefault();
             if (draft.trim()) respond('send', draft.trim());
           }}>
-            <textarea aria-label="Message" placeholder="Ask about this work" rows={2} maxLength={maxMessage}
+            <textarea aria-label="Message" placeholder="Describe a change or ask a question" rows={2} maxLength={maxMessage}
               disabled={busy} value={draft} onChange={e => setDraft(e.target.value)} />
             <button className="primary" disabled={busy || !draft.trim() || thread.state !== 'Waiting for you'}>Send</button>
           </form>}

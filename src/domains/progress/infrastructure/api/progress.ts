@@ -4,7 +4,7 @@ import type {
 import { SiteError } from '@/shared/primitives/errors';
 import type { Activity, Progress, Station, Status, Workflow } from '../../core/ports/progress';
 
-type Place = { productId: string; projectId: string | null };
+type Place = { productId: string };
 
 const buckets: Record<SiteStatus['bucket'], Status['bucket']> = {
   not_started: 'open', in_flight: 'flight', done: 'done',
@@ -16,6 +16,7 @@ const outcomes: Record<SiteActivity['outcome'], Activity['outcome']> = {
 export function mapStatus(value: SiteStatus, stationName?: string): Status {
   const { station } = value;
   return {
+    ...(value.parts && { parts: value.parts.map(({ status, ...part }) => ({ ...part, status: mapStatus(status) })) }),
     bucket: buckets[value.bucket], label: value.label,
     current: stationName ?? (station ? station[0]!.toUpperCase() + station.slice(1).replaceAll('_', ' ') : null),
     waitingOn: value.waitingOn, changed: value.changedAt, summary: value.sentence,
@@ -42,7 +43,7 @@ function station(value: SiteWorkflowStation, offset: number): Station {
 
 function workflows(data: SiteWorkflow): Workflow[] {
   const result: Workflow[] = [];
-  for (const { status, stations, startedAt, released } of data.changes) {
+  for (const { status, stations, startedAt, released, partId } of data.changes) {
     if (!status) continue;
     const current = stations.find(item => item.id === status.station);
     const mapped = mapStatus(status, current?.name);
@@ -53,6 +54,7 @@ function workflows(data: SiteWorkflow): Workflow[] {
       return step;
     });
     result.push({
+      ...(partId && { partId }),
       started: startedAt ?? null,
       released: released.state === 'released' ? released.at ?? undefined : undefined,
       stations: details,
@@ -63,8 +65,8 @@ function workflows(data: SiteWorkflow): Workflow[] {
   return result;
 }
 
-export function apiProgress(call: SiteApi['call'], { productId, projectId }: Place): Progress {
-  const query = { project: projectId ?? undefined };
+export function apiProgress(call: SiteApi['call'], { productId }: Place): Progress {
+  const query = {};
   return {
     async stations() {
       const { data } = await call('progressStations', { params: { productId }, query });

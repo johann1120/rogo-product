@@ -77,7 +77,7 @@ it('replays duplicate messages and accepts once, restores the history and undoes
   expect(view.refresh).toHaveBeenCalledOnce();
   const { work } = await resolvePlace();
   const rows = (await work.list()).rows;
-  expect(rows).toHaveLength(37);
+  expect(rows).toHaveLength(38);
   expect((await work.request(rows[0]!.id)).files).toHaveLength(2);
   view.unmount();
   mount();
@@ -86,10 +86,10 @@ it('replays duplicate messages and accepts once, restores the history and undoes
   await screen.findByText('Undone');
   await click('Dismiss');
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Show the full rate on narrow cards' })).toBeNull());
-  expect((await work.list()).rows).toHaveLength(36);
+  expect((await work.list()).rows).toHaveLength(37);
 }, 10000);
 
-it('resumes during a turn and accepts a request with no undo', async () => {
+it('resumes during a turn, previews the request order and undoes both parts together', async () => {
   const view = mount();
   await click('Ask');
   await user().type(await screen.findByLabelText('Message'), 'Narrow cards');
@@ -100,10 +100,20 @@ it('resumes during a turn and accepts a request with no undo', async () => {
   await click('Ask');
   await answer('Just the rate');
   const card = within(await screen.findByRole('region', { name: 'Show the full rate on narrow cards' }, { timeout: 3500 }));
+  const parts = within(card.getByRole('list', { name: 'Request parts' }));
+  expect(parts.getAllByRole('listitem')).toHaveLength(2);
+  expect(parts.getByText('Complete annual rate for each card')).toBeTruthy();
+  expect(parts.getByText('Waits for Complete annual rate for each card')).toBeTruthy();
+  const { work } = await resolvePlace();
+  const before = (await work.list()).rows.map(row => row.id);
   await user().click(card.getByText('Accept'));
   await screen.findByText('Accepted');
-  expect(card.queryByText('Undo')).toBeNull();
-  expect((await (await resolvePlace()).work.list()).rows[0]?.kind).toBe('Request');
+  const created = (await work.list()).rows.filter(row => !before.includes(row.id));
+  expect(created).toMatchObject([{ kind: 'Request', title: 'Show the full rate on narrow cards' }]);
+  await user().click(await card.findByText('Undo'));
+  await card.findByText('Undone');
+  expect((await work.list()).rows.map(row => row.id)).toEqual(before);
+  await expect(work.request(created[0]!.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
 }, 10000);
 
 it('opens from an area, resumes a private conversation, frees a slot and leaves an ended one read-only', async () => {
@@ -129,4 +139,27 @@ it('renders a daily limit with its reset time', async () => {
   mount({ open: async () => ({ error: { code: 'LIMIT_REACHED', message: 'Daily limit', retryAt: '2026-12-16T00:00:00Z' } }) });
   await click('Ask');
   expect((await screen.findByRole('alert')).textContent).toMatch(/Daily limit.*2026-12-16/);
+});
+
+it('widens and narrows the conversation from its edge and resets it', async () => {
+  const view = mount();
+  await click('Ask');
+  const edge = await screen.findByRole('separator', { name: 'Resize conversation' });
+  const frame = view.container.querySelector<HTMLElement>('.with-chat')!;
+  const chat = () => frame.style.getPropertyValue('--chat');
+  expect(chat()).toBe('');
+  edge.focus();
+  await user().keyboard('{ArrowLeft}{ArrowLeft}');
+  expect(chat()).toBe('372px');
+  expect(edge.getAttribute('aria-valuenow')).toBe('372');
+  await user().keyboard('{ArrowRight}');
+  expect(chat()).toBe('340px');
+  await user().keyboard('{ArrowRight}');
+  expect(chat()).toBe('340px');
+  for (let press = 0; press < 12; press++) await user().keyboard('{ArrowLeft}');
+  expect(chat()).toBe(window.innerWidth - 400 + 'px');
+  expect(screen.getByRole('complementary', { name: 'Conversation' })).toBeTruthy();
+  edge.setPointerCapture = vi.fn();
+  await user().dblClick(edge);
+  expect(chat()).toBe('');
 });

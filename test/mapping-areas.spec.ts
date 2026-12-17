@@ -13,18 +13,18 @@ it('preserves server order, archive flags and add permissions while deriving pat
     calls.push(String(url));
     return Response.json({ data: [root, leaf, branch], canAddRoot: true });
   } });
-  expect(await apiAreas(call, { productId: 'x', projectId: 'y' }).tree()).toEqual({
+  expect(await apiAreas(call, { productId: 'x' }).tree()).toEqual({
     canAddRoot: true, areas: [
       { ...root, ancestors: [] }, { ...leaf, ancestors: ['top', 'branch'] }, { ...branch, ancestors: ['top'] },
     ],
   });
-  expect(calls).toEqual(['https://core.test/site/v1/products/x/areas?project=y']);
+  expect(calls).toEqual(['https://core.test/site/v1/products/x/areas']);
 });
 
 it('keeps creation closed when no permission is supplied', async () => {
   const { call } = createSiteApi({ baseUrl: 'https://core.test', headers: () => ({}),
     fetch: async () => Response.json({ data: [{ ...root, canAdd: undefined, archived: false }] }) });
-  expect(await apiAreas(call, { productId: 'x', projectId: null }).tree())
+  expect(await apiAreas(call, { productId: 'x' }).tree())
     .toMatchObject({ canAddRoot: false, areas: [{ canAdd: false }] });
 });
 
@@ -38,7 +38,7 @@ it('sends a parent version for a child and the edited area version for each late
       return fetch(input, init);
     },
   });
-  const { apply } = apiAreaWrites(call, { productId: ids.product, projectId: ids.project });
+  const { apply } = apiAreaWrites(call, { productId: ids.product });
   const added = await apply({ kind: 'add', operationId: 'adding-1', name: 'Travel', parentId: ids.area, version: 1 });
   const id = added.id;
   expect(added).toMatchObject({ ancestors: [ids.root, ids.area], canAdd: true });
@@ -48,7 +48,7 @@ it('sends a parent version for a child and the edited area version for each late
   const archived = await apply({ kind: 'archive', operationId: 'archive4', id, version: 3 });
   expect(archived).toMatchObject({ archived: true, canAdd: false, version: 4 });
   const path = 'https://core.test/site/v1/products/' + ids.product + '/areas';
-  const query = '?project=' + ids.project;
+  const query = '';
   expect(mutations).toEqual([
     ['POST', path + query, { opId: 'adding-1', name: 'Travel', parentId: ids.area, parentVersion: 1 }],
     ['PATCH', path + '/' + id + query, { opId: 'rename-2', version: 1, name: 'Holiday' }],
@@ -63,15 +63,15 @@ it('omits the parent version at the root and uses Core’s returned permissions'
     sent.push(JSON.parse(String(init?.body)));
     return Response.json({ data: { ...root, archived: false, canAdd: true } });
   } });
-  const { apply } = apiAreaWrites(call, { productId: 'product', projectId: null });
+  const { apply } = apiAreaWrites(call, { productId: 'product' });
   const area = await apply({ kind: 'add', parentId: null, name: root.name, version: 0, operationId: 'add-root' });
   expect(area).toMatchObject({ ancestors: [], canAdd: true });
   expect(sent).toEqual([{ parentId: null, opId: 'add-root', name: root.name }]);
 });
 
 it('respects current grants and returns Core’s refusal reason for a closed level', async () => {
-  const { fetch, ids, token } = fakeCore();
-  const place = { productId: ids.product, projectId: null };
+  const { fetch, ids, token } = fakeCore(true);
+  const place = { productId: ids.product };
   const add = { kind: 'add', parentId: ids.root, version: 1, name: 'New', operationId: 'new-area' } as const;
   for (const role of ['viewer', 'requester', 'owner'] as const) {
     const { call } = createSiteApi({ baseUrl: 'https://core.test', fetch,

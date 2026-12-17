@@ -28,9 +28,9 @@ export function intakeContract({ connect, ids, op }: Fixture) {
   it('conceals unknown and out-of-place requests on reads and writes', async () => {
     const request = ids.waiting;
     const { intake } = await connect();
-    const elsewhere = (await connect('requester', ids.otherProject)).intake;
+    await expect(connect('requester', ids.missing)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     const input = answers((await intake.read(request))!, op());
-    for (const [port, id] of [[intake, ids.missing], [elsewhere, request]] as const) {
+    for (const [port, id] of [[intake, ids.missing]] as const) {
       await expect(port.read(id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
       await expect(port.answer(id, input)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }

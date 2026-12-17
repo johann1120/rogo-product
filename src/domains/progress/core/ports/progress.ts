@@ -20,7 +20,16 @@ export type Station = {
   activities: Activity[];
 };
 
+export type Part = {
+  id: string;
+  title: string;
+  waitsFor: string[];
+  ended: string[];
+  status: Omit<Status, 'parts'>;
+};
+
 export type Status = {
+  parts?: Part[];
   computedAt: string;
   behind: boolean;
   released: boolean;
@@ -34,6 +43,7 @@ export type Status = {
 };
 
 export type Workflow = {
+  partId?: string;
   status: Status;
   started: string | null;
   released?: string;

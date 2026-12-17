@@ -1,8 +1,8 @@
 {
   "from": "packages/site-api/src",
-  "commit": null,
+  "commit": "05bc2600f32645aca9927eeeba1f2d007656bd16",
   "clean": false,
-  "digest": "e4876fa8b683498794a119655892577b2471f20fe2fda5d3d8bd2424fdb95d51",
+  "digest": "9aa85254ed200016fa1bed74de358ff2d6226ac931efc55d137a9b7ff4ffff9a",
   "files": [
     "areas.ts",
     "client.ts",

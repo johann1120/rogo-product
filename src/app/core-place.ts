@@ -1,3 +1,4 @@
+import { activeAreas } from '@/domains/areas/core/services/tree';
 import type { connection } from '@/platform/connection/connection';
 import { apiPerson } from '@/platform/authentication/api';
 import { selectPlace } from '@/platform/authentication/places';
@@ -18,7 +19,7 @@ export async function corePlace(api: Awaited<ReturnType<typeof connection>>, key
   const events = apiEvents(call, stream, place);
   const { cursor } = await events.after('');
   const tree = await apiAreas(call, place).tree();
-  const areas = tree.areas.filter(area => !area.archived);
+  const areas = activeAreas(tree);
   const progress = apiProgress(call, place);
   const work = apiWork(call, place, mapStatus);
   const settings = apiSettings(call, place, areas);

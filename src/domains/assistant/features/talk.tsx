@@ -6,9 +6,9 @@ import { Popover } from '@/shared/ui/controls';
 
 export const Discuss = createContext<((subject: Subject) => void) | null>(null);
 
-export function Talk({ subject, children }: { subject: Subject; children: ReactNode }) {
+export function Talk({ subject, children, primary }: { subject: Subject; children: ReactNode; primary?: boolean }) {
   const open = useContext(Discuss);
-  return open && <button type="button" className="text-action" onClick={() => open(subject)}>{children}</button>;
+  return open && <button type="button" className={primary ? 'primary' : 'text-action'} onClick={() => open(subject)}>{children}</button>;
 }
 
 export function AreaTalk({ areas }: { areas: { id: string; name: string }[] }) {

@@ -4,7 +4,7 @@ import { createAssistantState, sampleAssistant } from '@/domains/assistant/infra
 import { messageBudget } from '@/domains/assistant/infrastructure/limits';
 import { SiteError } from '@/shared/primitives/errors';
 import { operations, type Receipts } from '@/shared/primitives/operations';
-import { proposalsOf } from '@/domains/assistant/core/services/proposals';
+import { proposalSummary, proposalsOf } from '@/domains/assistant/core/services/proposals';
 import type { Suggestion } from '@/domains/assistant/infrastructure/script';
 
 function setup() {
@@ -154,7 +154,7 @@ it('advances one turn per read, accepts only a current choice and delivers each 
   expect(history.map(turn => turn.sequence)).toEqual(changed.map(event => event.sequence));
 });
 
-it('accepts each change once and reverses only the idea after a fresh read', async () => {
+it('accepts each change once and reverses a whole request after a fresh read', async () => {
   const { connect, created } = setup();
   const port = connect();
   const { id, idea, request } = await proposals(port);
@@ -166,17 +166,22 @@ it('accepts each change once and reverses only the idea after a fresh read', asy
   const saved = await latest(idea.id);
   expect(saved).toMatchObject({ status: 'accepted', canUndo: true });
   const createdId = [...created.keys()][0]!;
-  expect(created.get(createdId)?.kind).toBe('Idea');
+  expect(created.get(createdId)?.kind).toBe('Request');
   await expect(port.accept('take', id, request.id)).rejects.toMatchObject({ code: 'INVALID' });
   await expect(port.accept('take-again', id, idea.id)).rejects.toMatchObject({ code: 'INVALID' });
   await port.accept('accept', id, request.id);
-  expect(await latest(request.id)).toMatchObject({ status: 'accepted', canUndo: false });
+  expect(await latest(request.id)).toMatchObject({ status: 'accepted', canUndo: true });
+  expect(request.parts).toHaveLength(2);
+  expect([...created.values()].find(item => item.parts?.length)?.parts).toEqual(request.parts);
+  await connect().undo('reverse-request', id, request.id);
+  await connect().undo('reverse-request', id, request.id);
+  expect(await latest(request.id)).toMatchObject({ status: 'undone', canUndo: false });
   await expect(port.undo('refuse', id, request.id)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
   await connect().undo('reverse', id, saved.id);
   await connect().undo('reverse', id, saved.id);
   expect(await latest(idea.id)).toMatchObject({ status: 'undone', canUndo: false });
   expect(created.has(createdId)).toBe(false);
-  expect(created.size).toBe(1);
+  expect(created.size).toBe(0);
 });
 
 it('dismisses without an effect and leaves ended history read-only', async () => {
@@ -246,4 +251,16 @@ it('keeps the sample replay rule on opening and closing a thread', async () => {
   await port.close('end', thread.id);
   await port.close('end', thread.id);
   expect(await port.open('first', product)).toEqual(thread);
+});
+
+it('reads ordered and parallel parts from site summaries and preserves unfamiliar text', () => {
+  const lead = 'Create the request “Show the rate”';
+  const summary = lead + ' · “Rate” · “Fees” · “Display” waits for “Rate”, “Fees”';
+  expect(proposalSummary(summary)).toEqual({ summary: lead, parts: [
+    { title: 'Rate', waitsFor: [] }, { title: 'Fees', waitsFor: [] },
+    { title: 'Display', waitsFor: ['Rate', 'Fees'] },
+  ] });
+  for (const original of [lead, 'Change “Amount · Fee”', lead + ' · “Unknown” waits for missing']) {
+    expect(proposalSummary(original)).toEqual({ summary: original });
+  }
 });

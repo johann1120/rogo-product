@@ -2,11 +2,21 @@
 
 Copyright © Shyfox AI LLC. Use that owner in every copyright notice.
 
+## Customer sites
+
+Use the conversation for creating and changing requests. Keep basic fields, notes
+and files available for small adjustments. Render UI comparisons with the shared
+screen comparison component. Never execute model output as HTML.
+Select one customer with `ROGO_CUSTOMER` at build time. Resolve settings against
+the authorized place. See [_docs/deploy.md](_docs/deploy.md) for the hosted
+entry point, identity checks, certificates and certificate replacement.
+
 ## Work here
 
+This checkout is `shyfox/rogo/_repos/rogo-product`, part of the Rogo product.
 This standalone Next.js application opens Work at `/[place]/work`. The root
-and legacy Work links use the last available place. New work opens at
-`/[place]/work/new`, detail at `/[place]/work/[id]` and area management at
+and legacy Work links use the last available place. New request opens the agent conversation when available. The shared fields at
+`/[place]/work/new` support manual entry. Find detail at `/[place]/work/[id]` and area management at
 `/[place]/areas`. The same place scopes `events`, `work/[id]/files/[file]` and
 `conversations/[id]/[image]`. The default site runs on sample data.
 Do not add a dependency on another checkout, a database or a live service to run it.
@@ -22,6 +32,14 @@ each phase. In a governed change use the structured plan and submission tools in
 Keep folder policies and architecture documents current. Rogo owns decisions and
 generated change-request records. Leave code free of explanatory comments.
 
+## Rogo Core checkout
+
+Rogo Core, which serves the site API this site calls, is the sibling checkout
+`../rogo-core`. Before reading, planning or changing anything there, read its
+[AGENTS.md](../rogo-core/AGENTS.md); its rules govern its files, this file governs
+Product's. Change the site API in Core's `packages/site-api/src`, never in
+`src/shared/core-api`. Each checkout runs its own gate.
+
 ## Service boundaries
 
 Use `resolvePlace` in `src/app/resolve.ts` on the server for every route and action.
@@ -35,7 +53,7 @@ Keep the Core connection in `src/platform/connection`. The server binds the
 caller’s assertion to the current request and passes that client to the adapters.
 `src/shared/core-api` is an unedited copy of `rogo-core/packages/site-api/src`.
 Change the source in Core and refresh it here with
-`ROGO_CORE_CHECKOUT=/path/to/rogo-core pnpm core-api:copy`. Run `pnpm core-api:check`
+`ROGO_CORE_CHECKOUT=../rogo-core pnpm core-api:copy`. Run `pnpm core-api:check`
 to check the copy against its stamp. Setting `ROGO_CORE_CHECKOUT` also reports
 drift from that checkout. Only platform code and domain `infrastructure/api`
 adapters consume the copy in the application. The development and production
@@ -68,8 +86,7 @@ details out of the way.
 
 `PRODUCT_DATA` defaults to `sample`. Set `PRODUCT_SAMPLE_PERSON` to
 `requester` (default), `viewer`, `owner`,
-`mixed` (Requester in Visuals and Viewer in Catalog) or `project` (Studio
-only). A server restart clears the sample including the remembered place.
+`mixed` (Requester in Visuals and Viewer in Catalog). A server restart clears the sample including the remembered place.
 Work-list settings persist separately in the browser.
 
 Use Node 24.22.1 or newer and the pnpm version pinned in package.json.
@@ -117,8 +134,7 @@ at phone and desktop widths. Between phases run
 `pnpm check:quick` for the Core copy check, type generation, TypeScript, ESLint,
 Vitest and dependency-cruiser. Every boundary in `tools/boundaries.mjs` needs
 allowed and denied imports in `test/boundaries.spec.mjs`. At handoff run
-`pnpm check`, which adds the Next build and a client bundle scan for server
-configuration. Use `pnpm start` for a local preview of that build.
+`pnpm check`, which builds the default site, two isolation fixtures and NCR and checks bundles for leaks. Use `pnpm start` for a local preview of that build.
 
 The default suite runs the shared contracts against the sample and the Core
 adapters with `test/core/fake-core.ts`. For a separate live check, export the
