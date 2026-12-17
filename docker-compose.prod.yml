@@ -24,6 +24,19 @@ services:
   tailnet:
     image: tailscale/tailscale:stable
     restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        for t in iptables ip6tables; do
+          $$t -F OUTPUT
+          $$t -A OUTPUT -m owner --uid-owner 1000 -o lo -j ACCEPT
+          $$t -A OUTPUT -m owner --uid-owner 1000 -o tailscale0 -j ACCEPT
+          $$t -A OUTPUT -m owner --uid-owner 1000 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+          $$t -A OUTPUT -m owner --uid-owner 1000 -j REJECT
+        done
+        exec /usr/local/bin/containerboot
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun:/dev/net/tun]
     environment:

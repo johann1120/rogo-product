@@ -22,7 +22,9 @@ The connector runs in the stack and reaches Product at http://tailnet:3000.
 Route only the instance hostname to it, preserving the exact host and HTTPS scheme. Require Access and MFA before forwarding. Disable edge caching,
 alternate origins and public tunnels to Core. Grant only tag:rogo-product on mac04
 to tag:rogo-core-site on mac03 over TCP 4503. Verify unrelated machines, peers,
-other ports and reverse connections are refused. Restrict process egress separately.
+other ports and reverse connections are refused. Product's process (uid 1000) leaves only
+through the tailnet: the `tailnet` service's entrypoint lets it out on `lo` and `tailscale0` and
+answers the connector, and rejects the rest before Tailscale starts.
 Check the existing mac04 policy still denies inbound tailnet connections to Product.
 
 ## Outstanding release checks
