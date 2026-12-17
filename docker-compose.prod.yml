@@ -32,6 +32,7 @@ services:
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "false"
       TS_AUTH_ONCE: "true"
+      TS_ACCEPT_DNS: "true"
     ports:
       - "127.0.0.1:${PORT:-19640}:3000"
     volumes:
