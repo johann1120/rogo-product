@@ -3,7 +3,7 @@ import type { Tree } from '@/domains/areas/core/ports/areas';
 import type { Assistant } from '@/domains/assistant/core/ports/assistant';
 import type { Intake } from '@/domains/intake/core/ports/intake';
 import type { Progress } from '@/domains/progress/core/ports/progress';
-import type { Settings } from '@/domains/work-items/core/ports/settings';
+import type { Layout, Settings } from '@/domains/work-items/core/ports/settings';
 import type { Work } from '@/domains/work-items/core/ports/work';
 import type { Files, WorkWrites } from '@/domains/work-items/core/ports/writes';
 import type { CurrentPerson } from '@/platform/authentication/current-person';
@@ -38,6 +38,7 @@ export type Ports = {
   assistant: Assistant;
   tree: Tree;
   settings: Settings;
+  layout: Layout;
   areaWrites: AreaWrites;
 };
 

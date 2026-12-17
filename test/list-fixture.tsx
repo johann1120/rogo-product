@@ -6,6 +6,6 @@ import { listSource, pageRows, resolvePlace } from '@/app/resolve';
 
 export async function renderList(overrides: Partial<ComponentProps<typeof WorkList>> = {}) {
   const list = await listSource();
-  return render(<WorkList {...list} initial={defaults} saveAction={async () => {}}
+  return render(<WorkList {...list} area={null} initial={defaults} saveAction={async () => {}}
     olderAction={async cursor => ({ value: await pageRows((await resolvePlace()).work, cursor) })} {...overrides} />);
 }

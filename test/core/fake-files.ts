@@ -24,6 +24,20 @@ export function fakeFiles() {
     return id;
   }
 
+  function upload(actor: Role, name: string, contentType: string, data: Uint8Array<ArrayBuffer>): SiteFile {
+    if (data.byteLength > SITE_FILE_MAX_BYTES) refuse('INVALID', 'file_too_large');
+    if (!data.byteLength) refuse('INVALID');
+    const file: SiteFile = { id: crypto.randomUUID(), name, contentType, bytes: data.byteLength, createdAt: new Date().toISOString() };
+    stored.set(file.id, { name, contentType, data, actor });
+    return file;
+  }
+
+  function sent(actor: Role, id: string): SiteFile {
+    const item = stored.get(id);
+    if (!item || item.actor !== actor) refuse('NOT_FOUND');
+    return { id, name: item.name, contentType: item.contentType, bytes: item.data.byteLength, createdAt: new Date().toISOString() };
+  }
+
   function file({ id, actor, project, role }: Scope) {
     const item = stored.get(id);
     if (!item || (project && item.project && item.project !== project)) refuse('NOT_FOUND');
@@ -32,10 +46,10 @@ export function fakeFiles() {
     return new Response(item.data, { headers: {
       'cache-control': 'no-store', 'content-type': item.contentType,
       'content-length': String(item.data.byteLength),
-      'content-disposition': item.actor ? 'inline' : disposition + "; filename*=UTF-8''" + encodeURIComponent(item.name),
+      'content-disposition': disposition + "; filename*=UTF-8''" + encodeURIComponent(item.name),
     } });
   }
-  return { attach, image, file };
+  return { attach, image, upload, sent, file };
 }
 
 export type FakeFiles = ReturnType<typeof fakeFiles>;

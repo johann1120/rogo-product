@@ -23,7 +23,7 @@ it.each(['RQ-155', 'RQ-152'])('omits workflow for unstarted work %s', async id =
 
 it('provides a return to Work for an unknown id', async () => {
   await renderRequest('unknown');
-  expect(screen.getByRole('heading').textContent).toBe('No such request');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('No such request');
   expect(screen.getByRole('link', { name: 'Back to Work' }).getAttribute('href')).toBe('/visuals/work');
 });
 

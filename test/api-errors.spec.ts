@@ -32,7 +32,7 @@ it.each(failures)('turns $name into a safe page state through each adapter', asy
     files: () => place.files.read(core.ids.request, core.ids.missing),
     areaWrites: () => place.areaWrites.apply({ kind: 'add', parentId: core.ids.area, name: 'Small', version: 1, operationId: fixture.op() }),
     intake: () => place.intake.read(core.ids.waiting),
-    assistant: () => place.assistant.list(),
+    assistant: () => place.assistant.history(),
     progress: () => place.progress.workflows(core.ids.request),
   };
   for (const [name, action] of Object.entries(actions)) {

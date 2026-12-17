@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sources, useSource } from './source';
 import { resolvePlace } from '@/app/resolve';
 import { GET as events } from '@/app/[place]/events/route';
-import { GET as image } from '@/app/[place]/conversations/[id]/[image]/route';
+import { GET as conversationFile } from '@/app/[place]/conversations/[id]/[file]/route';
 import { GET as file } from '@/app/[place]/work/[id]/files/[file]/route';
 import { upload } from './contracts/writes';
 import type { EventPage } from '@/platform/events/port';
@@ -26,12 +26,14 @@ describe.each(sources)('%s routes', source => {
     expect((await read(place + '~' + ids.otherProject, ids.request)).status).toBe(404);
   });
 
-  it('serves the private image to its owner only', async () => {
+  it('serves every file of the conversation to its owner only, inline or as a download', async () => {
     const { ids, op, switchRole } = useSource(source);
     const place = ids.product;
     const { assistant } = await resolvePlace(place);
-    const { id } = await assistant.open(op(), { kind: 'product', id: place });
-    await assistant.send(op(), id, 'Fit the annual rate on the card');
+    const { id } = await assistant.current();
+    const data = new TextEncoder().encode('# Rate notes');
+    const sent = await assistant.upload({ name: 'rate notes (1).md', contentType: 'text/markdown', data });
+    await assistant.send(op(), id, 'Fit the annual rate on the card', [], [sent.id]);
     await assistant.events(id, 0);
     const updates = await assistant.events(id, 0);
     const question = updates.events.find(turn => turn.question)!.question!;
@@ -41,14 +43,24 @@ describe.each(sources)('%s routes', source => {
         ? { questionId, choiceId: choices[0]!.id } : { questionId, text: 'Phone' }),
     });
     const turn = (await assistant.events(id, 0)).events.find(turn => turn.images?.length)!;
-    const request = () => image(get, { params: Promise.resolve({ place, id, image: turn.images![0]!.fileId }) });
-    const reply = await request();
-    expect(reply.status).toBe(200);
-    expect(reply.headers.get('cache-control')).toContain('no-store');
-    expect(reply.headers.get('content-type')).toBe(source === 'core' ? 'image/png' : 'image/svg+xml');
-    expect((await reply.arrayBuffer()).byteLength).toBeGreaterThan(0);
+    const read = (file: string, query = '') =>
+      conversationFile(new Request('http://localhost/' + query), { params: Promise.resolve({ place, id, file }) });
+    const image = await read(turn.images![0]!.fileId);
+    expect(image.status).toBe(200);
+    expect(image.headers.get('cache-control')).toContain('no-store');
+    expect(image.headers.get('content-security-policy')).toBe("default-src 'none'");
+    expect(image.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(image.headers.get('content-disposition')).toBe('inline');
+    expect(image.headers.get('content-type')).toBe(source === 'core' ? 'image/png' : 'image/svg+xml');
+    expect((await image.arrayBuffer()).byteLength).toBeGreaterThan(0);
+    const notes = await read(sent.id, '?download=1');
+    expect(notes.status).toBe(200);
+    expect(notes.headers.get('content-type')).toBe('text/markdown');
+    expect(notes.headers.get('content-disposition')).toBe("attachment; filename*=UTF-8''rate%20notes%20%281%29.md");
+    expect(new Uint8Array(await notes.arrayBuffer())).toEqual(data);
+    expect((await read('unknown')).status).toBe(404);
     switchRole('owner');
-    expect((await request()).status).toBe(404);
+    expect((await read(sent.id)).status).toBe(404);
   });
 
   it('uses the same opaque cursor for polling and the held feed and cancels upstream', async () => {

@@ -1,11 +1,12 @@
 {
   "from": "packages/site-api/src",
-  "commit": "05bc2600f32645aca9927eeeba1f2d007656bd16",
+  "commit": "676404d68eeeaec860d9e2e5db89c0a1dbd27f39",
   "clean": false,
-  "digest": "9aa85254ed200016fa1bed74de358ff2d6226ac931efc55d137a9b7ff4ffff9a",
+  "digest": "48bb37a2f2543948a8846f38dbc18626f547588148c538f29f1b1e75f79d9b0c",
   "files": [
     "areas.ts",
     "client.ts",
+    "components.ts",
     "conversations.ts",
     "errors.ts",
     "events.ts",

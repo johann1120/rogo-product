@@ -1,0 +1,16 @@
+.split { display: flex; flex-direction: column; margin-top: calc(-1 * var(--xl)); margin-inline: calc(-1 * var(--gutter)); }
+.split-list { height: var(--list-height, 320px); overflow: auto; padding: var(--lg) var(--gutter) var(--md); background: var(--paper); }
+.split-bar { position: relative; display: flex; justify-content: flex-end; padding: 2px var(--gutter); border-block: 1px solid var(--rule); background: var(--paper); font-size: 12px; }
+.split-handle { position: absolute; left: 0; right: 0; top: -5px; height: 9px; cursor: row-resize; touch-action: none; }
+.split-handle::after { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; }
+.split-handle:is(:hover, :focus-visible)::after { height: 2px; background: var(--pine); }
+.split-handle:focus-visible { outline: 0; }
+.split-request { padding: var(--lg) var(--gutter) var(--xl); background: var(--detail); container: request / inline-size; }
+.split:has(.work-row[aria-current=true]) .split-request [data-row-field=area],
+.split:has(.work-row[aria-current=true]) .split-request [data-row-field=status] { display: none; }
+.split:has(.work-row[aria-current=true]) .split-request [data-row-field=title] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.split:has(.work-row[aria-current=true]) .split-request .back { display: none; }
+@media (max-width: 720px) {
+  .split-list { height: auto; max-height: 50svh; }
+  .split-handle { display: none; }
+}

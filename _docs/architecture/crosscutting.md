@@ -53,7 +53,9 @@ With Core, the server authenticates the site over mutual TLS and forwards
 the current request's `Cf-Access-Jwt-Assertion`. The TLS transport can be
 shared across requests. The person's token belongs to one request. A local
 token file supplies a missing assertion in development. Production rejects
-that setting. See [AGENTS.md](../../AGENTS.md) for configuration.
+that setting. See [AGENTS.md](../../AGENTS.md) for configuration. The header
+names the person Core resolved from that assertion. Sign out goes to Cloudflare
+Access's logout, offered only when the request came through Access.
 
 A place in the URL selects among that person's grants. The shell uses switches
 to show controls. Core checks access on each operation. A Viewer reads work.

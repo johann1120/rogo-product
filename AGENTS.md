@@ -15,10 +15,12 @@ entry point, identity checks, certificates and certificate replacement.
 
 This checkout is `shyfox/rogo/_repos/rogo-product`, part of the Rogo product.
 This standalone Next.js application opens Work at `/[place]/work`. The root
-and legacy Work links use the last available place. New request opens the agent conversation when available. The shared fields at
-`/[place]/work/new` support manual entry. Find detail at `/[place]/work/[id]` and area management at
-`/[place]/areas`. The same place scopes `events`, `work/[id]/files/[file]` and
-`conversations/[id]/[image]`. The default site runs on sample data.
+and legacy Work links use the last available place. Every page carries the areas navigator on the left
+(areas are managed there; there is no areas page) and the one conversation, docked on the right, as
+a bar, full screen or in its own window at `/[place]/conversation`. New request puts `/new` in the
+conversation when the person may talk to the agent. The shared fields at `/[place]/work/new` support
+manual entry. `/[place]/work/[id]` opens a request below the list. The same place scopes `events`,
+`work/[id]/files/[file]` and `conversations/[id]/[file]`. The default site runs on sample data.
 Do not add a dependency on another checkout, a database or a live service to run it.
 Read [_docs/architecture/structure.md](_docs/architecture/structure.md),
 [_docs/architecture/principles.md](_docs/architecture/principles.md) and their rules

@@ -28,4 +28,4 @@ The default site builds independently and shows work and request progress across
 1. [code] [must] **The default build stands alone.** Keep the gate runnable without another checkout, a running service or private customer settings.
 2. [code] [must] **Every boundary has two examples.** Exercise an allowed and a denied import against both scanners.
 3. [judgement] **The current task stays visible.** Check narrow and wide screens for horizontal overflow and unavailable actions.
-   - To hold: the Work list, new request form, request page, area manager and conversation panel fit phone and desktop widths without horizontal scrolling or inactive actions.
+   - To hold: the Work list, new request form, request page, areas navigator and conversation fit phone and desktop widths without horizontal scrolling or inactive actions.

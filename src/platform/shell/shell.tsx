@@ -1,13 +1,17 @@
 import type { ShellExtensions } from '../customization/contracts/shell';
 import type { ReactNode, CSSProperties } from 'react';
 import { placesFor } from '../authentication/places';
+import { initialsOf } from '../authentication/sign-out';
 import type { Person, Place } from '../authentication/current-person';
 import { Popover } from '@/shared/ui/controls';
 import './shell.css';
 
-type Props = ShellExtensions & { createLabel: string; talk?: ReactNode; startRequest?: ReactNode; place: Place; me: Person; children: ReactNode; change: (key: string) => Promise<void> };
+type Props = ShellExtensions & {
+  createLabel: string; startRequest?: ReactNode; waiting?: ReactNode; placement?: ReactNode; navigator?: ReactNode; conversation?: ReactNode;
+  place: Place; me: Person; children: ReactNode; change: (key: string) => Promise<void>; signOut?: string | null;
+};
 
-export function Shell({ theme, navigation, createLabel, startRequest, talk, place, me, change, children }: Props) {
+export function Shell({ theme, navigation, createLabel, startRequest, waiting, placement, navigator, conversation, place, me, change, signOut, children }: Props) {
   return <div className="shell" style={theme as CSSProperties}>
     <header className="mast">
       <div className="wrap">
@@ -20,8 +24,8 @@ export function Shell({ theme, navigation, createLabel, startRequest, talk, plac
           {navigation}
         </a>
         <nav aria-label="Work actions">
-          {place.can.canTalkToAgent && talk}
-          {place.can.canManageAreas && <a className="text-action" href={'/' + place.key + '/areas'}>Manage areas</a>}
+          {waiting}
+          {placement}
           {place.can.canCreate && (startRequest ?? <a className="primary" href={'/' + place.key + '/work/new'}>{createLabel}</a>)}
         </nav>
         <Popover label="Your places" align="right" trigger={<><span className="muted">{place.customer}</span> {place.product}</>}>
@@ -32,9 +36,20 @@ export function Shell({ theme, navigation, createLabel, startRequest, talk, plac
             </form>)}
           {me.otherSites.map(site => <a key={site.link} className="place-name" href={site.link}>{site.name}</a>)}
         </Popover>
+        <Popover label={'Signed in as ' + me.person.name} align="right"
+          trigger={<><span className="initials" aria-hidden="true">{initialsOf(me.person.name)}</span><span className="who">Signed in as {me.person.name}</span></>}>
+          <p className="place-name">{me.person.name} <span>Signed in</span></p>
+          {signOut && <a className="place-name" href={signOut}>Sign out</a>}
+        </Popover>
       </div>
     </header>
-    <main className="wrap">{children}</main>
-    <footer className="wrap">© Shyfox AI LLC</footer>
+    <div className="workspace" data-navigator={!!navigator}>
+      {navigator}
+      <div className="page">
+        <main className="wrap">{children}</main>
+        <footer className="wrap">© Shyfox AI LLC</footer>
+      </div>
+      {conversation}
+    </div>
   </div>;
 }

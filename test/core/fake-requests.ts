@@ -23,10 +23,10 @@ function pending(at: string): SiteRequestQuestions {
   };
 }
 
-export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, files: FakeFiles, publish: Publish): Handlers {
+export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, files: FakeFiles, publish: Publish,
+  rows = new Map<string, SiteRequestDetail>()): Handlers {
   const at = new Date().toISOString();
   const replay = receipts();
-  const rows = new Map<string, SiteRequestDetail>();
   const empty = { version: 'empty', questions: [] };
   let batch = pending(at);
 
@@ -34,6 +34,7 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
     rows.set(id, {
       id, title, number, kind, text: title + '.', createdBy: { ...people[by], me: false },
       areaIds: [id === ids.waiting ? ids.destination : ids.area], projectIds: [ids.project],
+      components: id === ids.waiting ? [] : [{ projectId: ids.project, key: 'cards' }],
       createdAt: at, updatedAt: at, doneAt: station === 'done' ? at : null,
       status: id === ids.multipart ? multipartStatus(at) : status(station, at), files: [], notes: [],
     });
@@ -73,6 +74,10 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
     publish({ type: 'request.changed', id: row.id }, row.projectIds[0]);
   }
   return {
+    components: () => ({ data: { projects: [
+      { projectId: ids.project, name: 'Card app', components: [{ key: 'cards', label: 'Card layout' }] },
+      { projectId: ids.otherProject, name: 'Data feed', components: [] },
+    ] } }),
     requests: scope => ({ data: { requests: list(scope), olderDone: null } }),
     request: scope => ({ data: shown(scope, find(scope)) }),
     progressStations: () => ({ data: { stations } }),

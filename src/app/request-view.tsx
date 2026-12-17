@@ -1,4 +1,3 @@
-import { Talk } from '@/domains/assistant/features/talk';
 import { questionLead } from '@/domains/intake/core/services/answers';
 import { Questions } from '@/domains/intake/features/questions';
 import { answer } from '@/app/answers';
@@ -10,7 +9,7 @@ import { RequestProgress } from '@/domains/progress/features/workflow/request-pr
 import { resolvePlace, relatedRows, type Route } from '@/app/resolve';
 import { PageState } from '@/app/page-state';
 
-export async function requestView({ id, place }: Route & { id: string }, interactive = true) {
+export async function requestView({ id, place }: Route & { id: string }, interactive = true, area: string | null = null) {
   try {
     const { work, progress, areas, intake, place: current } = await resolvePlace(place);
     const item = await work.request(id);
@@ -23,10 +22,9 @@ export async function requestView({ id, place }: Route & { id: string }, interac
       <Updates key={id} id={id} place={place} notes={item.notes} files={item.files}
       noteAction={current.can.canAddNotes ? note.bind(null, place, id) : undefined}
       attachAction={current.can.canAddFiles ? attach.bind(null, place, id) : undefined} /></> : undefined;
-    return <RequestPage place={place} row={item} lead={batch ? questionLead(batch) : undefined}
+    return <RequestPage place={place} area={area} row={item} lead={batch ? questionLead(batch) : undefined}
       updates={updates} areas={areas} {...matches[id] ?? { similar: [], nearby: [] }}>
       {notice && <p className="muted" role="status">{notice}</p>}
-      {interactive && current.can.canTalkToAgent && <Talk subject={{ kind: 'request', id }}>Ask about this request</Talk>}
       {batch && <Questions batch={batch} answerAction={answer.bind(null, place, id)} />}
       <RequestProgress status={item.status} flows={flows}
         asked={{ name: item.creator?.name ?? 'Unknown', date: item.asked, text: item.text }} />

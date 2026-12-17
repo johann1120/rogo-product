@@ -1,7 +1,7 @@
 import type { Draft } from '@/domains/work-items/core/ports/writes';
 import { resolvePlace } from '@/app/resolve';
 import { resetSample } from '@/app/sample-state';
-import { cookieSettings } from '@/domains/work-items/infrastructure/cookie-settings';
+import { cookieLayout, cookieSettings } from '@/domains/work-items/infrastructure/cookie-settings';
 import { sampleIdentity } from '@/platform/authentication/sample';
 import type { Fixture, Ids, Role } from './contracts/fixture';
 
@@ -29,7 +29,10 @@ export function sampleFixture(): Fixture {
       identity.current = async () => ({ ...await sampleIdentity('viewer').current(), person });
     }
     const place = await resolvePlace(key, identity);
-    return { ...place, settings: cookieSettings(storage, place.me.person.id, key, place.areas) };
+    return {
+      ...place, settings: cookieSettings(storage, place.me.person.id, key, place.areas),
+      layout: cookieLayout(storage, place.me.person.id),
+    };
   }
   return {
     ids, connect, op,

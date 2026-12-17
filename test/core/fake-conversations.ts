@@ -1,5 +1,6 @@
 import {
-  SITE_CONVERSATION_EVENTS_PAGE, type SiteConversation, type SiteConversationEvent, type SiteProposalOutcome,
+  SITE_CONVERSATION_EVENTS_PAGE, SITE_CONVERSATIONS_PAGE, type SiteAgentFile, type SiteConversation, type SiteConversationEvent,
+  type SiteConversationFile, type SiteProposalOutcome, type SiteViewing,
 } from '@/shared/core-api';
 import type { Role } from '../contracts/fixture';
 import type { Publish } from './fake-events';
@@ -10,12 +11,36 @@ type History = {
   actor: Role;
   thread: SiteConversation;
   events: SiteConversationEvent[];
+  sent: Map<string, string>;
+  made: (SiteAgentFile & { at: string })[];
 };
+export type Label = (viewing: SiteViewing) => string | undefined;
 type Unplaced<T> = T extends SiteConversationEvent ? Omit<T, 'seq' | 'at'> : never;
 const done = { data: { done: true } };
 
-export function conversationHandlers(files: FakeFiles, publish: Publish): Handlers {
+const exportCsv = 'Request,Status\r\nRQ-142,In progress\r\n';
+
+export function conversationHandlers(files: FakeFiles, publish: Publish, label: Label): Handlers {
   const threads: History[] = [];
+  function held(scope: Scope) {
+    return mine(scope).find(({ thread }) => thread.current && thread.state !== 'ended');
+  }
+  function start(scope: Scope, subject: SiteConversation['subject'], current: boolean) {
+    const startedAt = new Date().toISOString();
+    const thread: SiteConversation = {
+      id: crypto.randomUUID(), subject, title: current ? 'Visuals' : 'Ask about this ' + subject.kind,
+      state: 'waiting_for_you', startedAt, lastActivityAt: startedAt, ...(current && { current }),
+    };
+    threads.push({ actor: scope.actor, thread, events: [], sent: new Map(), made: [] });
+    return thread;
+  }
+  function make(item: History, name: string, content: string) {
+    const data = new TextEncoder().encode(content);
+    const { id, bytes } = files.upload(item.actor, name + '.csv', 'text/csv', data);
+    const made = { id, key: crypto.randomUUID(), name, format: 'csv' as const, version: 1, bytes };
+    item.made.push({ ...made, at: new Date().toISOString() });
+    return made;
+  }
   function mine({ actor }: Scope) {
     return threads.filter(item => item.actor === actor);
   }
@@ -41,20 +66,48 @@ export function conversationHandlers(files: FakeFiles, publish: Publish): Handle
   }
 
   return {
-    conversations: scope => ({ data: { conversations: scope.role === 'viewer' ? [] : mine(scope).map(item => item.thread) } }),
+    conversations(scope) {
+      if (scope.role === 'viewer') return { data: { conversations: [], older: null } };
+      const all = mine(scope).map(item => item.thread).toReversed();
+      const before = scope.query.before === undefined ? undefined : Buffer.from(scope.query.before, 'base64url').toString();
+      const start = before === undefined ? 0 : all.findIndex(thread => thread.id === before) + 1;
+      if (before !== undefined && start === 0) refuse('INVALID');
+      const page = all.slice(start, start + SITE_CONVERSATIONS_PAGE);
+      const older = start + SITE_CONVERSATIONS_PAGE < all.length ? Buffer.from(page.at(-1)!.id).toString('base64url') : null;
+      return { data: { conversations: page, older } };
+    },
     openConversation(scope) {
       const { subject } = scope.body;
       const held = mine(scope).find(({ thread }) => thread.state !== 'ended'
         && thread.subject.kind === subject.kind && (thread.subject.kind === 'product'
           || (subject.kind !== 'product' && thread.subject.id === subject.id)));
       if (held) return { data: held.thread };
-      const startedAt = new Date().toISOString();
-      const thread: SiteConversation = {
-        id: crypto.randomUUID(), subject, title: 'Ask about this ' + subject.kind,
-        state: 'waiting_for_you', startedAt, lastActivityAt: startedAt,
-      };
-      threads.push({ actor: scope.actor, thread, events: [] });
-      return { data: thread };
+      return { data: start(scope, subject, false) };
+    },
+    conversation(scope) {
+      if (scope.role === 'viewer') refuse('NOT_ALLOWED');
+      const found = held(scope);
+      if (found) return { data: found.thread };
+      for (const item of mine(scope)) {
+        if (item.thread.state === 'ended') continue;
+        item.thread.state = 'ended';
+        append(item, { type: 'state', state: 'ended' });
+      }
+      return { data: start(scope, { kind: 'product' }, true) };
+    },
+    uploadConversationFile(scope) {
+      const { name, contentType } = scope.query;
+      return { data: files.upload(scope.actor, name, contentType, scope.body) };
+    },
+    conversationFiles(scope) {
+      const found = held(scope);
+      if (!found) return { data: { files: [] } };
+      const keys = [...new Set(found.made.map(file => file.key))];
+      const list = keys.map((key): SiteConversationFile => {
+        const [latest, ...older] = found.made.filter(file => file.key === key).toReversed();
+        return { ...latest!, versions: older.map(({ id, version, bytes, at }) => ({ id, version, bytes, at })) };
+      });
+      return { data: { files: list.toReversed() } };
     },
     conversationEvents(scope) {
       const { thread, events } = find(scope);
@@ -65,13 +118,24 @@ export function conversationHandlers(files: FakeFiles, publish: Publish): Handle
     },
     sendConversationMessage(scope) {
       const item = find(scope);
-      const { clientId, text } = scope.body;
-      const old = item.events.find(event => event.type === 'message' && event.clientId === clientId);
-      if (old?.type === 'message') {
-        if (old.text !== text) refuse('INVALID', 'operation_reused');
+      const { clientId, text, viewing = [], fileIds = [] } = scope.body;
+      const digest = JSON.stringify([text, viewing, fileIds]);
+      const old = item.sent.get(clientId);
+      if (old !== undefined) {
+        if (old !== digest) refuse('INVALID', 'operation_reused');
         return { data: { outcome: 'duplicate' } };
       }
-      append(item, { type: 'message', id: crypto.randomUUID(), clientId, text });
+      const labels = viewing.map(entry => label(entry) ?? refuse('NOT_FOUND'));
+      const sent = fileIds.map(id => files.sent(scope.actor, id));
+      item.sent.set(clientId, digest);
+      append(item, {
+        type: 'message', id: crypto.randomUUID(), clientId, text,
+        ...(labels.length && { viewing: labels }), ...(sent.length && { files: sent }),
+      });
+      if (/\bexport\b/i.test(text)) {
+        append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Requests', file: make(item, 'Requests', exportCsv) });
+        return { data: { outcome: 'sent' } };
+      }
       append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Which details should stay visible?' });
       append(item, {
         type: 'question', id: crypto.randomUUID(),

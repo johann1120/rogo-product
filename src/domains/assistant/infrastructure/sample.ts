@@ -1,31 +1,52 @@
 import { answerLabels } from '@/shared/primitives/answers';
 import { SiteError } from '@/shared/primitives/errors';
 import type { Once } from '@/shared/primitives/operations';
-import type { Assistant, Subject, Thread, Turn } from '../core/ports/assistant';
-import { maxMessage, openQuestion, validateReply, validateSubject } from '../core/services/conversation';
+import type { AgentFile, Assistant, ConversationFile, Subject, Thread, Turn, Viewing } from '../core/ports/assistant';
+import {
+  maxMessage, openQuestion, validateConversationUpload, validateFileIds, validateReply, validateViewing,
+} from '../core/services/conversation';
 import { proposalsOf } from '../core/services/proposals';
 import { comparison } from './comparison';
 import { messageBudget } from './limits';
-import { explain, suggest, type Cue, type Suggestion } from './script';
+import { command, exported, explain, suggest, wantsExport, type Cue, type Suggestion } from './script';
 
 type Session = {
   person: string;
   place: string;
+  current?: boolean;
   thread: Thread;
   events: Turn[];
   pending: Cue[];
   effects: Map<string, { suggestion: Suggestion; requestId?: string }>;
 };
 
+type Stored = {
+  person: string;
+  place: string;
+  name: string;
+  contentType: string;
+  data: Uint8Array<ArrayBuffer>;
+  at: string;
+  made?: AgentFile;
+};
+
+export const historyPage = 50;
+
 export function createAssistantState() {
-  return { sessions: new Map<string, Session>(), spend: messageBudget() };
+  return { sessions: new Map<string, Session>(), files: new Map<string, Stored>(), spend: messageBudget() };
+}
+
+function latestFirst(a: { at: string; version: number }, b: { at: string; version: number }) {
+  return b.at.localeCompare(a.at) || b.version - a.version;
 }
 
 type Options = {
   state: ReturnType<typeof createAssistantState>;
   person: string;
   place: string;
+  productId: string;
   allowed: boolean;
+  areas: Suggestion['areas'];
   once: Once;
   describe: (subject: Subject) => { title: string; areas: Suggestion['areas'] };
   create: (proposal: Suggestion, subject: Subject) => string;
@@ -69,7 +90,7 @@ export function sampleAssistant(options: Options): Assistant {
     const sequence = session.events.length + 1;
     if (turn.proposal && effect) session.effects.set(turn.proposal.id, { suggestion: effect });
     session.thread.state = state;
-    session.events.push({ sequence, ...turn });
+    session.events.push({ sequence, at: new Date().toISOString(), ...turn });
     options.changed(session.thread.id, sequence);
   }
 
@@ -107,30 +128,101 @@ export function sampleAssistant(options: Options): Assistant {
     };
   }
 
+  function start(subject: Subject) {
+    const id = crypto.randomUUID();
+    const thread: Thread = { id, subject: structuredClone(subject), title: describe(subject).title, state: 'Waiting for you' };
+    const session: Session = { person, place, current: true, thread, events: [], pending: [], effects: new Map() };
+    state.sessions.set(id, session);
+    append(session, { state: thread.state, message: { author: 'Agent', text: 'What would you like to change?' } });
+    return session;
+  }
+
+  function labelOf({ kind, id }: Viewing) {
+    const { title } = describe({ kind, id });
+    return (kind === 'area' ? 'Area ' : 'Request ') + title;
+  }
+
+  function sentFiles(ids: string[]) {
+    return ids.map(id => {
+      const stored = state.files.get(id);
+      if (!stored || stored.person !== person || stored.place !== place || stored.made) throw new SiteError('NOT_FOUND');
+      return { id, name: stored.name, contentType: stored.contentType, bytes: stored.data.byteLength };
+    });
+  }
+
+  function make(name: string, content: string): AgentFile {
+    const data = new TextEncoder().encode(content);
+    const id = crypto.randomUUID();
+    const made: AgentFile = { id, key: crypto.randomUUID(), name, format: 'csv', version: 1, bytes: data.byteLength };
+    state.files.set(id, { person, place, name: name + '.csv', contentType: 'text/csv', data, at: new Date().toISOString(), made });
+    return made;
+  }
+
+  function mentions(session: Session, fileId: string) {
+    return session.events.some(turn => turn.file?.id === fileId || turn.files?.some(file => file.id === fileId));
+  }
+
+  function shown(session: Session, fileId: string): fileId is 'before' | 'after' {
+    return (fileId === 'before' || fileId === 'after') && session.events.some(turn => turn.images?.some(item => item.fileId === fileId));
+  }
+
+  function drafts(session: Session) {
+    return [...proposalsOf(session.events).values()].flatMap(proposal => {
+      const effect = session.effects.get(proposal.id);
+      return effect && (proposal.status === 'pending' || proposal.status === 'dismissed')
+        ? [{ proposal, effect: effect.suggestion }] : [];
+    });
+  }
+
   return {
-    async open(op, subject) {
+    async current() {
       authorize();
-      validateSubject(subject);
-      const { title } = describe(subject);
-      const result = once(op, 'assistant.open', subject.id, subject, () => {
-        const active = visible().filter(({ thread }) => thread.state !== 'Ended');
-        const match = active.find(({ thread }) => thread.subject.kind === subject.kind && thread.subject.id === subject.id);
-        if (match) return structuredClone(match.thread);
-        if (active.length >= 2) {
-          const reason = 'Close one of your two open conversations to start another.';
-          throw new SiteError('LIMIT_REACHED', reason, undefined, reason);
-        }
-        const id = crypto.randomUUID();
-        const thread: Thread = { id, subject: structuredClone(subject), title, state: 'Waiting for you' };
-        const session = { person, place, thread, events: [], pending: [], effects: new Map() };
-        state.sessions.set(id, session);
-        append(session, { state: thread.state, message: { author: 'Agent', text: 'What would you like to change?' } });
-        return structuredClone(thread);
-      });
-      return structuredClone(result);
+      const mineNow = visible();
+      const held = mineNow.find(session => session.current && session.thread.state !== 'Ended');
+      if (held) return structuredClone(held.thread);
+      for (const session of mineNow) {
+        if (session.thread.state === 'Ended') continue;
+        session.pending = [];
+        append(session, { state: 'Ended' });
+      }
+      return structuredClone(start({ kind: 'product', id: options.productId }).thread);
     },
-    async list() {
-      return visible().map(session => structuredClone(session.thread)).reverse();
+    async history(before) {
+      const ended = visible().filter(session => session.thread.state === 'Ended').reverse();
+      const start = before === undefined ? 0 : ended.findIndex(session => session.thread.id === before) + 1;
+      if (start < 0 || (before !== undefined && start === 0)) throw new SiteError('INVALID');
+      const page = ended.slice(start, start + historyPage);
+      const older = start + historyPage < ended.length ? page.at(-1)!.thread.id : null;
+      return { threads: page.map(session => structuredClone(session.thread)), older };
+    },
+    async upload(file) {
+      authorize();
+      const { name, contentType, data } = validateConversationUpload(file);
+      const id = crypto.randomUUID();
+      state.files.set(id, { person, place, name, contentType, data: data.slice(), at: new Date().toISOString() });
+      return { id, name, contentType, bytes: data.byteLength };
+    },
+    async files(id) {
+      const session = own(id);
+      if (!session.current) throw new SiteError('NOT_FOUND');
+      const made = session.events.flatMap(turn => {
+        const stored = turn.file && state.files.get(turn.file.id);
+        return stored?.made ? [{ ...stored.made, at: stored.at }] : [];
+      });
+      const keys = [...new Set(made.map(file => file.key))];
+      return keys.map((key): ConversationFile => {
+        const [latest, ...older] = made.filter(file => file.key === key).toSorted(latestFirst);
+        return { ...latest!, versions: older.map(({ id, version, bytes, at }) => ({ id, version, bytes, at })) };
+      }).toSorted(latestFirst);
+    },
+    async file(id, fileId) {
+      const session = own(id);
+      if (shown(session, fileId)) {
+        return { name: fileId + '.svg', contentType: 'image/svg+xml', data: new TextEncoder().encode(comparison(fileId)) };
+      }
+      const stored = state.files.get(fileId);
+      if (!stored || !mentions(session, fileId)) throw new SiteError('NOT_FOUND');
+      return { name: stored.name, contentType: stored.contentType, data: stored.data.slice() };
     },
     async events(id, after) {
       const session = own(id);
@@ -139,13 +231,31 @@ export function sampleAssistant(options: Options): Assistant {
       if (cue) append(session, cue);
       return structuredClone({ thread: session.thread, events: session.events.slice(after), cursor: session.events.length });
     },
-    async send(op, id, text) {
-      write(op, 'send', id, text, session => {
+    async send(op, id, text, viewing, fileIds) {
+      const seen = validateViewing(viewing);
+      const files = validateFileIds(fileIds);
+      const payload = { text, viewing: seen, fileIds: files };
+      write(op, 'send', id, payload, session => {
+        const labels = seen.map(labelOf);
+        const sent = sentFiles(files);
         if (typeof text !== 'string' || !text.trim() || text.length > maxMessage
           || session.pending.length || openQuestion(session.events)) throw new SiteError('INVALID');
         state.spend(person, Date.now());
-        session.pending = explain(crypto.randomUUID());
-        append(session, { state: 'Thinking', message: { author: 'You', text: text.trim() } });
+        const reply = command(text, {
+          areas: options.areas, subjectAreas: describe(session.thread.subject).areas, drafts: drafts(session), id: () => crypto.randomUUID(),
+        });
+        if (reply) {
+          session.pending = reply;
+        } else if (wantsExport(text)) {
+          const { name, content } = exported();
+          session.pending = [{ state: 'Waiting for you', message: { author: 'Agent', text: name }, file: make(name, content) }];
+        } else {
+          session.pending = explain(crypto.randomUUID());
+        }
+        append(session, {
+          state: 'Thinking', message: { author: 'You', text: text.trim() },
+          ...(labels.length && { viewing: labels }), ...(sent.length && { files: sent }),
+        });
       });
     },
     async answer(op, id, reply) {
@@ -163,18 +273,5 @@ export function sampleAssistant(options: Options): Assistant {
     accept: decide('accept'),
     dismiss: decide('dismiss'),
     undo: decide('undo'),
-    async close(op, id) {
-      write(op, 'close', id, '', session => {
-        session.pending = [];
-        append(session, { state: 'Ended' });
-      });
-    },
-    async image(id, image) {
-      const session = own(id);
-      if ((image !== 'before' && image !== 'after') || !session.events.some(turn => turn.images?.some(item => item.fileId === image))) {
-        throw new SiteError('NOT_FOUND');
-      }
-      return { contentType: 'image/svg+xml', data: new TextEncoder().encode(comparison(image)) };
-    },
   };
 }

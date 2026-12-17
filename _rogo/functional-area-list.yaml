@@ -13,7 +13,7 @@ functionalAreas:
     purpose: Show status, requests needing an answer, the workflow and its dated story.
   - id: assistant
     name: Conversations
-    purpose: Discuss a product, area or request privately and decide on proposed changes.
+    purpose: Keep one private conversation with the agent about what is open, with files in and out, and decide on proposed changes.
   - id: intake
     name: Questions and answers
     purpose: Present and answer one batch of questions about a request.

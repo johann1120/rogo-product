@@ -8,12 +8,17 @@ import { resolvePlace } from '@/app/resolve';
 import { resetSample } from '@/app/sample-state';
 import Layout from '@/app/[place]/layout';
 import WorkPage from '@/app/[place]/work/page';
-import AreasPage from '@/app/[place]/areas/page';
 import { requestView } from '@/app/request-view';
 import { NewRequest } from '@/domains/work-items/features/create/new-request';
 import { create, similar } from '@/app/work-actions';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const navigation = vi.hoisted(() => ({ path: '/' }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+  usePathname: () => navigation.path,
+  useSearchParams: () => new URLSearchParams(),
+  redirect: vi.fn(),
+}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -37,6 +42,8 @@ describe.each(sources)('%s roles', data => {
     expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Add Spanish/ }).getAttribute('href')).toBe('/' + place + '/work/' + waiting);
     for (const text of ['New request', 'Ask the agent', 'Ask about an area', 'Manage areas']) expect(screen.queryByText(text)).toBeNull();
+    expect(screen.queryByLabelText('Message')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Add area/ })).toBeNull();
     view.rerender(await frame(await requestView({ id: waiting, place })));
     expect(screen.getByRole('list', { name: 'Workflow' })).toBeTruthy();
     for (const text of ['Ask about this request', 'Add note', 'Add file', 'Send answers']) expect(screen.queryByText(text)).toBeNull();
@@ -68,10 +75,13 @@ describe.each(sources)('%s roles', data => {
     expect(await screen.findByText('Answers sent.')).toBeTruthy();
     expect((await source.work.request(waiting)).status.waitingOn).toBeNull();
 
+    navigation.path = '/' + place + '/work/' + id;
     view.rerender(await frame(await requestView({ place, id })));
-    await user.click(screen.getByText('Ask about this request'));
-    await user.type(await screen.findByLabelText('Message'), 'Show the rate');
-    await user.click(screen.getByText('Send'));
+    expect(await screen.findByText(/The agent sees Request Travel savings/)).toBeTruthy();
+    const box = await screen.findByLabelText<HTMLTextAreaElement>('Message');
+    await waitFor(() => expect(box.disabled).toBe(false));
+    await user.type(box, 'Show the rate');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
     await user.click(await screen.findByLabelText('Just the rate'));
     await user.type(screen.getByLabelText('Where do you see the problem?'), 'On my phone');
     await user.click(screen.getByText('Send answers'));
@@ -81,7 +91,7 @@ describe.each(sources)('%s roles', data => {
     expect(await idea.findByText('Undone')).toBeTruthy();
     expect((await source.work.list()).rows).toHaveLength(count + 1);
     view.unmount();
-    return { user, params, place };
+    return { user, params, place, frame };
   }
 
   it('Requester creates work, adds a note, answers and accepts and undoes a proposal', async () => {
@@ -89,8 +99,8 @@ describe.each(sources)('%s roles', data => {
   });
 
   it('Product owner completes the same journey and adds an area', async () => {
-    const { user, params, place } = await journey('owner');
-    render(await AreasPage({ params }));
+    const { user, frame, place } = await journey('owner');
+    render(await frame(await WorkPage({ params: Promise.resolve({ place }) })));
     await user.click(screen.getByRole('button', { name: 'Add area under Cards' }));
     await user.type(screen.getByLabelText('Area name'), 'Travel');
     await user.click(screen.getByRole('button', { name: 'Add area' }));

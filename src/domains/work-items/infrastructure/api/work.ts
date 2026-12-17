@@ -34,11 +34,18 @@ export function apiWork(call: SiteApi['call'], place: Place, mapStatus: MapStatu
     return {
       id: item.id, version: item.version, number: item.number, kind: kinds[item.kind], title: item.title, status: mapStatus(item.status),
       creator: creator(item.createdBy), areas: item.areaIds, asked: item.createdAt,
+      projectIds: item.projectIds, functionalAreas: (item.components ?? []).map(({ projectId, key }) => ({ projectId, key })),
       text: item.text, expected: item.expected,
     };
   }
 
   return {
+    async projectAreas() {
+      const { data } = await call('components', { params, query });
+      return data.projects.map(({ projectId, name, components }) => ({
+        projectId, name, areas: components.map(({ key, label }) => ({ key, label })),
+      }));
+    },
     async list(before) {
       const { data } = await call('requests', { params, query: { ...query, done: before } });
       const olderDone = data.olderDone === null ? null : 'before:' + data.olderDone.replace(/^before:/, '');

@@ -45,6 +45,7 @@ export function sampleWrites(options: Options) {
     const item: RecordItem = {
       ...draft, version: '1', id: crypto.randomUUID(), number: 'RQ-' + options.number(),
       creator: person, asked: new Date().toISOString().slice(0, 10), files: [], notes: [],
+      projectIds: [], functionalAreas: [],
     };
     for (const file of attachments) attach(item, file);
     items.unshift(item);

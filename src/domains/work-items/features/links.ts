@@ -1,7 +1,11 @@
-export function workUrl(place: string) {
-  return '/' + encodeURIComponent(place) + '/work';
+function withArea(url: string, area?: string | null) {
+  return area ? url + '?' + new URLSearchParams({ area }) : url;
 }
 
-export function requestUrl(place: string, id: string) {
-  return workUrl(place) + '/' + encodeURIComponent(id);
+export function workUrl(place: string, area?: string | null) {
+  return withArea('/' + encodeURIComponent(place) + '/work', area);
+}
+
+export function requestUrl(place: string, id: string, area?: string | null) {
+  return withArea(workUrl(place) + '/' + encodeURIComponent(id), area);
 }

@@ -1,31 +1,49 @@
-import type { SiteApi, WorkListSettings } from '@/shared/core-api';
-import type { ListSettings, Settings } from '../../core/ports/settings';
-import { validateSettings } from '../../core/services/settings';
+import type { SiteApi, SiteConversationSettings, WorkListSettings } from '@/shared/core-api';
+import type { ConversationSettings, Layout, ListSettings, Settings } from '../../core/ports/settings';
+import { validateLayout, validateSettings } from '../../core/services/settings';
 
 type Place = { productId: string };
-type Grouping = NonNullable<WorkListSettings['grouping']>;
-const names = {
-  area: 'Area', status: 'Status', kind: 'Kind', askedBy: 'Asked by', none: 'Nothing',
-} as const satisfies Record<Grouping, ListSettings['grouping']>;
-const modes = new Map(Object.entries(names).map(([mode, name]) => [name, mode as Grouping]));
 
 function fromCore(value: WorkListSettings): ListSettings {
   return {
-    grouping: names[value.grouping ?? value.groupBy],
     areas: value.areaIds,
     view: value.status === 'label' ? 'Label' : 'Line',
     who: value.owner === 'mine' ? 'Mine' : 'Everyone',
+    density: value.density === 'condensed' ? 'Condensed' : 'Comfortable',
   };
 }
 
 function toCore(value: ListSettings): WorkListSettings {
-  const grouping = modes.get(value.grouping)!;
   return {
-    grouping,
-    groupBy: grouping === 'area' ? 'area' : 'none',
+    groupBy: 'none',
     areaIds: value.areas,
     status: value.view === 'Label' ? 'label' : 'line',
     owner: value.who === 'Mine' ? 'mine' : 'everyone',
+    density: value.density === 'Condensed' ? 'condensed' : 'comfortable',
+  };
+}
+
+const placements = { panels: 'Panels', bar: 'Bar', full: 'Full' } as const;
+
+function layoutFromCore({ placement, panels, window }: SiteConversationSettings): ConversationSettings {
+  return { placement: placements[placement], panels, ...(window && { window }) };
+}
+
+const corePlacements = { Panels: 'panels', Bar: 'bar', Full: 'full' } as const;
+
+function layoutToCore({ placement, panels, window }: ConversationSettings): SiteConversationSettings {
+  return { placement: corePlacements[placement], panels, ...(window && { window }) };
+}
+
+export function apiLayout(call: SiteApi['call']): Layout {
+  return {
+    async read() {
+      const { data } = await call('conversationSettings');
+      return validateLayout(layoutFromCore(data));
+    },
+    async save(value) {
+      await call('saveConversationSettings', { body: layoutToCore(validateLayout(value)) });
+    },
   };
 }
 

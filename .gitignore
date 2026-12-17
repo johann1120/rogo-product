@@ -9,3 +9,4 @@ next-env.d.ts
 !.env*.example
 _rogo/change-requests/
 .DS_Store
+_plans/

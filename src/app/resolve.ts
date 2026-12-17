@@ -2,6 +2,7 @@ import { extensions } from './extensions';
 import { headers } from 'next/headers';
 import type { CurrentPerson } from '@/platform/authentication/current-person';
 import { hostFor } from '@/platform/connection/host';
+import { signOutLink } from '@/platform/authentication/sign-out';
 import { readConfig } from '@/platform/connection/config';
 import { connection } from '@/platform/connection/connection';
 import { pageRows } from '@/domains/work-items/core/services/page';
@@ -20,8 +21,16 @@ export async function resolvePlace(key?: string, identity?: CurrentPerson): Prom
   return corePlace(await connection(host?.config ?? config, incoming), key);
 }
 
+export async function signOut() {
+  if (readConfig().data === 'sample') return null;
+  return signOutLink(await headers());
+}
+
 export async function listSource(key?: string) {
   const { work, areas, settings, place, progress } = await resolvePlace(key);
   const { workTitle, areaPlural, flightLabel, openLabel, doneLabel } = extensions(place);
-  return { labels: { workTitle, areaPlural, flightLabel, openLabel, doneLabel }, ...await pageRows(work), place: place.key, areas, settings, stations: await progress.stations() };
+  return {
+    labels: { workTitle, areaPlural, flightLabel, openLabel, doneLabel }, ...await pageRows(work), place: place.key, areas,
+    projects: await work.projectAreas(), settings, stations: await progress.stations(),
+  };
 }

@@ -15,7 +15,7 @@ export type Scope = {
 export type Handlers = {
   [N in SiteRouteName]?: (scope: Scope & {
     query: Input<N, 'query'>;
-    body: N extends 'addFile' ? Uint8Array<ArrayBuffer> : Input<N, 'body'>;
+    body: N extends 'addFile' | 'uploadConversationFile' ? Uint8Array<ArrayBuffer> : Input<N, 'body'>;
   }) => unknown;
 };
 
@@ -41,7 +41,7 @@ function parse(schema: z.ZodType, input: unknown) {
 
 async function bodyOf(name: SiteRouteName, route: SiteRoute, request: Request) {
   const type = request.headers.get('content-type');
-  if (name === 'addFile') {
+  if (name === 'addFile' || name === 'uploadConversationFile') {
     if (type !== 'application/octet-stream' || !request.body) refuse('INVALID');
     return new Uint8Array(await request.arrayBuffer());
   }
@@ -53,7 +53,7 @@ async function bodyOf(name: SiteRouteName, route: SiteRoute, request: Request) {
   return parse(route.body, await request.json().catch(() => refuse('INVALID')));
 }
 
-const created = new Set<SiteRouteName>(['createRequest', 'createArea', 'addNote', 'addFile', 'openConversation']);
+const created = new Set<SiteRouteName>(['createRequest', 'createArea', 'addNote', 'addFile', 'openConversation', 'uploadConversationFile']);
 const accepted = new Set<SiteRouteName>(['sendConversationMessage', 'answerConversation']);
 
 export function checkedReply(name: SiteRouteName, value: unknown): Response {

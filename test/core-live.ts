@@ -63,7 +63,7 @@ it('proposes, creates and undoes a two-part request as a requester', async () =>
   const { assistant, work } = await fixture.connect('requester');
   const before = new Set((await work.list()).rows.map(row => row.id));
   const op = fixture.op;
-  const thread = await assistant.open(op(), { kind: 'product', id: ids.product });
+  const thread = await assistant.current();
   await assistant.send(op(), thread.id, 'Calculate monthly totals, then let me download the statement.');
   const events = async () => (await assistant.events(thread.id, 0)).events;
   const proposal = async () => (await events()).find(turn => turn.proposal)?.proposal;
@@ -83,44 +83,39 @@ it('proposes, creates and undoes a two-part request as a requester', async () =>
   expect(parts.find(part => part.waitsFor.length)?.waitsFor).toEqual([added[0]!.id]);
   await assistant.undo(op(), thread.id, card.id);
   expect((await events()).some(turn => turn.decision?.outcome === 'undone')).toBe(true);
-  await assistant.close(op(), thread.id);
 });
 
 it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model reads the guide and proposes ordered work', async () => {
   const { assistant, work } = await fixture.connect('requester');
   const before = new Set((await work.list()).rows.map(row => row.id));
-  const thread = await assistant.open(fixture.op(), { kind: 'product', id: ids.product });
+  const thread = await assistant.current();
   const events = async () => (await assistant.events(thread.id, 0)).events;
-  try {
-    await assistant.send(fixture.op(), thread.id, 'Please name both repositories listed in your guide. Reply with just their names.');
-    const answer = async () => (await events()).filter(turn => turn.message?.author === 'Agent').map(turn => turn.message?.text).join(' ');
-    await expect.poll(answer, { timeout: 60000, interval: 1000 }).toContain('sample-repo');
-    await expect.poll(answer, { timeout: 6000 }).toMatch(/\bdisplay\b/i);
-    expect(await answer()).not.toContain(ids.product);
-    await assistant.send(fixture.op(), thread.id, [
-      'Use product_work_create to propose one new request titled Export monthly statements in Cards.',
-      'Use two parts in distinct repositories. First Calculate monthly totals in the arithmetic repository.',
-      'Then Download a statement in the other repository, dependent on the totals being merged.',
-      'Use those exact part titles. Sum the selected month and download a CSV of the totals. This is a separate request from any existing examples.',
-    ].join(' '));
-    await expect.poll(async () => (await events()).some(turn => turn.proposal), { timeout: 150000, interval: 1000 }).toBe(true);
-    const turns = await events();
-    const card = turns.find(turn => turn.proposal)!.proposal!;
-    expect(card.parts).toEqual([
-      { title: 'Calculate monthly totals', waitsFor: [] },
-      { title: 'Download a statement', waitsFor: ['Calculate monthly totals'] },
-    ]);
-    expect((await work.list()).rows.every(row => before.has(row.id))).toBe(true);
-    await assistant.accept(fixture.op(), thread.id, card.id);
-    const added = async () => (await work.list()).rows.filter(row => !before.has(row.id));
-    await expect.poll(added, { timeout: 10000 }).toHaveLength(1);
-    const [request] = await added();
-    expect(request!.status.parts).toHaveLength(2);
-    expect(request!.status.parts!.find(part => part.waitsFor.length)?.waitsFor).toEqual([request!.id]);
-    console.info(JSON.stringify({ conversation: thread.id, request: request!.id, parts: card.parts }));
-  } finally {
-    await assistant.close(fixture.op(), thread.id);
-  }
+  await assistant.send(fixture.op(), thread.id, 'Please name both repositories listed in your guide. Reply with just their names.');
+  const answer = async () => (await events()).filter(turn => turn.message?.author === 'Agent').map(turn => turn.message?.text).join(' ');
+  await expect.poll(answer, { timeout: 60000, interval: 1000 }).toContain('sample-repo');
+  await expect.poll(answer, { timeout: 6000 }).toMatch(/\bdisplay\b/i);
+  expect(await answer()).not.toContain(ids.product);
+  await assistant.send(fixture.op(), thread.id, [
+    'Use product_work_create to propose one new request titled Export monthly statements in Cards.',
+    'Use two parts in distinct repositories. First Calculate monthly totals in the arithmetic repository.',
+    'Then Download a statement in the other repository, dependent on the totals being merged.',
+    'Use those exact part titles. Sum the selected month and download a CSV of the totals. This is a separate request from any existing examples.',
+  ].join(' '));
+  await expect.poll(async () => (await events()).some(turn => turn.proposal), { timeout: 150000, interval: 1000 }).toBe(true);
+  const turns = await events();
+  const card = turns.find(turn => turn.proposal)!.proposal!;
+  expect(card.parts).toEqual([
+    { title: 'Calculate monthly totals', waitsFor: [] },
+    { title: 'Download a statement', waitsFor: ['Calculate monthly totals'] },
+  ]);
+  expect((await work.list()).rows.every(row => before.has(row.id))).toBe(true);
+  await assistant.accept(fixture.op(), thread.id, card.id);
+  const added = async () => (await work.list()).rows.filter(row => !before.has(row.id));
+  await expect.poll(added, { timeout: 10000 }).toHaveLength(1);
+  const [request] = await added();
+  expect(request!.status.parts).toHaveLength(2);
+  expect(request!.status.parts!.find(part => part.waitsFor.length)?.waitsFor).toEqual([request!.id]);
+  console.info(JSON.stringify({ conversation: thread.id, request: request!.id, parts: card.parts }));
 }, 240000);
 
 it('keeps the next part waiting until Core sees the merge', async () => {
@@ -160,15 +155,11 @@ it('shows the Delivery sequence to all three Core roles', async () => {
 
 it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model draws a UI comparison', async () => {
   const { assistant } = await fixture.connect('requester');
-  const thread = await assistant.open(fixture.op(), {kind:'product',id:ids.product});
-  try {
-    await assistant.send(fixture.op(), thread.id, 'Show a visual comparison for a UI change. The current Orders header has the title Orders and a Search box. Add an Export CSV button beside Search. Show the before and after screens only. Do not create a request yet.');
-    const drawing = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.comparison)?.comparison;
-    await expect.poll(drawing, {timeout: 90000, interval: 1000}).toBeDefined();
-    const view = await drawing();
-    expect(view!.before.length).toBeGreaterThan(0);
-    expect(view!.after.flatMap(region => region.items).some(item => /export/i.test(item.label))).toBe(true);
-  } finally {
-    await assistant.close(fixture.op(),thread.id);
-  }
+  const thread = await assistant.current();
+  await assistant.send(fixture.op(), thread.id, 'Show a visual comparison for a UI change. The current Orders header has the title Orders and a Search box. Add an Export CSV button beside Search. Show the before and after screens only. Do not create a request yet.');
+  const drawing = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.comparison)?.comparison;
+  await expect.poll(drawing, {timeout: 90000, interval: 1000}).toBeDefined();
+  const view = await drawing();
+  expect(view!.before.length).toBeGreaterThan(0);
+  expect(view!.after.flatMap(region => region.items).some(item => /export/i.test(item.label))).toBe(true);
 }, 120000);

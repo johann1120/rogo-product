@@ -11,8 +11,9 @@ activity. Story puts the newest events first. The page also links to similar
 requests and other active work in the same areas.
 
 A Requester can submit a request or bug, add notes and files, and
-answer questions. A Product owner also manages the area tree. The conversation
-panel keeps the page in view while the person decides on proposals. A Viewer
+answer questions. A Product owner also manages the area tree in the navigator. The one
+conversation stays beside the page (or as a bar, full screen or in its own window) while the person
+decides on proposals. A Viewer
 can read the same progress. A place switch changes the product.
 Live updates reach other open tabs.
 

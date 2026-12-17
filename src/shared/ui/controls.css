@@ -7,16 +7,16 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
-.switch button, .trigger, .fold button {
+.switch button, .trigger {
   padding: 5px 10px;
   font-size: var(--control);
   font-weight: 550;
   border-radius: 7px;
   white-space: nowrap;
 }
-.switch button, .switch span, .fold span { color: var(--muted); }
-.switch span, .fold span { font-size: var(--small); margin-left: var(--xs); font-weight: 450; }
-.switch button:hover, .trigger:hover, .fold button:hover { color: var(--pine); background: var(--mint); }
+.switch button, .switch span { color: var(--muted); }
+.switch span { font-size: var(--small); margin-left: var(--xs); font-weight: 450; }
+.switch button:hover, .trigger:hover { color: var(--pine); background: var(--mint); }
 .switch [aria-pressed=true] {
   color: var(--ink);
   background: var(--paper);
@@ -24,7 +24,7 @@
 }
 .popover { position: relative; }
 .trigger { display: inline-flex; align-items: center; gap: var(--sm); padding: 8px 12px; background: var(--wash); }
-.trigger::after, .fold button::before {
+.trigger::after {
   content: "";
   display: inline-block;
   border: solid currentColor;
@@ -33,9 +33,6 @@
   height: 7px;
   transform: translateY(-2px) rotate(45deg);
 }
-.fold button { padding-left: var(--xs); font-weight: 650; }
-.fold button::before { margin-right: 10px; color: var(--muted); }
-.fold [aria-expanded=false]::before { transform: rotate(-45deg); }
 .panel {
   position: absolute;
   z-index: 10;
@@ -49,15 +46,17 @@
   box-shadow: var(--shadow);
 }
 .panel[data-align=right] { right: 0; }
-.tag {
-  background: var(--mint);
-  color: var(--pine);
-  font-size: var(--control);
-  padding: var(--xs) 12px;
-  border-radius: 2em;
-}
-.tag span { margin-left: var(--sm); }
 @media (max-width: 560px) {
   .switch button { padding: 7px 6px; font-size: var(--small); }
   .switch span { margin-left: 2px; }
 }
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.icon-button:hover, .icon-button[aria-pressed=true] { color: var(--pine); background: var(--mint); }

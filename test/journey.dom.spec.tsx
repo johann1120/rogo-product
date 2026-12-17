@@ -12,63 +12,46 @@ afterEach(() => {
 
 describe.each(sources)('%s journeys', data => {
   let place: string;
-  let previewId: string;
+  let requestId: string;
+  let root: string;
   beforeEach(() => {
     const { ids } = useSource(data);
     place = ids.product;
-    previewId = data === 'sample' ? 'RQ-128' : ids.request;
+    root = ids.root;
+    requestId = data === 'sample' ? 'RQ-128' : ids.request;
   });
 
-  it('restores all four selections from the server on reload', async () => {
+  it('restores the saved choices from the server on reload', async () => {
     const user = userEvent.setup();
     const page = render(await WorkPage({ params: Promise.resolve({ place }) }));
     await user.click(screen.getByRole('button', { name: 'Mine' }));
-    await user.click(screen.getByRole('button', { name: 'Areas All' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Cards' }));
-    await user.keyboard('{Escape}');
-    await user.selectOptions(screen.getByRole('combobox'), 'Kind');
     await user.click(screen.getByRole('button', { name: 'Line' }));
+    await user.click(screen.getByRole('button', { name: 'Condensed' }));
     page.unmount();
     render(await WorkPage({ params: Promise.resolve({ place }) }));
     expect(screen.getByRole('button', { name: 'Mine', pressed: true })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'All 2' })).toBeTruthy();
-    expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe('Kind');
+    expect(screen.getByRole('button', { name: 'Condensed', pressed: true })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Design review' })).toBeTruthy();
   });
 
   it.each(['mouse', 'keyboard'])('opens a request by %s, expands its native disclosures and reads Story', async mode => {
     const user = userEvent.setup();
-    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    const page = render(await WorkPage({ params: Promise.resolve({ place }) }));
+    const page = render(await WorkPage({ params: Promise.resolve({ place }), searchParams: Promise.resolve({ area: root }) }));
     async function activate(element: HTMLElement) {
       if (mode === 'mouse') return user.click(element);
       element.focus();
       await user.keyboard('{Enter}');
     }
-    const areas = screen.getByRole('button', { name: 'Areas All' });
-    await activate(areas);
-    if (mode === 'keyboard') {
-      await user.tab();
-      await user.keyboard(' ');
-    } else {
-      await user.click(screen.getByRole('checkbox', { name: 'Product views' }));
-    }
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Cards' }).checked).toBe(true);
-    await user.keyboard('{Escape}');
-    expect(document.activeElement).toBe(areas);
-    await activate(screen.getByRole('link', { name: /Interest rate is cut/ }));
-    const preview = within(screen.getByRole('complementary', { name: 'Request preview' }));
-    expect(preview.getByRole('link', { name: /Long product names/ })).toBeTruthy();
-    const link = preview.getByRole('link', { name: 'Open request' });
+    const link = screen.getByRole('link', { name: /Interest rate is cut/ });
     let href = '';
     link.addEventListener('click', event => {
       event.preventDefault();
       href = link.getAttribute('href')!;
     });
     await activate(link);
-    expect(href).toBe('/' + place + '/work/' + previewId);
+    expect(href).toBe('/' + place + '/work/' + requestId + '?area=' + root);
     page.unmount();
-    await renderRequest(href.split('/').at(-1)!, place);
+    await renderRequest(href.split('?')[0]!.split('/').at(-1)!, place);
     const design = screen.getByText('Design', { selector: 'strong' }).closest('summary')!;
     await user.click(design);
     const activity = screen.getByText('High-level design', { selector: 'summary' });

@@ -8,7 +8,7 @@ import { managedAreas } from '@/domains/areas/infrastructure/sample';
 import { sampleIntake } from '@/domains/intake/infrastructure/sample';
 import { sampleWork, type RecordItem } from '@/domains/work-items/infrastructure/sample';
 import { sampleWrites } from '@/domains/work-items/infrastructure/writes';
-import { cookieSettings } from '@/domains/work-items/infrastructure/cookie-settings';
+import { cookieLayout, cookieSettings } from '@/domains/work-items/infrastructure/cookie-settings';
 import { operations } from '@/shared/primitives/operations';
 import { conversation } from './conversation';
 import { sampleState, rememberedPlaces } from './sample-state';
@@ -57,5 +57,6 @@ export async function samplePlace(key?: string, identity = currentIdentity(remem
     changed: (id, sequence) => emit({ type: 'conversation.event', id, sequence }, place.key, person),
   });
   const settings = cookieSettings(cookies, person, place.key, areas);
-  return { me, events, cursor, assistant, identity, place, work, areas, tree, settings, progress, intake, writes, files, areaWrites: managed.writes };
+  const layout = cookieLayout(cookies, person);
+  return { me, events, cursor, assistant, identity, place, work, areas, tree, settings, layout, progress, intake, writes, files, areaWrites: managed.writes };
 }

@@ -1,14 +1,12 @@
 Work
-12
-in flight,
-9
-not started,
-15
-done
-One request needs your answer
-Add Spanish labels to the detail view
 Mine
 Everyone
+Label
+Line
+Rows
+Condensed
+Project
+All
 In flight
 12
 Not started
@@ -17,131 +15,82 @@ Done
 15
 All
 36
-Areas
-All
-Group by
-Area
-Status
-Kind
-Asked by
-Nothing
-Label
-Line
-Area
 No.
 Work
-Asked by
 Status
 Changed
-Product views
-5
-Cards
-RQ-128
-Interest rate is cut off on narrow cards
-Bug
-Maria Alvarez
-Build 2/3
-Dec 15
-RQ-141
-Show the account fee on the card
-Request
-You
-Design review
-Dec 15
-Detail view
 RQ-133
 Add Spanish labels to the detail view
 Request
-You
+Product views / Detail view
 Needs you
 Dec 15
-Compare view
 RQ-125
 Remember the products chosen for compare
 Request
-Tom Okafor
+Product views / Compare view
 Final review
 Dec 15
-RQ-144
-Compare shows “Not stated” for fees that exist
+RQ-128
+Interest rate is cut off on narrow cards
 Bug
-Maria Alvarez
-Up next
-Dec 14
-Conversation
-1
-Speech matching
-RQ-131
-“Kids account” does not find Child Saver
-Bug
-Lena Fischer
-Plan
+Product views / Cards
+Build 2/3
 Dec 15
-Mapping
-5
-Field mapping
 RQ-129
 Map the minimum opening deposit for every savings product
 Request
-Dev Patel
+Mapping / Field mapping
 Held up
+Dec 15
+RQ-131
+“Kids account” does not find Child Saver
+Bug
+Conversation / Speech matching
+Plan
+Dec 15
+RQ-136
+Load a bank release without restarting
+Request
+Publishing / Source bundles
+Build 1/2
 Dec 15
 RQ-141
 Show the account fee on the card
 Request
-You
+Product views / Cards, Mapping / Field mapping
 Design review
 Dec 15
 RQ-142
 Account fee shows “Not stated” when the bank sends 0
 Bug
-Maria Alvarez
+Mapping / Field mapping
 Build 1/2
 Dec 15
-RQ-144
-Compare shows “Not stated” for fees that exist
-Bug
-Maria Alvarez
-Up next
-Dec 14
-Mapping checks
-RQ-134
-Warn when a mapped field has no data
-Request
-Dev Patel
-Up next
-Dec 14
-Publishing
-2
-Source bundles
-RQ-136
-Load a bank release without restarting
-Request
-Tom Okafor
-Build 1/2
-Dec 15
-RQ-151
-Simulator shows yesterday’s bundle
-Bug
-Lena Fischer
-Intake
-Dec 15
-Simulator
-RQ-151
-Simulator shows yesterday’s bundle
-Bug
-Lena Fischer
-Intake
-Dec 15
-Tests and chat
-1
-Test runs
 RQ-143
 Run all tests for one category
 Request
-Dev Patel
+Tests and chat / Test runs
 Plan
 Dec 15
+RQ-151
+Simulator shows yesterday’s bundle
+Bug
+Publishing / Source bundles, Publishing / Simulator
+Intake
+Dec 15
+RQ-134
+Warn when a mapped field has no data
+Request
+Mapping / Mapping checks
+Up next
+Dec 14
+RQ-144
+Compare shows “Not stated” for fees that exist
+Bug
+Product views / Compare view, Mapping / Field mapping
+Up next
+Dec 14
 
 ‹ Back to Work
 Bug

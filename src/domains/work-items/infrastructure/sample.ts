@@ -3,22 +3,23 @@ import { SiteError } from '@/shared/primitives/errors';
 import type { Status } from '../../progress/core/ports/progress';
 import type { RequestItem, Row, Summary, Work } from '../core/ports/work';
 import { relatedWork } from '../core/services/related';
+import { sampleDelivery, sampleProjects } from './projects';
 import { topics, type Seed } from './requests';
 
 export type RecordItem = Omit<RequestItem, 'status' | 'creator'> & { creator: Seed['creator'] };
 
 export function fromSeed({ attachments, ...seed }: Seed): RecordItem {
   return {
-    ...seed, version: '1', reference: seed.id, number: seed.id, notes: [],
+    ...seed, ...sampleDelivery(seed.areas), version: '1', reference: seed.id, number: seed.id, notes: [],
     files: attachments.map(name => ({ id: name, name, contentType: 'image/png', bytes: 0, createdAt: seed.asked })),
   };
 }
 
 export function sampleWork(person: string, items: () => RecordItem[], status: (id: string) => Status, now: string): Work {
   const cutoff = Date.parse(now) - 90 * 86400000;
-  function row({ id, version, number, title, kind, creator, areas, asked, text, expected }: RecordItem): Row {
+  function row({ id, version, number, title, kind, creator, areas, projectIds, functionalAreas, asked, text, expected }: RecordItem): Row {
     const me = creator?.id === person;
-    return { id, version, number, title, kind, areas, asked, text, expected, status: status(id),
+    return { id, version, number, title, kind, areas, projectIds, functionalAreas, asked, text, expected, status: status(id),
       creator: creator && { ...creator, me, name: me ? 'You' : creator.name } };
   }
   function find<T extends {id: string}>(rows: T[], id: string) {
@@ -27,6 +28,9 @@ export function sampleWork(person: string, items: () => RecordItem[], status: (i
     return item;
   }
   return {
+    async projectAreas() {
+      return structuredClone(sampleProjects);
+    },
     async similar(input) {
       const terms = new Set(text(input, 2000).toLowerCase().match(/[a-z0-9]{3,}/g));
       return items()

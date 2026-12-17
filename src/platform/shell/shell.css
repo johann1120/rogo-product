@@ -1,4 +1,6 @@
-.shell { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
+.shell { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.workspace { display: flex; min-height: 0; min-width: 0; }
+.workspace > .page { flex: 1; min-width: 0; display: grid; grid-template-rows: 1fr auto; }
 .wrap { width: 100%; padding-inline: var(--gutter); }
 .mast { background: var(--sand); }
 .mast .wrap, .brand { display: flex; align-items: center; gap: var(--sm); }
@@ -17,7 +19,15 @@
 .mast a.place-name { border-top: 1px solid var(--rule); margin-top: var(--xs); }
 .mast .popover { max-width: 100%; margin-left: var(--sm); }
 .mast .trigger { white-space: normal; }
+.mast .initials { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--pine); color: var(--paper); font-size: var(--small); font-weight: 650; letter-spacing: .02em; }
+.mast .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) {
   .mast nav { order: 3; width: 100%; }
   .mast .popover { margin-left: auto; }
+}
+@media (min-width: 721px) {
+  .shell { height: 100svh; }
+  .workspace { overflow: hidden; }
+  .workspace > .page { overflow-y: auto; }
+  .workspace .nav-panel, .workspace .nav-rail { max-height: 100%; height: 100%; }
 }

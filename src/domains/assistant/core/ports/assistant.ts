@@ -31,10 +31,38 @@ type Drawing = { label: string; change: 'added' | 'changed' | 'removed' | 'moved
 type Region = Drawing & { layout: 'row' | 'column'; items: (Drawing & { type: string })[] };
 export type Comparison = { title: string; surface: string; why: string; before: Region[]; after: Region[] };
 
+export type Viewing = { kind: 'area' | 'request'; id: string };
+
+export type SentFile = { id: string; name: string; contentType: string; bytes: number };
+
+export type AgentFile = {
+  id: string;
+  key: string;
+  name: string;
+  format: 'markdown' | 'csv';
+  version: number;
+  bytes: number;
+};
+
+export type ConversationFile = AgentFile & {
+  at: string;
+  versions: { id: string; version: number; bytes: number; at: string }[];
+};
+
+export type Upload = { name: string; contentType: string; data: Uint8Array<ArrayBuffer> };
+
+export type Download = { name?: string; contentType: string; data: Uint8Array<ArrayBuffer> };
+
 export type Turn = {
   comparison?: Comparison;
   sequence: number;
+  at?: string;
+  viewing?: string[];
+  files?: SentFile[];
+  file?: AgentFile;
+  summarised?: { upTo: number; at: string };
   message?: { author: 'You' | 'Agent'; text: string };
+  notice?: string;
   question?: { id: string; questions: Question[] };
   answered?: { id: string; complete: boolean; answers: Answer[] };
   images?: { fileId: string; label: string }[];
@@ -45,15 +73,18 @@ export type Turn = {
 
 export type Updates = { thread: Thread; events: Turn[]; cursor: number };
 
+export type Earlier = { threads: Thread[]; older: string | null };
+
 export interface Assistant {
-  open(op: string, subject: Subject): Promise<Thread>;
-  list(): Promise<Thread[]>;
+  current(): Promise<Thread>;
+  history(before?: string): Promise<Earlier>;
   events(id: string, after: number): Promise<Updates>;
-  send(op: string, id: string, text: string): Promise<void>;
+  send(op: string, id: string, text: string, viewing?: Viewing[], fileIds?: string[]): Promise<void>;
+  upload(file: Upload): Promise<SentFile>;
+  files(id: string): Promise<ConversationFile[]>;
+  file(id: string, fileId: string): Promise<Download>;
   answer(op: string, id: string, reply: Reply): Promise<void>;
   accept(op: string, id: string, proposalId: string): Promise<void>;
   dismiss(op: string, id: string, proposalId: string): Promise<void>;
   undo(op: string, id: string, proposalId: string): Promise<void>;
-  close(op: string, id: string): Promise<void>;
-  image(id: string, image: string): Promise<{ contentType: string; data: Uint8Array<ArrayBuffer> }>;
 }

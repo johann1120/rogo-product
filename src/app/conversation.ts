@@ -20,7 +20,8 @@ type Options = {
 export function conversation({ state, person, place, areas, once, find, changes, changed }: Options) {
   const { describe, prepare } = sampleSubjects(place, areas, find);
   return sampleAssistant({
-    state, person, place: place.key, allowed: place.can.canTalkToAgent, once, describe, changed,
+    state, person, place: place.key, productId: place.productId, allowed: place.can.canTalkToAgent, once, describe, changed,
+    areas: areas.map(({ id, name }) => ({ id, name })),
     create(proposal) {
       const { draft, files } = prepare(proposal);
       return changes.insert(draft, files, proposal.parts);

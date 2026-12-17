@@ -41,6 +41,8 @@ files:
   assistant.spec.ts: { functionalAreas: [assistant] }
   assistant-actions.spec.ts: { functionalAreas: [assistant] }
   conversation.dom.spec.tsx: { functionalAreas: [assistant] }
+  conversation-window.dom.spec.tsx: { functionalAreas: [assistant] }
+  window.spec.ts: { functionalAreas: [assistant] }
   events.spec.ts: { functionalAreas: [live-updates] }
   contracts/events.ts: { functionalAreas: [live-updates] }
   live.dom.spec.tsx: { functionalAreas: [live-updates] }

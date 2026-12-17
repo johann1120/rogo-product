@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import type { Row } from '../src/domains/work-items/core/ports/work';
 import { toggleArea, selection, unassigned } from '../src/domains/work-items/core/services/areas';
-import { counts, filterWork, search } from '../src/domains/work-items/core/services/list';
-import { groupRows } from '../src/domains/work-items/core/services/groups';
+import { compareRows, counts, filterWork, rowArea, rowShows, search } from '../src/domains/work-items/core/services/list';
+import { defaults } from '../src/domains/work-items/core/ports/settings';
 import { relatedWork } from '../src/domains/work-items/core/services/related';
 
 const root = { ...unassigned, id: 'a', name: 'First', ancestors: [] };
@@ -11,7 +11,7 @@ const leaf = { ...unassigned, id: 'c', name: 'Leaf', ancestors: ['a', 'b'] };
 const other = { ...unassigned, id: 'z', name: 'Last', ancestors: [] };
 const tree = [root, child, leaf, { ...leaf, id: 'd' }, { ...child, id: 'e' }, other];
 const row: Row = {
-  id: '1', number: null, title: 'New rate', creator: { id: '1', name: 'Alex', me: true }, kind: 'Bug', areas: ['c', 'z'],
+  id: '1', number: null, title: 'New rate', creator: { id: '1', name: 'Alex', me: true }, kind: 'Bug', areas: ['c', 'z'], projectIds: [], functionalAreas: [],
   asked: '', text: 'Long name', 
   status: { waitingOn: null, bucket: 'flight', label: 'Ready', current: null, summary: '', changed: '', states: [], computedAt: "", behind: false, released: false },
 };
@@ -37,15 +37,34 @@ it('counts once, matches ancestors at any depth and filters Mine by id', () => {
   expect(search(items, tree, 'done', '')).toEqual([]);
 });
 
-it('orders by tree and then status without mutating input or leaking unrelated areas', () => {
-  const rows = [row, { ...row, id: '2', areas: ['b'] }, { ...row, id: '3', status: { ...row.status, waitingOn: 'you' as const } }];
-  const groups = groupRows('Area', rows, tree, ['a']);
-  expect(groups.map(g => g.name)).toEqual(['First']);
-  expect(groups[0]?.sections.map(s => s.name)).toEqual(['Child', 'Child / Leaf']);
-  expect(groups[0]?.sections[1]?.rows.map(r => r.id)).toEqual(['3', '1']);
+it('orders waiting work first, then by change, without mutating input', () => {
+  const rows = [row, { ...row, id: '2', status: { ...row.status, changed: '2026-12-01' } },
+    { ...row, id: '3', status: { ...row.status, waitingOn: 'you' as const } }];
+  expect([...rows].sort(compareRows).map(r => r.id)).toEqual(['3', '2', '1']);
   expect(rows[0]).toBe(row);
-  expect(groupRows('Area', [row], tree, []).length).toBe(2);
-  expect(groupRows('Nothing', [row], tree, [])[0]?.name).toBe('');
+});
+
+it('names a row’s areas below the picked area, or the picked area itself', () => {
+  expect(rowArea(row, tree, null)).toBe('First / Child / Leaf, Last');
+  expect(rowArea(row, tree, 'a')).toBe('Child / Leaf');
+  expect(rowArea(row, tree, 'c')).toBe('Leaf');
+  expect(rowArea({ ...row, areas: [] }, tree, null)).toBe('No area yet');
+});
+
+it('matches projects and functional area labels in the words filter', () => {
+  const projects = [{ projectId: 'p', name: 'Card app', areas: [{ key: 'k', label: 'Card layout' }, { key: 'x', label: 'Search' }] }];
+  const placed = { ...row, projectIds: ['p'], functionalAreas: [{ projectId: 'p', key: 'k' }] };
+  expect(search([placed, row], tree, 'all', 'card app', projects)).toEqual([placed]);
+  expect(search([placed, row], tree, 'all', 'layout', projects)).toEqual([placed]);
+  expect(search([placed, row], tree, 'all', 'search', projects)).toEqual([]);
+});
+
+it('says what a row shows in each mode', () => {
+  const every = { title: true, area: true, status: true, updated: true };
+  expect(rowShows(defaults)).toEqual(every);
+  expect(rowShows({ ...defaults, density: 'Condensed' })).toEqual(every);
+  expect(rowShows({ ...defaults, view: 'Line' })).toEqual({ ...every, updated: false });
+  expect(rowShows({ ...defaults, view: 'Line', density: 'Condensed' })).toEqual({ ...every, updated: false });
 });
 
 it('finds similar work first, then other active neighbours in any linked area once', () => {

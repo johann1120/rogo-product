@@ -62,7 +62,9 @@ export async function connection(config: CoreConfig, incoming: Pick<Headers, 'ge
     const call: SiteApi['call'] = (route, input) => run(route, () => api.call(route, input));
     const upload: SiteApi['upload'] = input => run('addFile', () => api.upload(input));
     const download: SiteApi['download'] = input => run('file', () => api.download(input));
-    return { call, upload, download, stream };
+    const uploadToConversation: SiteApi['uploadToConversation'] = input =>
+      run('uploadConversationFile', () => api.uploadToConversation(input));
+    return { call, upload, uploadToConversation, download, stream };
   } catch (error) {
     throw coreError(error);
   }

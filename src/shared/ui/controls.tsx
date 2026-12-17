@@ -1,7 +1,17 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Icon, type IconName } from './icons';
 import './controls.css';
+
+export function IconButton({ icon, label, onClick, pressed, expanded, className = '' }: {
+  icon: IconName; label: string; onClick: () => void; pressed?: boolean; expanded?: boolean; className?: string;
+}) {
+  return <button type="button" className={'icon-button ' + className} aria-label={label} title={label}
+    aria-pressed={pressed} aria-expanded={expanded} onClick={onClick}>
+    <Icon name={icon} />
+  </button>;
+}
 
 export function Switch<T extends string>({ label, options, value, onChange }: {
   label: string; options: { value: T; label?: string; count?: number }[]; value: T; onChange: (next: T) => void;
@@ -18,7 +28,7 @@ export function Switch<T extends string>({ label, options, value, onChange }: {
 }
 
 export function Popover({ label, trigger, children, align = 'left' }: {
-  label: string; trigger: ReactNode; children: ReactNode; align?: 'left' | 'right';
+  label: string; trigger: ReactNode; children: ReactNode | ((close: () => void) => ReactNode); align?: 'left' | 'right';
 }) {
   const [open, show] = useState(false);
   const id = useId();
@@ -38,33 +48,21 @@ export function Popover({ label, trigger, children, align = 'left' }: {
     };
   }, [open]);
 
+  function close() {
+    show(false);
+    button.current?.focus();
+  }
+
   return <div className="popover" ref={root} onKeyDown={event => {
     if (open && event.key === 'Escape') {
-      show(false);
-      button.current?.focus();
+      close();
       event.stopPropagation();
     }
   }}>
     <button type="button" ref={button} className="trigger" aria-expanded={open} aria-controls={open ? id : undefined}
       onClick={() => show(!open)}>{trigger}</button>
-    {open && <div id={id} role="group" aria-label={label} className="panel" data-align={align}>{children}</div>}
+    {open && <div id={id} role="group" aria-label={label} className="panel" data-align={align}>
+      {typeof children === 'function' ? children(close) : children}
+    </div>}
   </div>;
-}
-
-export function Tag({ name, remove }: { name: string; remove: () => void }) {
-  return <button type="button" className="tag" aria-label={'Remove ' + name} onClick={remove}>
-    {name}<span aria-hidden>×</span>
-  </button>;
-}
-
-export function FoldRow({ name, count, columns, children }: {
-  name: string; count: number; columns: number; children: ReactNode;
-}) {
-  const [open, show] = useState(true);
-  return <tbody>
-    {name && <tr className="fold"><th scope="rowgroup" colSpan={columns}>
-      <button type="button" aria-expanded={open} onClick={() => show(!open)}>{name} <span>{count}</span></button>
-    </th></tr>}
-    {open && children}
-  </tbody>;
 }

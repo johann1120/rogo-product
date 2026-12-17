@@ -1,0 +1,2 @@
+.window-notice { position: fixed; z-index: 60; right: var(--gutter); bottom: var(--md); display: flex; align-items: baseline; gap: var(--sm); max-width: min(460px, calc(100% - 2 * var(--gutter))); padding: 10px 14px; border-radius: 12px; background: var(--honey); color: var(--ink); box-shadow: var(--shadow); font-size: var(--small); line-height: 1.45; }
+.window-notice .text-action { flex: none; font-weight: 650; }

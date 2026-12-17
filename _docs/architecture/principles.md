@@ -13,7 +13,7 @@ boundary when a real caller needs it. Prefer styling and configuration before
 a new implementation. When ownership changes, migrate the callers together and
 remove the old decision.
 
-The conversation panel asks the assistant to accept, dismiss or undo a proposal.
+The conversation asks the assistant to accept, dismiss or undo a proposal.
 Core applies the decision on a connected site. In the sample, the app supplies
 the same work creation logic the form uses. Change signals prompt the existing
 readers to fetch updated data.

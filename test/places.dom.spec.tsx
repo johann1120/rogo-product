@@ -1,5 +1,5 @@
 import { extensions } from '@/app/extensions';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 import { sampleIdentity, type Profile } from '@/platform/authentication/sample';
@@ -13,17 +13,16 @@ async function shell(profile: Profile, key?: string) {
   const identity = sampleIdentity(profile);
   const { place, me } = await resolvePlace(key, identity);
   const change = vi.fn(async (key: string) => identity.remember((await resolvePlace(key, identity)).place));
-  render(<Shell {...extensions(place)} talk={<button>Ask the agent</button>} place={place} me={me} change={change}>Work</Shell>);
+  render(<Shell {...extensions(place)} place={place} me={me} change={change}>Work</Shell>);
   return { change, identity };
 }
 
 it.each([
-  ['viewer', false, false], ['requester', true, false], ['owner', true, true],
-] as const)('offers the controls for %s', async (role, create, manage) => {
+  ['viewer', false], ['requester', true], ['owner', true],
+] as const)('offers the controls for %s, and no Manage areas link', async (role, create) => {
   await shell(role);
   expect(!!screen.queryByText('New request')).toBe(create);
-  expect(!!screen.queryByText('Ask the agent')).toBe(create);
-  expect(!!screen.queryByText('Manage areas')).toBe(manage);
+  expect(screen.queryByText('Manage areas')).toBeNull();
 });
 
 it('remembers a switch, keeps another tab scoped and recovers from a revoked place', async () => {
@@ -59,8 +58,9 @@ it('renders the same missing request when another product owns it', async () => 
 
 it('shows the time of a lagging status or an unavailable read without exposing raw errors', async () => {
   const view = render(await Request({ params: Promise.resolve({ place: 'catalog', id: 'languages' }) }));
-  expect(screen.getByText(/Not up to date/).textContent).toContain('10:15');
-  expect(screen.getAllByRole('list', { name: 'Workflow' })).toHaveLength(2);
+  const opened = within(screen.getByRole('region', { name: 'Opened request' }));
+  expect(opened.getByText(/Not up to date/).textContent).toContain('10:15');
+  expect(opened.getAllByRole('list', { name: 'Workflow' })).toHaveLength(2);
   view.rerender(<PageState error={new SiteError('UNAVAILABLE', 'internal details')} />);
   expect(screen.getByRole('status').textContent).toContain('UTC');
   expect(view.container.textContent).not.toContain('internal details');

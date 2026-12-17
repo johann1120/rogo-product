@@ -46,7 +46,7 @@ describe('Core test transport', () => {
     await expect(api.call('request', { params, query: { project: fake.ids.otherProject } })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect((await api.me()).places[0]?.can.canTalkToAgent).toBe(true);
     await fake.revoke();
-    expect(await api.call('conversations', { params })).toEqual({ data: { conversations: [] } });
+    expect(await api.call('conversations', { params })).toEqual({ data: { conversations: [], older: null } });
     await expect(api.call('conversationEvents', { params: { ...params, id: fake.ids.missing } })).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await fake.reset();
     expect((await api.me()).places[0]?.can.canTalkToAgent).toBe(true);

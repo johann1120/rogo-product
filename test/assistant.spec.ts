@@ -15,7 +15,8 @@ function setup() {
   const revoked = new Set<string>();
   function connect(person = 'person', place = 'visuals', allowed = true) {
     return sampleAssistant({
-      state, person, place, allowed, once: operations(receipts, person, place),
+      state, person, place, productId: 'visuals', allowed, once: operations(receipts, person, place),
+      areas: [{ id: 'cards', name: 'Cards' }, { id: 'rates', name: 'Savings rates' }],
       describe(subject) {
         if (revoked.has(subject.id)) throw new SiteError('NOT_FOUND');
         return { title: subject.id, areas: [{ id: 'cards', name: 'Cards' }] };
@@ -31,7 +32,15 @@ function setup() {
       changed(id, sequence) { changed.push({ id, sequence }); },
     });
   }
-  return { connect, created, changed, revoke(subject: Subject) { revoked.add(subject.id); } };
+  function earlier(subject: Subject, person = 'person', place = 'visuals', ended = true) {
+    const id = crypto.randomUUID();
+    state.sessions.set(id, {
+      person, place, thread: { id, subject, title: subject.id, state: ended ? 'Ended' : 'Waiting for you' },
+      events: [{ sequence: 1, message: { author: 'Agent', text: 'Earlier' } }], pending: [], effects: new Map(),
+    });
+    return id;
+  }
+  return { connect, created, changed, earlier, revoke(subject: Subject) { revoked.add(subject.id); } };
 }
 
 it('shares the daily ceiling across people and resets both limits at the stated UTC time', () => {
@@ -48,7 +57,6 @@ it('shares the daily ceiling across people and resets both limits at the stated 
 
 const product = { kind: 'product', id: 'visuals' } as const;
 const area = { kind: 'area', id: 'cards' } as const;
-const request = { kind: 'request', id: 'RQ-128' } as const;
 
 function batchReply(batch: NonNullable<Turn['question']>, index = 0): Reply {
   return {
@@ -59,7 +67,7 @@ function batchReply(batch: NonNullable<Turn['question']>, index = 0): Reply {
 }
 
 async function proposals(port: Assistant) {
-  const { id } = await port.open('open', product);
+  const { id } = await port.current();
   await port.send('send', id, 'The card cuts off the rate.');
   const first = await port.events(id, 0);
   const second = await port.events(id, first.cursor);
@@ -70,48 +78,49 @@ async function proposals(port: Assistant) {
   return { id, idea: idea.events[0]!.proposal!, request: work.events[0]!.proposal!, cursor: work.cursor };
 }
 
-it('resumes a single open conversation per subject, person and place', async () => {
-  const { connect } = setup();
+it('keeps one conversation per person and place and ends one left open by an earlier site', async () => {
+  const { connect, earlier } = setup();
   const port = connect();
-  const current = await port.open('one', area);
-  expect(await connect().open('two', area)).toEqual(current);
-  expect(await port.list()).toEqual([current]);
-  expect(await connect('another').list()).toEqual([]);
-  expect(await connect('another').open('three', area)).not.toEqual(current);
-  expect(await connect('person', 'mobile').list()).toEqual([]);
-  expect(await port.open('four', request)).toMatchObject({ subject: request });
-  expect(await port.list()).toHaveLength(2);
+  const left = earlier(area, 'person', 'visuals', false);
+  const current = await port.current();
+  expect(current).toMatchObject({ subject: product, state: 'Waiting for you' });
+  expect(await connect().current()).toEqual(current);
+  expect((await connect('another').current()).id).not.toBe(current.id);
+  expect((await connect('person', 'mobile').current()).id).not.toBe(current.id);
+  expect((await port.events(left, 0)).thread.state).toBe('Ended');
+  expect((await port.history()).threads).toEqual([expect.objectContaining({ id: left, subject: area, state: 'Ended' })]);
+  expect((await connect('another').history()).threads).toEqual([]);
 });
 
 it('refuses a Viewer, conceals private events and checks access again after an area is revoked', async () => {
-  const { connect, revoke } = setup();
+  const { connect, earlier, revoke } = setup();
   const port = connect();
   const viewer = connect('person', 'visuals', false);
-  const { id } = await port.open('one', area);
-  await expect(viewer.open('two', area)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
-  await expect(viewer.list()).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
-  await expect(viewer.send('three', id, 'Try this')).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
-  await expect(viewer.events(id, 0)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  const id = earlier(area);
+  const { id: current } = await port.current();
+  await expect(viewer.current()).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  await expect(viewer.history()).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  await expect(viewer.send('three', current, 'Try this')).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  await expect(viewer.events(current, 0)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
   for (const other of [connect('another'), connect('person', 'mobile')]) {
-    await expect(other.events(id, 0)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(other.send('four', id, 'Try this')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(other.close('five', id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(other.events(current, 0)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(other.send('four', current, 'Try this')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   }
+  expect((await port.history()).threads.map(thread => thread.id)).toEqual([id]);
   revoke(area);
-  expect(await port.list()).toEqual([]);
+  expect((await port.history()).threads).toEqual([]);
   await expect(port.events(id, 0)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  await expect(port.open('one', area)).rejects.toMatchObject({ code: 'NOT_FOUND' });
 });
 
 it('advances one turn per read, accepts only a current choice and delivers each sequence once', async () => {
   const { connect, changed } = setup();
   const port = connect();
-  const { id } = await port.open('open', request);
+  const { id } = await port.current();
   const welcome = await port.events(id, 0);
   await port.send('send', id, 'The annual rate is clipped.');
   await port.send('send', id, 'The annual rate is clipped.');
   await expect(port.send('send', id, 'Different')).rejects.toMatchObject({ code: 'INVALID' });
-  expect((await port.list())[0]?.state).toBe('Thinking');
+  expect((await port.current()).state).toBe('Thinking');
   const reply = await port.events(id, welcome.cursor);
   expect(reply.thread.state).toBe('Working');
   expect(reply.events.map(event => event.message?.author)).toEqual(['You', 'Agent']);
@@ -128,7 +137,7 @@ it('advances one turn per read, accepts only a current choice and delivers each 
     { ...answer, answers: [answer.answers[0]!] },
     { ...answer, answers: [{ ...answer.answers[0]!, choiceId: 'other' }, answer.answers[1]!] },
   ]) await expect(port.answer('bad', id, malformed as Reply)).rejects.toMatchObject({ code: 'INVALID' });
-  await expect(port.image(id, 'before')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await expect(port.file(id, 'before')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   await port.answer('answer', id, answer);
   await port.answer('answer', id, answer);
   await expect(port.answer('again', id, batchReply(batch))).rejects.toMatchObject({ code: 'INVALID' });
@@ -136,13 +145,13 @@ it('advances one turn per read, accepts only a current choice and delivers each 
   expect(images.events[0]?.answered).toEqual({ id: batch.id, complete: true, answers: answer.answers });
   expect(images.events[1]?.images).toEqual([{ fileId: 'before', label: 'Before' }, { fileId: 'after', label: 'After' }]);
   for (const { fileId: name } of images.events[1]!.images!) {
-    const image = await port.image(id, name);
-    expect(image.contentType).toBe('image/svg+xml');
+    const image = await port.file(id, name);
+    expect(image).toMatchObject({ name: name + '.svg', contentType: 'image/svg+xml' });
     expect(new TextDecoder().decode(image.data)).toContain('4.25%');
-    await expect(connect('another').image(id, name)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(connect('person', 'visuals', false).image(id, name)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+    await expect(connect('another').file(id, name)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(connect('person', 'visuals', false).file(id, name)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
   }
-  await expect(port.image(id, 'unknown')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await expect(port.file(id, 'unknown')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   const idea = await port.events(id, images.cursor);
   expect(idea.events[0]?.proposal).toMatchObject({ summary: 'Preview cards at phone width', status: 'pending', reason: expect.stringContaining('annual rate and fees') });
   const work = await port.events(id, idea.cursor);
@@ -185,7 +194,7 @@ it('accepts each change once and reverses a whole request after a fresh read', a
 });
 
 it('dismisses without an effect and leaves ended history read-only', async () => {
-  const { connect, created } = setup();
+  const { connect, created, earlier } = setup();
   const port = connect();
   const { id, idea, request, cursor } = await proposals(port);
   await port.dismiss('pass', id, idea.id);
@@ -194,29 +203,17 @@ it('dismisses without an effect and leaves ended history read-only', async () =>
   expect((await port.events(id, cursor)).events[0]?.decision?.outcome).toBe('dismissed');
   await expect(port.accept('take', id, idea.id)).rejects.toMatchObject({ code: 'INVALID' });
   expect(created.size).toBe(0);
-  await port.close('end', id);
-  const ended = await port.events(id, 0);
-  expect(ended.thread.state).toBe('Ended');
-  await expect(port.send('new', id, 'Again')).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
-  await expect(port.accept('after', id, request.id)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
-  expect(await connect().events(id, 0)).toEqual(ended);
-  expect((await port.open('next', product)).id).not.toBe(id);
-});
-
-it('explains the open limit and releases the slot on close', async () => {
-  const port = setup().connect();
-  const first = await port.open('product', product);
-  await port.open('area', area);
-  await expect(port.open('request', request)).rejects.toMatchObject({ code: 'LIMIT_REACHED', reason: expect.stringMatching(/close/i) });
-  expect(await port.open('resume', product)).toEqual(first);
-  await port.close('close', first.id);
-  expect(await port.open('request', request)).toMatchObject({ subject: request });
+  const ended = earlier(area);
+  const read = await port.events(ended, 0);
+  expect(read.thread.state).toBe('Ended');
+  await expect(port.send('new', ended, 'Again')).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  expect(await connect().events(ended, 0)).toEqual(read);
+  expect((await port.current()).id).toBe(id);
 });
 
 it('rejects invalid inputs without advancing the script', async () => {
   const port = setup().connect();
-  await expect(port.open('open', { kind: 'area', id: ' ' })).rejects.toMatchObject({ code: 'INVALID' });
-  const { id } = await port.open('open', area);
+  const { id } = await port.current();
   await expect(port.send('empty', id, ' ')).rejects.toMatchObject({ code: 'INVALID' });
   await expect(port.send('long', id, 'x'.repeat(4001))).rejects.toMatchObject({ code: 'INVALID' });
   await port.send('good', id, 'Help');
@@ -244,15 +241,6 @@ it('folds proposal updates by sequence and id across overlapping and out of orde
   expect(proposal.status).toBe('pending');
 });
 
-it('keeps the sample replay rule on opening and closing a thread', async () => {
-  const port = setup().connect();
-  const thread = await port.open('first', product);
-  await expect(port.open('first', area)).rejects.toMatchObject({ code: 'INVALID' });
-  await port.close('end', thread.id);
-  await port.close('end', thread.id);
-  expect(await port.open('first', product)).toEqual(thread);
-});
-
 it('reads ordered and parallel parts from site summaries and preserves unfamiliar text', () => {
   const lead = 'Create the request “Show the rate”';
   const summary = lead + ' · “Rate” · “Fees” · “Display” waits for “Rate”, “Fees”';
@@ -263,4 +251,78 @@ it('reads ordered and parallel parts from site summaries and preserves unfamilia
   for (const original of [lead, 'Change “Amount · Fee”', lead + ' · “Unknown” waits for missing']) {
     expect(proposalSummary(original)).toEqual({ summary: original });
   }
+});
+
+it('pages earlier conversations fifty at a time, newest first', async () => {
+  const { connect, earlier } = setup();
+  const assistant = connect();
+  const ids = Array.from({ length: 52 }, (_, index) => earlier({ kind: 'area', id: 'area-' + index }));
+  await assistant.current();
+  const first = await assistant.history();
+  expect(first.threads.map(thread => thread.id)).toEqual(ids.toReversed().slice(0, 50));
+  const second = await assistant.history(first.older!);
+  expect(second).toEqual({ threads: [expect.objectContaining({ id: ids[1] }), expect.objectContaining({ id: ids[0] })], older: null });
+  await expect(assistant.history('unknown')).rejects.toMatchObject({ code: 'INVALID' });
+});
+
+async function say(port: Assistant, id: string, text: string) {
+  const { cursor } = await port.events(id, 0);
+  await port.send(crypto.randomUUID(), id, text);
+  return (await port.events(id, cursor)).events;
+}
+
+it('drafts a new request from /new that Accept creates with one part', async () => {
+  const { connect, created } = setup();
+  const port = connect();
+  const { id } = await port.current();
+  const [sent, card] = await say(port, id, '/new show the annual fee on every savings card');
+  expect(sent?.message).toEqual({ author: 'You', text: '/new show the annual fee on every savings card' });
+  const parts = [{ title: 'Show the annual fee on every savings card', waitsFor: [] }];
+  expect(card?.proposal).toEqual({
+    id: expect.any(String), parts, summary: 'Show the annual fee on every savings card',
+    reason: 'show the annual fee on every savings card', status: 'pending', canUndo: false,
+  });
+  expect((await port.current()).state).toBe('Waiting for you');
+  await port.accept('take', id, card!.proposal!.id);
+  expect([...created.values()]).toEqual([{
+    kind: 'Request', title: 'Show the annual fee on every savings card', text: 'show the annual fee on every savings card',
+    areas: [{ id: 'cards', name: 'Cards' }], files: [], parts,
+  }]);
+  expect((await say(port, id, '/new'))[1]?.message?.text).toMatch(/\/new with a short description/);
+});
+
+it('answers /edit on a pending or dismissed draft with a fresh proposal, and asks which draft otherwise', async () => {
+  const { connect, created } = setup();
+  const port = connect();
+  const { id } = await port.current();
+  const draft = (await say(port, id, '/new Show the annual fee'))[1]!.proposal!;
+  const edited = (await say(port, id, '/edit show the annual fee: only on phones'))[1]!.proposal!;
+  expect(edited).toEqual({ ...draft, id: expect.any(String), reason: 'only on phones' });
+  expect(edited.id).not.toBe(draft.id);
+  await port.dismiss('pass', id, edited.id);
+  const again = (await say(port, id, '/edit Show the annual fee — on tablets too'))[1]!.proposal!;
+  expect(again).toMatchObject({ summary: draft.summary, reason: 'on tablets too', status: 'pending' });
+  await port.accept('take', id, again.id);
+  expect([...created.values()].map(item => item.text)).toEqual(['on tablets too']);
+  const unknown = await say(port, id, '/edit Something else entirely');
+  expect(unknown[1]?.proposal).toBeUndefined();
+  expect(unknown[1]?.message?.text).toMatch(/Which request should I change\?.*“Show the annual fee”/);
+  expect((await say(port, id, '/edit Show the annual fee'))[1]?.message?.text).toBe('What should change in “Show the annual fee”?');
+});
+
+it('tells about an area by name from /area and says when none matches', async () => {
+  const port = setup().connect();
+  const { id } = await port.current();
+  expect((await say(port, id, '/area cards'))[1]?.message?.text).toMatch(/^Looking at Cards\./);
+  expect((await say(port, id, '/area rates'))[1]?.message?.text).toMatch(/^Looking at Savings rates\./);
+  expect((await say(port, id, '/area Loans'))[1]?.message?.text).toBe('No area is called “Loans”. Your areas are Cards, Savings rates.');
+});
+
+it('lists the commands for an unknown one and keeps the export and explain cues', async () => {
+  const port = setup().connect();
+  const { id } = await port.current();
+  const help = (await say(port, id, '/help'))[1]?.message?.text;
+  for (const name of ['/new', '/find', '/status', '/area', '/edit']) expect(help).toContain(name);
+  expect((await say(port, id, 'Export the requests'))[1]?.file).toMatchObject({ format: 'csv' });
+  expect((await say(port, id, '/ not a command'))[1]?.message?.text).toMatch(/annual rate/);
 });

@@ -1,13 +1,32 @@
-import type { Grouping } from '../services/groups';
-
 export type ListSettings = {
   areas: string[];
-  grouping: Grouping;
   view: 'Label' | 'Line';
   who: 'Mine' | 'Everyone';
+  density: Density;
 };
 
-export const defaults: ListSettings = { areas: [], grouping: 'Area', view: 'Label', who: 'Everyone' };
+export type Density = 'Comfortable' | 'Condensed';
+
+export const defaults: ListSettings = { areas: [], view: 'Label', who: 'Everyone', density: 'Comfortable' };
+
+export type Placement = 'Panels' | 'Bar' | 'Full';
+export type Panel = { open: boolean; width: number };
+export type WindowPlace = { width: number; height: number; left: number; top: number };
+export type ConversationSettings = { placement: Placement; panels: { nav: Panel; dock: Panel }; window?: WindowPlace };
+
+export const windowPlace = { minSide: 200, maxSide: 10000, maxEdge: 10000 };
+
+export const panelWidth = { min: 160, max: 960 };
+
+export const conversationDefaults: ConversationSettings = {
+  placement: 'Panels',
+  panels: { nav: { open: true, width: 260 }, dock: { open: true, width: 400 } },
+};
+
+export interface Layout {
+  read(): Promise<ConversationSettings>;
+  save(value: ConversationSettings): Promise<void>;
+}
 
 export interface Settings {
   read(): Promise<ListSettings>;

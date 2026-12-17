@@ -65,7 +65,7 @@ it.each(['poll', 'stream'])('re-reads work created in another view over %s', asy
   const input = channel();
   const transport = mode === 'stream' ? input : { poll: input.poll };
   const page = async () => <Live place="visuals" initial="0" canTalk={false} transport={transport}>
-    <WorkList {...await listSource()} initial={defaults} saveAction={async () => {}} olderAction={vi.fn()} />
+    <WorkList {...await listSource()} area={null} initial={defaults} saveAction={async () => {}} olderAction={vi.fn()} />
   </Live>;
   const deferred = Promise.withResolvers<EventPage>();
   input.poll.mockReturnValue(deferred.promise);
@@ -81,20 +81,19 @@ it.each(['poll', 'stream'])('re-reads work created in another view over %s', asy
   expect(await screen.findByRole('link', { name: draft.title })).toBeTruthy();
 });
 
-it('keeps the open preview on its id as an answer changes progress', async () => {
-  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+it('keeps the open request’s row marked as an answer changes progress', async () => {
   const transport = channel();
   const page = async () => <Live place="visuals" initial="0" canTalk={false} transport={transport}>
-    <WorkList {...await listSource()} initial={defaults} saveAction={async () => {}} olderAction={vi.fn()} />
+    <WorkList {...await listSource()} area={null} selected={request} initial={defaults} saveAction={async () => {}} olderAction={vi.fn()} />
   </Live>;
   const view = render(await page());
   refresh.mockImplementation(async () => view.rerender(await page()));
-  await userEvent.click(within(screen.getByRole('table')).getByRole('link', { name: /Add Spanish/ }));
-  const preview = within(screen.getByRole('complementary', { name: 'Request preview' }));
-  expect(preview.getByText('Needs you')).toBeTruthy();
+  const row = () => within(screen.getByRole('table')).getByRole('link', { name: /Add Spanish/ }).closest('tr')!;
+  expect(row().getAttribute('aria-current')).toBe('true');
+  expect(within(row()).getByText('Needs you')).toBeTruthy();
   const { intake, events } = await resolvePlace();
   await intake.answer(request, answers((await intake.read(request))!));
   await act(async () => transport.send(await events.after('0')));
-  expect(preview.getByText('Intake')).toBeTruthy();
-  expect(screen.queryByText('One request needs your answer')).toBeNull();
+  expect(row().getAttribute('aria-current')).toBe('true');
+  expect(within(row()).getByText('Intake')).toBeTruthy();
 });

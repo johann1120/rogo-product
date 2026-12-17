@@ -17,9 +17,9 @@ it('renders 61 cold rows with sparse matches and stops at the first limit', asyn
   const page = await pageRows({ ...work, list: async () => ({ rows, olderDone: null }), related });
   expect(related.mock.calls.map(([batch]) => batch.length)).toEqual([20, 20]);
   expect(Object.keys(page.similar)).toHaveLength(61);
-  render(<WorkList labels={extensions(place)} {...page} areas={areas} initial={defaults} place={place.key} stations={await progress.stations()}
-    olderAction={vi.fn()} saveAction={vi.fn()} />);
-  expect(screen.getByText(/61 (in flight|not started|done)/)).toBeTruthy();
+  render(<WorkList labels={extensions(place)} {...page} areas={areas} projects={[]} area={null} initial={defaults} place={place.key}
+    stations={await progress.stations()} olderAction={vi.fn()} saveAction={vi.fn()} />);
+  expect(screen.getAllByRole('button', { name: / 61$/ })).toHaveLength(2);
   expect(screen.getByText(new RegExp(retryAt))).toBeTruthy();
 });
 

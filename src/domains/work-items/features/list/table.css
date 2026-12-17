@@ -1,54 +1,66 @@
-.work-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.work-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .work-table :is(th, td) {
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--rule);
-  padding: 10px var(--sm);
-  font-size: var(--control);
+  padding: 9px 10px;
+  font-size: var(--small);
   color: var(--muted);
 }
 .work-table thead th {
   background: var(--paper);
-  font-size: var(--small);
   font-weight: 500;
   position: sticky;
   top: 0;
   z-index: 2;
 }
-.work-table .fold th { padding: var(--md) 0 var(--xs); color: var(--ink); }
-.work-table .area-cell { width: 13%; font-size: var(--small); }
-.number-cell { width: 82px; }
-.author-cell { width: 13%; }
-.status-cell { width: 15%; }
-.work-table .changed-cell { width: 90px; text-align: right; }
+.number-cell { width: 76px; }
+.status-cell { width: 136px; }
+.work-table .changed-cell { width: 96px; text-align: right; }
 .work-row { position: relative; }
-.work-row:hover, .work-row:focus-within { background: var(--wash); }
-.work-table .title-cell { font-size: 1rem; color: var(--ink); }
-.title-cell a { font-weight: 550; text-decoration: none; }
+.work-row:hover { background: var(--wash); }
+.work-row:focus-within { background: var(--wash); }
+.work-row[aria-current=true] { background: var(--mint); }
+.work-table .title-cell { color: var(--ink); }
+.title-cell a { font-size: var(--control); font-weight: 600; text-decoration: none; }
 .title-cell a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.title-cell span { margin-left: var(--xs); color: var(--muted); font-size: var(--small); }
-@media (max-width: 1100px) {
-  .author-cell { display: none; }
-}
+.title-cell a:focus-visible { outline: none; }
+.title-cell a:focus-visible::after { outline: 3px solid var(--pine); outline-offset: -3px; border-radius: 6px; }
+.title-cell .kind { margin-left: var(--xs); color: var(--muted); font-size: var(--small); }
+.row-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--small); }
+.row-area:empty { display: none; }
+
+.work-table[data-density=Condensed] :is(th, td) { padding-block: var(--xs); border-bottom-color: transparent; }
+.work-table[data-density=Condensed] thead th { border-bottom-color: var(--rule); }
+.work-table[data-density=Condensed] tbody .work-row:nth-child(even) { background: var(--wash); }
+.work-table[data-density=Condensed] tbody .work-row:hover { background: var(--hover); }
+.work-table[data-density=Condensed] tbody .work-row[aria-current=true] { background: var(--mint); }
+.work-table[data-density=Condensed] .title-cell a { font-weight: 550; }
+.work-table[data-density=Condensed] .row-area { display: inline; margin-left: var(--sm); font-size: .78rem; }
+
 @media (max-width: 900px) {
-  .work-table, .work-table tbody, .fold, .fold th { display: block; }
-  .work-table thead, .number-cell, .changed-cell { display: none; }
+  .work-table, .work-table tbody { display: block; }
+  .work-table thead, .number-cell { display: none; }
   .work-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, min(38%, 132px));
     align-items: center;
-    gap: var(--xs) var(--sm);
-    padding-block: 12px;
+    gap: 2px var(--sm);
+    padding: 10px var(--sm);
     border-bottom: 1px solid var(--rule);
   }
+  .work-table[data-density=Condensed] .work-row { padding-block: 6px; border-bottom-color: transparent; }
   .work-table td { padding: 0; width: auto; border: 0; }
-  .work-table td.area-cell { grid-column: 1 / -1; width: auto; }
-  .work-row .area-cell:empty { display: none; }
-  .work-row .status-cell { text-align: right; }
-  .title-cell span { display: block; margin-left: 0; }
+  .work-row .title-cell { grid-row: span 2; }
+  .work-row .status-cell, .work-row .changed-cell { text-align: right; }
+  .work-table[data-density=Condensed] .row-area { display: block; margin-left: 0; }
 }
 
 .station-names { display: flex; align-items: end; font-size: .79rem; }
 .station-names > span { flex: 1; text-align: center; line-height: 1.2; }
 @media (min-width: 901px) {
   .work-table[data-line=true] .status-cell { width: 48%; padding-inline: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-row, .pills button, .project-option { transition: background-color .12s ease; }
 }

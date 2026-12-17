@@ -8,20 +8,21 @@ import { RelatedList } from './related';
 import { StatusLabel } from '../status';
 import './request.css';
 
-type Props = { place: string; row: RequestItem; areas: Area[]; similar: Summary[]; nearby: Summary[]; lead?: string; updates?: ReactNode; children: ReactNode };
+type Props = { place: string; area?: string | null; row: RequestItem; areas: Area[]; similar: Summary[]; nearby: Summary[]; lead?: string; updates?: ReactNode; children: ReactNode };
 
-export function RequestPage({ place, row, areas, similar, nearby, lead, updates, children }: Props) {
+export function RequestPage({ place, area = null, row, areas, similar, nearby, lead, updates, children }: Props) {
   const paths = row.areas.map(id => areaPath(areas, id).join(' / '));
   return <>
-    <a href={workUrl(place)} className="back">‹ Back to Work</a>
+    <a href={workUrl(place, area)} className="back">‹ Back to Work</a>
     <div className="request">
       <article>
         <p className="muted">{row.kind} {row.number ?? row.reference}</p>
-        <h1 className="title">{row.title}</h1>
+        <h1 className="title" data-row-field="title">{row.title}</h1>
         <p className="muted">
-          Asked by {row.creator?.me ? 'you' : (row.creator?.name ?? 'Unknown')} on <time dateTime={row.asked}>{day(row.asked)}</time> · {paths.join(', ') || unassigned.name}
+          Asked by {row.creator?.me ? 'you' : (row.creator?.name ?? 'Unknown')} on <time dateTime={row.asked}>{day(row.asked)}</time>
+          <span data-row-field="area"> · {paths.join(', ') || unassigned.name}</span>
         </p>
-        <StatusLabel status={row.status} />
+        <div data-row-field="status"><StatusLabel status={row.status} /></div>
         <p className="lead">{lead ?? row.status.summary}</p>
         {children}
       </article>

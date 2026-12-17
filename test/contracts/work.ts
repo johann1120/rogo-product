@@ -24,4 +24,21 @@ export function workContract({ connect, ids }: Fixture<'work'>) {
     const matches = await work.similar((await work.request(ids.request)).title);
     expect(Array.isArray(matches)).toBe(true);
   });
+
+  it('names each project with its functional areas, and every request’s functional areas among them', async () => {
+    const { work } = await connect();
+    const projects = await work.projectAreas();
+    expect(projects.length).toBeGreaterThan(0);
+    const known = new Set(projects.flatMap(project => project.areas.map(area => project.projectId + ':' + area.key)));
+    const { rows } = await work.list();
+    for (const row of rows) {
+      for (const area of row.functionalAreas) {
+        expect(known.has(area.projectId + ':' + area.key)).toBe(true);
+        expect(row.projectIds).toContain(area.projectId);
+      }
+    }
+    expect(rows.some(row => row.functionalAreas.length)).toBe(true);
+    expect(rows.some(row => row.projectIds.length && !row.functionalAreas.length)).toBe(true);
+    for (const project of projects) expect(project.name).toBeTruthy();
+  });
 }

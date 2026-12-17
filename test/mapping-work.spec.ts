@@ -118,3 +118,19 @@ it('never sends an empty or oversized batch and never splits the caller’s batc
   await expect(work.related(Array.from({ length: SITE_RELATED_IDS_MAX + 1 }, () => crypto.randomUUID()))).rejects.toThrow();
   expect(urls).toHaveLength(0);
 });
+
+it('maps projects, their functional areas and each request’s, empty when Core has not determined them', async () => {
+  const components = [{ projectId: 'app', key: 'k1' }];
+  const { call, urls } = client(
+    { requests: [{ ...one, components }, { ...one, id: crypto.randomUUID() }], olderDone: null },
+    { projects: [{ projectId: 'app', name: 'App', components: [{ key: 'k1', label: 'Checkout' }] }] },
+  );
+  const work = apiWork(call, product, mapStatus);
+  const { rows } = await work.list();
+  expect(rows.map(row => [row.projectIds, row.functionalAreas])).toEqual([
+    [['private', 'app', 'web'], components],
+    [['private', 'app', 'web'], []],
+  ]);
+  expect(await work.projectAreas()).toEqual([{ projectId: 'app', name: 'App', areas: [{ key: 'k1', label: 'Checkout' }] }]);
+  expect(urls[1]?.pathname).toBe('/site/v1/products/cards/components');
+});
