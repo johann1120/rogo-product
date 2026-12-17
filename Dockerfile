@@ -7,7 +7,7 @@ COPY . .
 ARG CUSTOMER
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN node tools/build-customer.mjs "$CUSTOMER" /package
-RUN pnpm prune --prod
+RUN pnpm prune --prod && chmod -R a+rX /package /app/node_modules /app/tools/hosted.mjs
 
 FROM node:24.22.2-slim
 WORKDIR /app
