@@ -5,10 +5,13 @@ import type { AgentFile, Assistant, ConversationFile, Subject, Thread, Turn, Vie
 import {
   maxMessage, openQuestion, validateConversationUpload, validateFileIds, validateReply, validateViewing,
 } from '../core/services/conversation';
+import { fileFormats, fileNameOf } from '../core/services/file-formats';
 import { proposalsOf } from '../core/services/proposals';
 import { comparison } from './comparison';
 import { messageBudget } from './limits';
-import { command, exported, explain, suggest, wantsExport, type Cue, type Suggestion } from './script';
+import {
+  activitySample, command, diagramSample, exportFormatOf, exported, explain, suggest, wantsActivity, wantsDiagram, wantsExport, type Cue, type Exported, type Suggestion,
+} from './script';
 
 type Session = {
   person: string;
@@ -128,12 +131,12 @@ export function sampleAssistant(options: Options): Assistant {
     };
   }
 
-  function start(subject: Subject) {
+  function start(subject: Subject, greet = true) {
     const id = crypto.randomUUID();
     const thread: Thread = { id, subject: structuredClone(subject), title: describe(subject).title, state: 'Waiting for you' };
     const session: Session = { person, place, current: true, thread, events: [], pending: [], effects: new Map() };
     state.sessions.set(id, session);
-    append(session, { state: thread.state, message: { author: 'Agent', text: 'What would you like to change?' } });
+    if (greet) append(session, { state: thread.state, message: { author: 'Agent', text: 'What would you like to change?' } });
     return session;
   }
 
@@ -150,11 +153,12 @@ export function sampleAssistant(options: Options): Assistant {
     });
   }
 
-  function make(name: string, content: string): AgentFile {
+  function make({ name, format, content }: Exported): AgentFile {
     const data = new TextEncoder().encode(content);
     const id = crypto.randomUUID();
-    const made: AgentFile = { id, key: crypto.randomUUID(), name, format: 'csv', version: 1, bytes: data.byteLength };
-    state.files.set(id, { person, place, name: name + '.csv', contentType: 'text/csv', data, at: new Date().toISOString(), made });
+    const made: AgentFile = { id, key: crypto.randomUUID(), name, format, version: 1, bytes: data.byteLength };
+    const { contentType } = fileFormats[format];
+    state.files.set(id, { person, place, name: fileNameOf(made), contentType, data, at: new Date().toISOString(), made });
     return made;
   }
 
@@ -186,6 +190,16 @@ export function sampleAssistant(options: Options): Assistant {
         append(session, { state: 'Ended' });
       }
       return structuredClone(start({ kind: 'product', id: options.productId }).thread);
+    },
+    async start(subject) {
+      authorize();
+      for (const session of visible()) {
+        if (session.thread.state === 'Ended') continue;
+        session.pending = [];
+        session.current = false;
+        append(session, { state: 'Ended' });
+      }
+      return structuredClone(start(subject, false).thread);
     },
     async history(before) {
       const ended = visible().filter(session => session.thread.state === 'Ended').reverse();
@@ -246,9 +260,21 @@ export function sampleAssistant(options: Options): Assistant {
         });
         if (reply) {
           session.pending = reply;
+        } else if (wantsDiagram(text)) {
+          session.pending = [{ state: 'Waiting for you', diagram: structuredClone(diagramSample) }];
+        } else if (wantsActivity(text)) {
+          const activity = activitySample();
+          const lines = activity.totals.map(total => total.person + ': ' + total.changes + (total.changes === 1 ? ' change' : ' changes') + (total.L ? ', ' + total.L + ' large' : '') + '.');
+          session.pending = [
+            { state: 'Working', message: { author: 'Agent', text: lines.join('\n') } },
+            { state: 'Waiting for you', activity },
+          ];
         } else if (wantsExport(text)) {
-          const { name, content } = exported();
-          session.pending = [{ state: 'Waiting for you', message: { author: 'Agent', text: name }, file: make(name, content) }];
+          const format = exportFormatOf(text);
+          const file = exported(format);
+          session.pending = file
+            ? [{ state: 'Waiting for you', message: { author: 'Agent', text: file.name }, file: make(file) }]
+            : [{ state: 'Waiting for you', message: { author: 'Agent', text: 'This sample makes Markdown, CSV, web page and PDF files. Ask for one of those.' } }];
         } else {
           session.pending = explain(crypto.randomUUID());
         }

@@ -4,8 +4,11 @@ import { Fragment, useState } from 'react';
 import { QuestionFields, readAnswers } from '@/shared/ui/question-fields';
 import type { AgentFile, Proposal, Reply, SentFile, Turn } from '../../core/ports/assistant';
 import { openQuestion } from '../../core/services/conversation';
+import { fileFormats, fileNameOf } from '../../core/services/file-formats';
 import { proposalsOf } from '../../core/services/proposals';
 import { dayOf, editDraft, timeOf, windowStart, recentWindow } from '../../core/services/commands';
+import { ActivityTimeline } from '../activity-timeline';
+import { DiagramView } from '../diagram-view';
 import { ScreenComparison } from '../screen-comparison';
 import { FileViewer } from './file-viewer';
 import type { Command } from './state';
@@ -61,19 +64,20 @@ function Sent({ files, base }: { files: SentFile[]; base: string }) {
 function FileCard({ file, base, latest }: { file: AgentFile; base: string; latest: boolean }) {
   const [viewing, view] = useState(false);
   const href = base + encodeURIComponent(file.id);
+  const format = fileFormats[file.format];
   return <section className="file-card" aria-label={file.name + ', version ' + file.version}>
     <div className="file-card-head">
-      <span className="file-kind" aria-hidden="true">{file.format === 'csv' ? 'CSV' : 'MD'}</span>
+      <span className="file-kind" aria-hidden="true">{format.badge}</span>
       <div>
         <strong>{file.name}</strong>
-        <span className="muted">Version {file.version}{latest ? '' : ', replaced by a later version'} · {bytes(file.bytes)}</span>
+        <span className="muted">{format.kind} · Version {file.version}{latest ? '' : ', replaced by a later version'} · {bytes(file.bytes)}</span>
       </div>
     </div>
     <div className="chat-actions">
-      <button type="button" className="text-action" aria-expanded={viewing} onClick={() => view(!viewing)}>{viewing ? 'Hide' : 'View'}</button>
-      <a className="text-action" href={href + '?download=1'} download={file.name}>Download</a>
+      {format.preview && <button type="button" className="text-action" aria-expanded={viewing} onClick={() => view(!viewing)}>{viewing ? 'Hide' : 'View'}</button>}
+      <a className="text-action" href={href + '?download=1'} download={fileNameOf(file)}>Download</a>
     </div>
-    {viewing && <FileViewer href={href} format={file.format} name={file.name} />}
+    {viewing && format.preview && <FileViewer href={href} format={format.preview} name={file.name} />}
   </section>;
 }
 
@@ -96,7 +100,7 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
       Show earlier messages
     </button>}
     {visible.map(turn => {
-      const { sequence, message, notice, question, answered, comparison, images, proposal, files, file, viewing, summarised, at } = turn;
+      const { sequence, message, notice, question, answered, comparison, activity, diagram, images, proposal, files, file, viewing, summarised, at } = turn;
       const label = dayOf(at, now);
       const divider = label && label !== day ? label : null;
       if (label) day = label;
@@ -135,6 +139,8 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
           }).join('\n')}
         </p></div>}
         {comparison && <ScreenComparison view={comparison} />}
+        {activity && <ActivityTimeline activity={activity} />}
+        {diagram && <DiagramView diagram={diagram} />}
         {images && <div className="comparison">{images.map(({ fileId, label: name }) => <figure key={fileId}>
           <img src={base + encodeURIComponent(fileId)} width="240" height="172" alt={name} />
           <figcaption>{name}</figcaption>

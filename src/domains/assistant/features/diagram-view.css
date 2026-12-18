@@ -1,0 +1,11 @@
+.diagram { display: flex; flex-direction: column; gap: var(--sm); padding: 11px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); line-height: 1.5; }
+.diagram p { margin: 0; }
+.diagram-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--sm); }
+.diagram-head strong { margin-right: auto; }
+.diagram-drawing { overflow-x: auto; overscroll-behavior-x: contain; }
+.diagram-drawing svg { display: block; max-width: none; height: auto; margin: 0 auto; }
+.diagram-source summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.diagram-source pre { margin: var(--xs) 0 0; padding: var(--sm); max-height: 240px; overflow: auto; border-radius: 8px; background: var(--wash); font-size: 12px; white-space: pre; }
+.picture-actions { display: inline-flex; flex-wrap: wrap; gap: var(--sm); font-size: 12px; }
+.picture-actions .text-action { font-size: 12px; }
+.picture-actions [role=alert] { color: var(--red); }

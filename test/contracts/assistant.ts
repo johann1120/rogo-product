@@ -49,6 +49,48 @@ export function assistantContract({ connect, ids, op, revoke }: Fixture) {
     await expect((await connect('viewer')).assistant.current()).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
   });
 
+  it('starts a new conversation, ending the one before and keeping it in history', async () => {
+    const { assistant } = await connect();
+    const before = await assistant.current();
+    await assistant.send(op(), before.id, 'Keep this one');
+    const fresh = await assistant.start(before.subject);
+    expect(fresh.id).not.toBe(before.id);
+    expect(fresh.state).not.toBe('Ended');
+    expect((await assistant.events(fresh.id, 0)).events).toEqual([]);
+    expect((await (await connect()).assistant.current()).id).toBe(fresh.id);
+    const ended = (await assistant.history()).threads.find(thread => thread.id === before.id);
+    expect(ended?.state).toBe('Ended');
+    await expect((await connect('viewer')).assistant.start(before.subject)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
+  });
+
+  it('answers what was done with a summary and the work activity chart', async () => {
+    const { assistant } = await connect();
+    const { id } = await assistant.current();
+    await assistant.send(op(), id, 'What was done this week?');
+    let events = (await assistant.events(id, 0)).events;
+    for (let poll = 0; poll < 10 && !events.some(turn => turn.activity); poll++) events = (await assistant.events(id, 0)).events;
+    const shown = events.find(turn => turn.activity)?.activity;
+    expect(shown?.rows.length).toBeGreaterThan(0);
+    expect(shown?.totals.length).toBeGreaterThan(0);
+    const rogo = shown?.rows.find(row => row.person === 'Rogo');
+    expect(rogo?.request).toBeTruthy();
+    expect(rogo?.requestedBy).toBeTruthy();
+    expect(events.findIndex(turn => turn.message?.author === 'Agent' && turn.message.text.includes('Rogo')))
+      .toBeLessThan(events.findIndex(turn => turn.activity));
+  });
+
+  it('answers a request to draw with a titled Mermaid diagram', async () => {
+    const { assistant } = await connect();
+    const { id } = await assistant.current();
+    await assistant.send(op(), id, 'Draw how a request moves');
+    let events = (await assistant.events(id, 0)).events;
+    for (let poll = 0; poll < 10 && !events.some(turn => turn.diagram); poll++) events = (await assistant.events(id, 0)).events;
+    const drawn = events.find(turn => turn.diagram)?.diagram;
+    expect(drawn?.title).toBe('How a request moves');
+    expect(drawn?.kind).toBe('flowchart');
+    expect(drawn?.source.startsWith('flowchart')).toBe(true);
+  });
+
   it('sends what the person is viewing and their files once, keyed on all three', async () => {
     const { assistant } = await connect();
     const { id } = await assistant.current();
@@ -88,5 +130,19 @@ export function assistantContract({ connect, ids, op, revoke }: Fixture) {
     const other = (await connect('owner')).assistant;
     await expect(other.file(id, made.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(assistant.file(id, crypto.randomUUID())).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('makes the file in the format asked for and serves it with that type', async () => {
+    const { assistant } = await connect();
+    const { id } = await assistant.current();
+    await assistant.send(op(), id, 'Export the requests as a PDF');
+    const file = async () => (await assistant.events(id, 0)).events.find(turn => turn.file)?.file;
+    await expect.poll(file, { timeout: 6000 }).toBeDefined();
+    const made = (await file())!;
+    expect(made.format).toBe('pdf');
+    expect(await assistant.files(id)).toEqual([expect.objectContaining({ id: made.id, format: 'pdf' })]);
+    const download = await assistant.file(id, made.id);
+    expect(download.contentType).toBe('application/pdf');
+    expect(new TextDecoder().decode(download.data.slice(0, 5))).toBe('%PDF-');
   });
 }

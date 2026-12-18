@@ -31,15 +31,25 @@ type Drawing = { label: string; change: 'added' | 'changed' | 'removed' | 'moved
 type Region = Drawing & { layout: 'row' | 'column'; items: (Drawing & { type: string })[] };
 export type Comparison = { title: string; surface: string; why: string; before: Region[]; after: Region[] };
 
+export type ChangeSize = 'S' | 'M' | 'L';
+export type ActivityRow = { person: string; at: string; what: string; size: ChangeSize; request?: string; requestedBy?: string };
+export type ActivityTotal = { person: string; changes: number } & Record<ChangeSize, number>;
+export type WorkActivity = { title: string; since: string; until: string; rows: ActivityRow[]; totals: ActivityTotal[]; cut: number };
+
+export type DiagramKind = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'timeline' | 'mindmap' | 'journey' | 'gantt';
+export type Diagram = { title: string; kind: DiagramKind; source: string };
+
 export type Viewing = { kind: 'area' | 'request'; id: string };
 
 export type SentFile = { id: string; name: string; contentType: string; bytes: number };
+
+export type AgentFileFormat = 'markdown' | 'csv' | 'html' | 'docx' | 'pdf' | 'xlsx';
 
 export type AgentFile = {
   id: string;
   key: string;
   name: string;
-  format: 'markdown' | 'csv';
+  format: AgentFileFormat;
   version: number;
   bytes: number;
 };
@@ -55,6 +65,8 @@ export type Download = { name?: string; contentType: string; data: Uint8Array<Ar
 
 export type Turn = {
   comparison?: Comparison;
+  activity?: WorkActivity;
+  diagram?: Diagram;
   sequence: number;
   at?: string;
   viewing?: string[];
@@ -77,6 +89,7 @@ export type Earlier = { threads: Thread[]; older: string | null };
 
 export interface Assistant {
   current(): Promise<Thread>;
+  start(subject: Subject): Promise<Thread>;
   history(before?: string): Promise<Earlier>;
   events(id: string, after: number): Promise<Updates>;
   send(op: string, id: string, text: string, viewing?: Viewing[], fileIds?: string[]): Promise<void>;

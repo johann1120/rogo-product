@@ -2,6 +2,9 @@ import {
   SITE_CONVERSATION_EVENTS_PAGE, SITE_CONVERSATIONS_PAGE, type SiteAgentFile, type SiteConversation, type SiteConversationEvent,
   type SiteConversationFile, type SiteProposalOutcome, type SiteViewing,
 } from '@/shared/core-api';
+import type { AgentFileFormat } from '@/domains/assistant/core/ports/assistant';
+import { fileFormats } from '@/domains/assistant/core/services/file-formats';
+import { exportFormatOf } from '@/domains/assistant/infrastructure/script';
 import type { Role } from '../contracts/fixture';
 import type { Publish } from './fake-events';
 import type { FakeFiles } from './fake-files';
@@ -19,6 +22,18 @@ type Unplaced<T> = T extends SiteConversationEvent ? Omit<T, 'seq' | 'at'> : nev
 const done = { data: { done: true } };
 
 const exportCsv = 'Request,Status\r\nRQ-142,In progress\r\n';
+const diagram = { title: 'How a request moves', kind: 'flowchart' as const, source: 'flowchart LR\n  A[Ask] --> B[Build]' };
+const workActivity = {
+  title: 'This week', since: '2026-12-14T00:00:00.000Z', until: '2026-12-18T00:00:00.000Z', cut: 0,
+  rows: [
+    { person: 'Anna Clarke', at: '2026-12-15T09:40:00.000Z', what: 'Card layout for narrow screens', size: 'M' as const },
+    { person: 'Rogo', at: '2026-12-16T11:05:00.000Z', what: 'Show the full rate on narrow cards', size: 'L' as const, request: 'RQ-128', requestedBy: 'Anna Clarke' },
+  ],
+  totals: [
+    { person: 'Anna Clarke', changes: 1, S: 0, M: 1, L: 0 },
+    { person: 'Rogo', changes: 1, S: 0, M: 0, L: 1 },
+  ],
+};
 
 export function conversationHandlers(files: FakeFiles, publish: Publish, label: Label): Handlers {
   const threads: History[] = [];
@@ -34,10 +49,11 @@ export function conversationHandlers(files: FakeFiles, publish: Publish, label: 
     threads.push({ actor: scope.actor, thread, events: [], sent: new Map(), made: [] });
     return thread;
   }
-  function make(item: History, name: string, content: string) {
+  function make(item: History, name: string, content: string, format: AgentFileFormat = 'csv') {
     const data = new TextEncoder().encode(content);
-    const { id, bytes } = files.upload(item.actor, name + '.csv', 'text/csv', data);
-    const made = { id, key: crypto.randomUUID(), name, format: 'csv' as const, version: 1, bytes };
+    const { extension, contentType } = fileFormats[format];
+    const { id, bytes } = files.upload(item.actor, name + extension, contentType, data);
+    const made = { id, key: crypto.randomUUID(), name, format, version: 1, bytes };
     item.made.push({ ...made, at: new Date().toISOString() });
     return made;
   }
@@ -95,6 +111,16 @@ export function conversationHandlers(files: FakeFiles, publish: Publish, label: 
       }
       return { data: start(scope, { kind: 'product' }, true) };
     },
+    nextConversation(scope) {
+      if (scope.role === 'viewer') refuse('NOT_ALLOWED');
+      for (const item of mine(scope)) {
+        if (item.thread.state === 'ended') continue;
+        item.thread.state = 'ended';
+        delete item.thread.current;
+        append(item, { type: 'state', state: 'ended' });
+      }
+      return { data: start(scope, { kind: 'product' }, true) };
+    },
     uploadConversationFile(scope) {
       const { name, contentType } = scope.query;
       return { data: files.upload(scope.actor, name, contentType, scope.body) };
@@ -132,8 +158,19 @@ export function conversationHandlers(files: FakeFiles, publish: Publish, label: 
         type: 'message', id: crypto.randomUUID(), clientId, text,
         ...(labels.length && { viewing: labels }), ...(sent.length && { files: sent }),
       });
+      if (/\bdraw\b/i.test(text)) {
+        append(item, { type: 'answer', id: crypto.randomUUID(), text: diagram.title, diagram });
+        return { data: { outcome: 'sent' } };
+      }
+      if (/\bwhat was done\b/i.test(text)) {
+        append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Anna Clarke: 1 change.\nRogo: 1 change, 1 large.' });
+        append(item, { type: 'answer', id: crypto.randomUUID(), text: workActivity.title, activity: workActivity });
+        return { data: { outcome: 'sent' } };
+      }
       if (/\bexport\b/i.test(text)) {
-        append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Requests', file: make(item, 'Requests', exportCsv) });
+        const format = exportFormatOf(text);
+        const content = format === 'csv' ? exportCsv : format === 'pdf' ? '%PDF-1.4\nRequests\n%%EOF\n' : 'PK\u0003\u0004Requests';
+        append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Requests', file: make(item, 'Requests', content, format) });
         return { data: { outcome: 'sent' } };
       }
       append(item, { type: 'answer', id: crypto.randomUUID(), text: 'Which details should stay visible?' });
@@ -166,6 +203,7 @@ export function conversationHandlers(files: FakeFiles, publish: Publish, label: 
     undoProposal: scope => decide(scope, 'undone'),
     closeConversation(scope) {
       const item = find(scope);
+      if (item.thread.current && item.thread.state !== 'ended') refuse('NOT_ALLOWED');
       item.thread.state = 'ended';
       append(item, { type: 'state', state: 'ended' });
       return done;

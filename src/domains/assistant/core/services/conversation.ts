@@ -1,6 +1,6 @@
 import { isId, validateAnswers } from '@/shared/primitives/answers';
 import { SiteError } from '@/shared/primitives/errors';
-import type { Assistant, Reply, Turn, Upload, Viewing } from '../ports/assistant';
+import type { Assistant, Reply, Subject, Turn, Upload, Viewing } from '../ports/assistant';
 
 export const maxMessage = 4000;
 export const maxViewing = 3;
@@ -54,6 +54,16 @@ export function validateReply(input: unknown): asserts input is Reply {
 
 export function field(value: unknown, limit = 200): asserts value is string {
   if (!isId(value, limit)) throw new SiteError('INVALID');
+}
+
+const subjectKinds = new Set(['product', 'area', 'request']);
+
+export function validateSubject(subject: unknown): Subject {
+  if (typeof subject !== 'object' || subject === null) throw new SiteError('INVALID');
+  const { kind, id } = subject as Record<string, unknown>;
+  if (typeof kind !== 'string' || !subjectKinds.has(kind)) throw new SiteError('INVALID');
+  field(id);
+  return { kind: kind as Subject['kind'], id };
 }
 
 export function validateHistory(id: string, after: number) {

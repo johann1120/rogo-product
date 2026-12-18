@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resolvePlace } from '@/app/resolve';
 import { resetSample } from '@/app/sample-state';
-import { current, earlier, files, history, respond, upload } from '@/app/assistant-actions';
+import { current, earlier, files, history, respond, start, upload } from '@/app/assistant-actions';
 import { find, since, status } from '@/app/conversation-lookup';
 import { ConversationProvider, type Signal } from '@/domains/assistant/features/conversation/state';
 import { ConversationPane, type PaneLayout } from '@/domains/assistant/features/conversation/pane';
@@ -15,7 +15,7 @@ beforeEach(resetSample);
 afterEach(() => vi.unstubAllGlobals());
 const key = 'visuals';
 const actions = {
-  current: current.bind(null, key), earlier: earlier.bind(null, key), history: history.bind(null, key),
+  current: current.bind(null, key), start: start.bind(null, key), earlier: earlier.bind(null, key), history: history.bind(null, key),
   respond: respond.bind(null, key), upload: upload.bind(null, key), files: files.bind(null, key),
 };
 const lookup = { find: find.bind(null, key), status: status.bind(null, key), since: since.bind(null, key) };
@@ -182,6 +182,19 @@ it('shows an agent-made file as a card with a viewer, a download and the Files l
   await click('Files');
   const list = within(await screen.findByRole('region', { name: 'Files' }));
   expect(await list.findByRole('link', { name: 'Requests' })).toBeTruthy();
+}, 12000);
+
+it('shows a file the agent made as a PDF by its kind, with a download named for it and no viewer', async () => {
+  mount();
+  await say('Please export the requests as a PDF');
+  const card = within(await screen.findByRole('region', { name: 'Requests, version 1' }, { timeout: 3500 }));
+  expect(card.getByText(/PDF · Version 1/)).toBeTruthy();
+  expect(card.queryByRole('button', { name: 'View' })).toBeNull();
+  expect(card.getByRole('link', { name: 'Download' }).getAttribute('download')).toBe('Requests.pdf');
+  await click('Files');
+  const list = within(await screen.findByRole('region', { name: 'Files' }));
+  expect((await list.findByRole('link', { name: 'Requests' })).getAttribute('download')).toBe('Requests.pdf');
+  expect(list.getByText(/PDF · Version 1/)).toBeTruthy();
 }, 12000);
 
 it('offers the commands, finds and lists work in cards, and edits a proposal into a fresh draft', async () => {

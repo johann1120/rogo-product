@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import type { ConversationFile, Thread, Updates } from '../../core/ports/assistant';
 import type { Local } from '../../core/services/commands';
+import { fileFormats, fileNameOf } from '../../core/services/file-formats';
 import type { Seen } from '../../core/services/viewing';
 import type { Result } from '@/shared/primitives/errors';
 import { Icon, type IconName } from '@/shared/ui/icons';
@@ -134,11 +135,11 @@ function Files({ close }: { close: () => void }) {
     {files && !files.length && <p className="muted">The agent hasn’t made any files yet.</p>}
     {files && files.length > 0 && <ul className="history">
       {files.map(file => <li key={file.key}>
-        <a href={href(file.id)} download={file.name}>{file.name}</a>
-        <span className="muted">Version {file.version}</span>
+        <a href={href(file.id)} download={fileNameOf(file)}>{file.name}</a>
+        <span className="muted">{fileFormats[file.format].kind} · Version {file.version}</span>
         {file.versions.length > 0 && <ul aria-label={'Earlier versions of ' + file.name}>
           {file.versions.map(version => <li key={version.id}>
-            <a href={href(version.id)} download={file.name}>Version {version.version}</a>
+            <a href={href(version.id)} download={fileNameOf(file)}>Version {version.version}</a>
           </li>)}
         </ul>}
       </li>)}
@@ -146,11 +147,19 @@ function Files({ close }: { close: () => void }) {
   </section>;
 }
 
+function NewConversation() {
+  const state = useConversation();
+  if (!state) return null;
+  const running = state.busy || state.thinking || busyStates.includes(state.thread?.state ?? '');
+  return <IconButton icon="plus" label="New conversation" disabled={!state.thread || running} onClick={state.restart} />;
+}
+
 function Head({ children, sheets, title = 'Conversation' }: { children: ReactNode; sheets?: ReturnType<typeof useSheet>; title?: string }) {
   return <div className="conv-head">
     <Icon name="chat" />
     <h2>{title}</h2>
     {sheets && <SheetButtons {...sheets} />}
+    {sheets && <NewConversation />}
     <span className="conv-head-gap" />
     <div className="conv-place" role="group" aria-label="Where the conversation is">{children}</div>
   </div>;

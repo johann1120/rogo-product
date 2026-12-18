@@ -1,7 +1,7 @@
 'use server';
 
 import {
-  type Command, field, respondTo, validateConversationUpload, validateHistory,
+  type Command, field, respondTo, validateConversationUpload, validateHistory, validateSubject,
 } from '@/domains/assistant/core/services/conversation';
 import type { Reply, Viewing } from '@/domains/assistant/core/ports/assistant';
 import type { ConversationSettings } from '@/domains/work-items/core/ports/settings';
@@ -19,6 +19,10 @@ async function port(key: string) {
 
 export async function current(key: string) {
   return attempt(async () => (await port(key)).current());
+}
+
+export async function start(key: string, subject: unknown) {
+  return attempt(async () => (await port(key)).start(validateSubject(subject)));
 }
 
 export async function earlier(key: string, before?: string) {

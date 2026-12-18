@@ -4,11 +4,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 import './controls.css';
 
-export function IconButton({ icon, label, onClick, pressed, expanded, className = '' }: {
-  icon: IconName; label: string; onClick: () => void; pressed?: boolean; expanded?: boolean; className?: string;
+export function IconButton({ icon, label, onClick, pressed, expanded, disabled, className = '' }: {
+  icon: IconName; label: string; onClick: () => void; pressed?: boolean; expanded?: boolean; disabled?: boolean; className?: string;
 }) {
   return <button type="button" className={'icon-button ' + className} aria-label={label} title={label}
-    aria-pressed={pressed} aria-expanded={expanded} onClick={onClick}>
+    aria-pressed={pressed} aria-expanded={expanded} disabled={disabled} onClick={onClick}>
     <Icon name={icon} />
   </button>;
 }

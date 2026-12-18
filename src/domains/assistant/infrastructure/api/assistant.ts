@@ -30,9 +30,11 @@ const contents: { [K in keyof Events]: (event: Events[K]) => Content | undefined
     ...(viewing?.length && { viewing }),
     ...(files?.length && { files: files.map(({ id, name, contentType, bytes }) => ({ id, name, contentType, bytes })) }),
   }),
-  answer: ({ text, comparison, file, summarised, notAnswered, at }) => {
+  answer: ({ text, comparison, activity, diagram, file, summarised, notAnswered, at }) => {
     if (notAnswered) return { notice: text };
     if (comparison) return { comparison };
+    if (activity) return { activity };
+    if (diagram) return { diagram };
     if (file) return { file };
     return {
       message: { author: 'Agent', text },
@@ -93,6 +95,13 @@ export function apiAssistant({ call, download, uploadToConversation }: Pick<Site
     async current() {
       if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
       const { data } = await call('conversation', { params: { productId } });
+      return threadOf(data, productId);
+    },
+    async start(subject) {
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      const { data } = subject.kind === 'product'
+        ? await call('nextConversation', { params: { productId } })
+        : await call('openConversation', { params: { productId }, body: { subject } });
       return threadOf(data, productId);
     },
     async history(before) {

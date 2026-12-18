@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type {
-  ConversationFile, Earlier, Reply, SentFile, Thread, Updates, Viewing,
+  ConversationFile, Earlier, Reply, SentFile, Subject, Thread, Updates, Viewing,
 } from '../../core/ports/assistant';
 import { conversationFileTypes, maxConversationFile, maxMessageFiles } from '../../core/services/conversation';
 import { pageError, type Result } from '@/shared/primitives/errors';
@@ -11,6 +11,7 @@ export type Command = 'send' | 'answer' | 'accept' | 'dismiss' | 'undo';
 
 export type ConversationActions = {
   current: () => Promise<Result<Thread>>;
+  start: (subject: Subject) => Promise<Result<Thread>>;
   earlier: (before?: string) => Promise<Result<Earlier>>;
   history: (id: string, after: number) => Promise<Result<Updates>>;
   respond: (op: string, id: string, command: Command, value: string | Reply, viewing?: Viewing[], fileIds?: string[]) => Promise<Result<void>>;
@@ -146,6 +147,21 @@ function useConversationState(actions: ConversationActions, place: string, signa
     });
   }, []);
 
+  const restart = useCallback(() => {
+    if (!thread || busy) return;
+    void run(async () => {
+      const opened = unwrap(await actions.start(thread.subject));
+      current.current = undefined;
+      retry.current = null;
+      setReading(undefined);
+      setLog(undefined);
+      setDraft('');
+      setAttached([]);
+      setThread(opened);
+      await load(opened.id);
+    });
+  }, [actions, busy, load, run, thread]);
+
   const read = useCallback((id: string | null) => {
     if (id === null) {
       setReading(undefined);
@@ -167,7 +183,7 @@ function useConversationState(actions: ConversationActions, place: string, signa
 
   return {
     place, thread, log, busy, error, thinking, draft, setDraft, write, attached, uploading, attach, detach,
-    respond, composer, reading, read, actions,
+    respond, restart, composer, reading, read, actions,
     base: thread ? '/' + place + '/conversations/' + thread.id + '/' : '',
   };
 }
