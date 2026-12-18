@@ -146,13 +146,30 @@ function Files({ close }: { close: () => void }) {
   </section>;
 }
 
-function Head({ children, title = 'Conversation' }: { children: ReactNode; title?: string }) {
+function Head({ children, sheets, title = 'Conversation' }: { children: ReactNode; sheets?: ReturnType<typeof useSheet>; title?: string }) {
   return <div className="conv-head">
     <Icon name="chat" />
     <h2>{title}</h2>
+    {sheets && <SheetButtons {...sheets} />}
     <span className="conv-head-gap" />
-    {children}
+    <div className="conv-place" role="group" aria-label="Where the conversation is">{children}</div>
   </div>;
+}
+
+const busyStates = ['Thinking', 'Working'];
+
+function Thinking({ label }: { label: string }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <p className="thinking" role="status">
+    <span className="thinking-mark" aria-hidden="true" />
+    <span>{label}</span>
+    {seconds > 0 && <span className="thinking-time">{seconds}s</span>}
+  </p>;
 }
 
 type Body = { seen: Seen[]; lookup: Lookup; compact?: boolean; only?: number; quiet?: boolean };
@@ -198,7 +215,7 @@ function ConversationBody({ seen, lookup, compact, only, quiet }: Body) {
           <strong>{card.title}</strong>
           {card.items.length ? <Items items={card.items} /> : <p className="muted">{card.empty}</p>}
         </section>)}
-        {state.thinking && <p className="typing" aria-label="The agent is answering"><span /><span /><span /></p>}
+        {(state.thinking || busyStates.includes(state.thread?.state ?? '')) && <Thinking label={state.thread?.state === 'Working' ? 'Working' : 'Thinking'} />}
       </>}
     </div>
     {!state.reading && <Composer seen={seen} compact={compact} local={command => void local(command)} />}
@@ -220,10 +237,10 @@ function useSheet() {
 }
 
 function SheetButtons({ sheet, toggle }: ReturnType<typeof useSheet>) {
-  return <>
-    <IconButton icon="history" label="Earlier" pressed={sheet === 'history'} onClick={() => toggle('history')} />
-    <IconButton icon="doc" label="Files" pressed={sheet === 'files'} onClick={() => toggle('files')} />
-  </>;
+  return <div className="conv-sheets">
+    <button type="button" aria-pressed={sheet === 'history'} onClick={() => toggle('history')}>Earlier</button>
+    <button type="button" aria-pressed={sheet === 'files'} onClick={() => toggle('files')}>Files</button>
+  </div>;
 }
 
 function Sheet({ sheet, close }: ReturnType<typeof useSheet>) {
@@ -235,8 +252,7 @@ function Sheet({ sheet, close }: ReturnType<typeof useSheet>) {
 export function ConversationWindow({ seen, lookup, putBack }: { seen: Seen[]; lookup: Lookup; putBack: () => void }) {
   const sheets = useSheet();
   return <section className="conv conv-window" aria-label="Conversation">
-    <Head>
-      <SheetButtons {...sheets} />
+    <Head sheets={sheets}>
       <IconButton icon="panels" label="Put back in the page" onClick={putBack} />
     </Head>
     <Sheet {...sheets} />
@@ -259,7 +275,6 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
     else set({ placement, dock: placement === 'Panels' ? { ...dock, open: true } : dock });
   };
   const controls = <>
-    <SheetButtons {...sheets} />
     {layout.placement !== 'Bar' && <IconButton icon="bar" label="Bar" onClick={() => place('Bar')} />}
     {popped && <IconButton icon="window" label="Own window" onClick={() => place('Window')} />}
     {layout.placement === 'Full'
@@ -276,7 +291,7 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
 
   if (layout.placement === 'Bar') {
     return <section className="conv conv-bar" data-open={bar} aria-label="Conversation">
-      <Head>
+      <Head sheets={sheets}>
         <IconButton icon={bar ? 'down' : 'up'} label={bar ? 'Shrink' : 'Show recent messages'} expanded={bar} onClick={() => setBar(!bar)} />
         <IconButton icon="panels" label="Dock as a panel" onClick={() => place('Panels')} />
         {controls}
@@ -288,7 +303,7 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
 
   if (layout.placement === 'Full') {
     return <section className="conv conv-full" aria-label="Conversation">
-      <Head>{controls}</Head>
+      <Head sheets={sheets}>{controls}</Head>
       <Sheet {...sheets} />
       <ConversationBody seen={seen} lookup={lookup} />
     </section>;
@@ -335,7 +350,7 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
               event.preventDefault();
               setDock({ width });
             }} />
-          <Head>
+          <Head sheets={sheets}>
             {controls}
             <IconButton className="conv-collapse" icon="panelRight" label="Collapse" onClick={() => setDock({ open: false })} />
             <IconButton className="conv-close" icon="close" label="Close" onClick={() => setSheet(false)} />

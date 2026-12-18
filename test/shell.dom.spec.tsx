@@ -8,10 +8,10 @@ import { accessSignOut, initialsOf, signOutLink } from '@/platform/authenticatio
 import type { Row } from '@/domains/work-items/core/ports/work';
 import { WaitingOnYou, waitingOnYou } from '@/domains/work-items/features/waiting/waiting';
 
-it('links back to Work, shows the current place and has one footer', async () => {
+it('links back to Work, shows the current place and shows no footer', async () => {
   const { place, me } = await resolvePlace();
   render(<Shell {...extensions(place)} place={place} me={me} change={async () => {}}>Work</Shell>);
-  expect(screen.getByRole('contentinfo').textContent).toBe('© Shyfox AI LLC');
+  expect(screen.queryByRole('contentinfo')).toBeNull();
   expect(screen.getByRole('link', { name: 'Rogo Product' }).getAttribute('href')).toBe('/visuals/work');
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Nexus Visuals' }));

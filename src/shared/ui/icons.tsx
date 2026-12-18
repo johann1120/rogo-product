@@ -16,7 +16,6 @@ const paths = {
   check: <path d="M5 12l5 5 9-10" />,
   area: <path d="M3 7h7l2 2h9v10H3z" />,
   list: <path d="M4 6h16M4 12h16M4 18h10" />,
-  history: <path d="M4 4v6h6M20 12a8 8 0 1 1-2.3-5.7L20 9" />,
   doc: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5" />,
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   send: <path d="M5 12h14M13 6l6 6-6 6" />,

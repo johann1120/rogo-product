@@ -47,7 +47,6 @@ export function Shell({ theme, navigation, createLabel, startRequest, waiting, p
       {navigator}
       <div className="page">
         <main className="wrap">{children}</main>
-        <footer className="wrap">© Shyfox AI LLC</footer>
       </div>
       {conversation}
     </div>

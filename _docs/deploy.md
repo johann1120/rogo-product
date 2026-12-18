@@ -12,11 +12,18 @@ container user read access and keep unrelated credentials outside that directory
 Set CORE_API_URL to the private HTTPS address of the mac03 Core site identity on
 port 4503, matching the certificate SAN. Use a separate tagged PRODUCT_TS_AUTHKEY.
 Set CLOUDFLARE_TUNNEL_TOKEN to the token of the instance's own tunnel.
-Run _rogo/deploy.sh with the instance file path. It builds the selected customer,
-publishes the Product listener on loopback, shares the Product tailnet namespace
-and starts the connector. It records the current and previous RELEASE_TAG in
-release-tags beside the file. `_rogo/deploy.sh <file> rollback` recreates the
-previous tag without building. Recreate after rotating certificate files.
+Set ROGO_ENV=prod, ROGO_PROJECT=rogo-product-<instance> and PUBLIC_HOST to the
+site's HTTPS link.
+
+An instance is a folder pair under `~/_source/shyfox/rogo-product/` on the box:
+`_<instance>/` holds `.env`, and `_repos/rogo-product-<instance>` is the deploy
+checkout. Core's deployer deploys it: `rogo-deploy shyfox/rogo-product <instance>`
+deploys origin/main, `--sha <sha>` a commit, `rogo-deploy rollback shyfox/rogo-product
+<instance>` the previous one. `status`, `logs` and `smoke` read it. `_rogo/deploy.sh` is
+the recipe the deployer runs from the deployed commit: it builds `rogo-product:<sha12>`
+unless the admin hands `PRODUCT_IMAGE_REF`, starts the stack, and verifies the container
+is healthy, Core is reachable from it and the edge answers with Access. Recreate after
+rotating certificate files.
 
 The connector runs in the stack and reaches Product at http://tailnet:3000.
 Route only the instance hostname to it, preserving the exact host and HTTPS scheme. Require Access and MFA before forwarding. Disable edge caching,

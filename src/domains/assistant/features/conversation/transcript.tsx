@@ -9,6 +9,7 @@ import { dayOf, editDraft, timeOf, windowStart, recentWindow } from '../../core/
 import { ScreenComparison } from '../screen-comparison';
 import { FileViewer } from './file-viewer';
 import type { Command } from './state';
+import { RichText } from './rich-text';
 
 type Respond = (command: Command, value: string | Reply) => void;
 type Controls = { respond: Respond; ended: boolean; busy: boolean; edit?: (text: string) => void };
@@ -107,7 +108,9 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
         {summarised && <p className="marker">Earlier messages were summarised for the agent{timeOf(summarised.at) ? ' at ' + timeOf(summarised.at) : ''}. You still see all of them here.</p>}
         {notice && <p className="notice" role="status">{notice}</p>}
         {message && <div className="message" data-author={message.author}>
-          <p className="bubble"><span className="visually-hidden">{message.author === 'You' ? 'You' : 'Agent'}: </span>{message.text}</p>
+          {message.author === 'You'
+            ? <p className="bubble"><span className="visually-hidden">You: </span>{message.text}</p>
+            : <div className="bubble rich"><span className="visually-hidden">Agent: </span><RichText text={message.text} /></div>}
           {(time || viewing?.length) && <p className="message-meta">
             {time && <time dateTime={at}>{time}</time>}
             {viewing?.length ? <span>About {viewing.join(', ')}</span> : null}

@@ -64,7 +64,7 @@ export function Composer({ seen, compact, local }: Props) {
         return;
       }
     }
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       send();
     }
@@ -134,7 +134,6 @@ export function Composer({ seen, compact, local }: Props) {
             event.target.value = '';
             if (files.length) void attach(files);
           }} />
-        <span role="status" className="muted">{state.thinking ? 'Thinking' : thread.state === 'Waiting for you' ? '' : thread.state}</span>
         <button className="primary send" aria-label="Send" title="Send" disabled={!ready || !draft.trim()}><Icon name="send" /></button>
       </div>
     </div>

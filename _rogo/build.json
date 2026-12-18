@@ -1,0 +1,7 @@
+{
+  "install": ["pnpm install --frozen-lockfile"],
+  "check": { "command": "pnpm check" },
+  "images": [
+    { "name": "ncr", "dockerfile": "Dockerfile", "args": { "CUSTOMER": "soltech/customers/ncr" } }
+  ]
+}

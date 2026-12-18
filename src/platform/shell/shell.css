@@ -11,7 +11,6 @@
 .place-name { padding: var(--sm); font-weight: 600; }
 .place-name span { display: block; color: var(--muted); font-size: var(--small); font-weight: 450; }
 .shell main { padding-block: var(--xl); overflow-wrap: anywhere; }
-.shell footer { padding-block: var(--lg); font-size: var(--small); color: var(--muted); }
 
 .mast nav { display: flex; flex-wrap: wrap; gap: var(--md); align-items: center; margin-left: auto; font-size: var(--control); }
 .mast .place-name { display: block; width: 100%; border-radius: var(--xs); }

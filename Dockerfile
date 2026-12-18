@@ -16,4 +16,6 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /package ./
 COPY --from=build /app/tools/hosted.mjs ./hosted.mjs
 USER node
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
 CMD ["node","hosted.mjs"]

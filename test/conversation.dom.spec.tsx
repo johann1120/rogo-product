@@ -194,7 +194,6 @@ it('offers the commands, finds and lists work in cards, and edits a proposal int
   await user().type(box, 'fi{Enter}');
   expect((box as HTMLTextAreaElement).value).toBe('/find ');
   await user().type(box, 'rate{Enter}');
-  await click('Send');
   const found = within(await screen.findByRole('region', { name: 'Requests matching “rate”' }));
   expect(found.getAllByRole('link').length).toBeGreaterThan(0);
   await say('/status');
@@ -204,6 +203,30 @@ it('offers the commands, finds and lists work in cards, and edits a proposal int
   await user().click(card.getByRole('button', { name: 'Edit' }));
   await waitFor(() => expect((screen.getByLabelText('Message') as HTMLTextAreaElement).value).toMatch(/^\/edit Show fees beside the rate/));
 }, 12000);
+
+it('sends on Enter and starts a new line on Shift+Enter', async () => {
+  mount();
+  const box = await screen.findByLabelText('Message') as HTMLTextAreaElement;
+  await waitFor(() => expect(box.hasAttribute('disabled')).toBe(false));
+  await user().type(box, 'First line{Shift>}{Enter}{/Shift}second line');
+  expect(box.value).toBe('First line\nsecond line');
+  await user().type(box, '{Enter}');
+  expect(await screen.findByText(/second line/)).toBeTruthy();
+  await waitFor(() => expect(box.value).toBe(''));
+});
+
+it('shows a Thinking bubble in the messages while the agent answers', async () => {
+  let release = () => {};
+  mount({ overrides: { respond: async (...args) => {
+    await new Promise<void>(done => { release = done; });
+    return actions.respond(...args);
+  } } });
+  await say('Hello');
+  const bubble = await screen.findByText('Thinking');
+  expect(screen.getByRole('log', { name: 'Messages' }).contains(bubble)).toBe(true);
+  release();
+  await waitFor(() => expect(screen.queryByText('Thinking')).toBeNull());
+});
 
 it('renders a daily limit with its reset time', async () => {
   mount({ overrides: { respond: async () => ({ error: { code: 'LIMIT_REACHED', message: 'Daily limit', retryAt: '2026-12-16T00:00:00Z' } }) } });
