@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Area } from '../../../areas/core/ports/areas';
-import { workUrl } from '../links';
+import { requestUrl, workUrl } from '../links';
+import { CopyLink } from '@/shared/ui/copy';
 import type { RequestItem, Summary } from '../../core/ports/work';
 import { areaPath, unassigned } from '../../core/services/areas';
 import { day } from '@/shared/primitives/date';
@@ -16,7 +17,7 @@ export function RequestPage({ place, area = null, row, areas, similar, nearby, l
     <a href={workUrl(place, area)} className="back">‹ Back to Work</a>
     <div className="request">
       <article>
-        <p className="muted">{row.kind} {row.number ?? row.reference}</p>
+        <p className="muted request-ref">{row.kind} {row.number ?? row.reference} <CopyLink label="Copy link to this request" path={requestUrl(place, row.id)} /></p>
         <h1 className="title" data-row-field="title">{row.title}</h1>
         <p className="muted">
           Asked by {row.creator?.me ? 'you' : (row.creator?.name ?? 'Unknown')} on <time dateTime={row.asked}>{day(row.asked)}</time>

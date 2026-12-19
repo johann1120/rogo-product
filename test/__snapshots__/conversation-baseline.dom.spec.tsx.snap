@@ -1,0 +1,2300 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renders an ended transcript without actions or an open question form 1`] = `
+<div>
+  <p
+    aria-label="Friday 11 December"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Friday 11 December
+    </span>
+  </p>
+  <p
+    class="marker"
+  >
+    Earlier messages were summarised for the agent
+     at 09:05
+    . You still see all of them here.
+  </p>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      <span
+        class="visually-hidden"
+      >
+        You: 
+      </span>
+      The interest rate is cut off on narrow cards.
+    </p>
+    <p
+      class="message-meta"
+    >
+      <time
+        datetime="2026-12-11T09:10:00Z"
+      >
+        09:10
+      </time>
+      <span>
+        About 
+        Request RQ-128, Area Cards
+      </span>
+    </p>
+    <ul
+      aria-label="Files sent"
+      class="sent-files"
+    >
+      <li>
+        <a
+          download="narrow-card.png"
+          href="/visuals/conversations/c-1/up-1?download=1"
+        >
+          narrow-card.png
+        </a>
+        <span
+          class="muted"
+        >
+           
+          47 KB
+        </span>
+      </li>
+    </ul>
+  </div>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <ul
+      aria-label="Files sent"
+      class="sent-files"
+    >
+      <li>
+        <a
+          download="notes.md"
+          href="/visuals/conversations/c-1/up-2?download=1"
+        >
+          notes.md
+        </a>
+        <span
+          class="muted"
+        >
+           
+          512 B
+        </span>
+      </li>
+    </ul>
+  </div>
+  <p
+    aria-label="Yesterday"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Yesterday
+    </span>
+  </p>
+  <div
+    class="message"
+    data-author="Agent"
+  >
+    <div
+      class="bubble rich"
+      data-search=""
+    >
+      <span
+        class="visually-hidden"
+      >
+        Agent: 
+      </span>
+      <p
+        class="rich-heading"
+      >
+        What I found
+      </p>
+      <p>
+        The rate wraps under 
+        <strong>
+          the fee
+        </strong>
+         on cards narrower than 
+        <code>
+          320px
+        </code>
+        .
+      </p>
+      <ul>
+        <li>
+          Cards view
+        </li>
+        <li>
+          Compare view
+        </li>
+      </ul>
+      <div
+        aria-label="Table"
+        class="rich-table"
+        role="region"
+        tabindex="0"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th
+                data-align="left"
+              >
+                Width
+              </th>
+              <th
+                data-align="right"
+              >
+                Rate shown
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                data-align="left"
+              >
+                320
+              </td>
+              <td
+                data-align="right"
+              >
+                No
+              </td>
+            </tr>
+            <tr>
+              <td
+                data-align="left"
+              >
+                400
+              </td>
+              <td
+                data-align="right"
+              >
+                Yes
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <pre>
+        <code>
+          rate: 4.2%
+        </code>
+      </pre>
+    </div>
+    <p
+      class="message-meta"
+    >
+      <time
+        datetime="2026-12-14T10:00:00Z"
+      >
+        10:00
+      </time>
+      <span
+        class="copy copy-answer"
+        data-status="idle"
+      >
+        <button
+          aria-label="Copy answer"
+          class="icon-button"
+          title="Copy answer"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <rect
+              height="11"
+              rx="2"
+              width="11"
+              x="9"
+              y="9"
+            />
+            <path
+              d="M15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4"
+            />
+          </svg>
+        </button>
+        <span
+          class="copy-note"
+          role="status"
+        />
+      </span>
+    </p>
+  </div>
+  <p
+    class="notice"
+    role="status"
+  >
+    The agent could not answer just now.
+  </p>
+  <div
+    class="message"
+    data-author="Agent"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      Which cards?
+    </p>
+    <p
+      class="bubble"
+      data-search=""
+    >
+      What should stay visible?
+    </p>
+  </div>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      Rate cards only
+The full rate
+    </p>
+  </div>
+  <section
+    aria-label="Rate on narrow cards"
+    class="drawing"
+  >
+    <small>
+      Cards
+    </small>
+    <h3>
+      Rate on narrow cards
+    </h3>
+    <p>
+      Keep the full rate on one line.
+    </p>
+    <div
+      class="comparison"
+    >
+      <figure>
+        <figcaption>
+          Before
+        </figcaption>
+        <div
+          aria-label="Card"
+          class="drawing-region"
+          data-layout="column"
+        >
+          <div
+            data-change="changed"
+          >
+            <span
+              data-element="text"
+            >
+              Interest rate
+            </span>
+            <small>
+              changed
+            </small>
+            <small>
+              cut off
+            </small>
+          </div>
+          <div
+            data-change="unchanged"
+          >
+            <span
+              data-element="text"
+            >
+              Fee
+            </span>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>
+          After
+        </figcaption>
+        <div
+          aria-label="Card"
+          class="drawing-region"
+          data-layout="column"
+        >
+          <div
+            data-change="changed"
+          >
+            <span
+              data-element="text"
+            >
+              Interest rate
+            </span>
+            <small>
+              changed
+            </small>
+          </div>
+          <div
+            data-change="moved"
+          >
+            <span
+              data-element="text"
+            >
+              Fee
+            </span>
+            <small>
+              moved
+            </small>
+          </div>
+          <div
+            data-change="added"
+          >
+            <span
+              data-element="button"
+            >
+              Details
+            </span>
+            <small>
+              added
+            </small>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section
+    aria-label="This week"
+    class="activity"
+  >
+    <div
+      class="activity-head"
+    >
+      <strong>
+        This week
+      </strong>
+      <span
+        class="muted"
+      >
+        Monday 14 December to Friday 18 December
+      </span>
+      <span
+        class="picture-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download SVG
+        </button>
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download PNG
+        </button>
+      </span>
+    </div>
+    <div
+      class="activity-chart"
+    >
+      <ul
+        aria-hidden="true"
+        class="activity-names"
+      >
+        <li
+          data-rogo="false"
+        >
+          Anna Clarke
+        </li>
+        <li
+          data-rogo="false"
+        >
+          Ben Okafor
+        </li>
+        <li
+          data-rogo="true"
+        >
+          Rogo
+        </li>
+      </ul>
+      <div
+        class="activity-scroll"
+      >
+        <div
+          class="activity-plot"
+          style="--plot-width: 420px;"
+        >
+          <div
+            class="activity-track"
+          >
+            <span
+              class="activity-gridline"
+              data-strong="true"
+              style="left: 0%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 20%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 40%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 60%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 80%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 100%;"
+            />
+            <div
+              aria-label="Anna Clarke, 1 change"
+              class="activity-lane"
+              data-rogo="false"
+              role="group"
+            >
+              <button
+                aria-label="Mon 14 Dec, 09:40. Anna Clarke. Medium change. Card layout for narrow screens"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="M"
+                style="left: 8.055555555555555%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-label="Ben Okafor, 1 change"
+              class="activity-lane"
+              data-rogo="false"
+              role="group"
+            >
+              <button
+                aria-label="Wed 16 Dec, 15:20. Ben Okafor. Small change. Fix the fee rounding"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="S"
+                style="left: 52.77777777777778%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-label="Rogo, 1 change"
+              class="activity-lane"
+              data-rogo="true"
+              role="group"
+            >
+              <button
+                aria-label="Tue 15 Dec, 11:05. Rogo. Large change. Show the full rate on narrow cards. RQ-128. asked by Ben Okafor"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="L"
+                style="left: 29.236111111111114%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              class="activity-axis"
+            >
+              <span
+                style="left: 0%;"
+              >
+                Mon 14
+              </span>
+              <span
+                style="left: 20%;"
+              >
+                Tue 15
+              </span>
+              <span
+                style="left: 40%;"
+              >
+                Wed 16
+              </span>
+              <span
+                style="left: 60%;"
+              >
+                Thu 17
+              </span>
+              <span
+                style="left: 80%;"
+              >
+                Fri 18
+              </span>
+              <span
+                style="left: 100%;"
+              >
+                Sat 19
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p
+      class="activity-detail muted"
+    >
+      Point at or tap a change to see what it was.
+    </p>
+    <div
+      class="activity-foot"
+    >
+      <span
+        aria-label="Sizes"
+        class="activity-legend"
+      >
+        <span>
+          <i
+            class="activity-block"
+            data-size="S"
+          />
+          Small
+        </span>
+        <span>
+          <i
+            class="activity-block"
+            data-size="M"
+          />
+          Medium
+        </span>
+        <span>
+          <i
+            class="activity-block"
+            data-size="L"
+          />
+          Large
+        </span>
+      </span>
+      <span
+        class="muted"
+      >
+        Anna Clarke 1 change, Rogo 1 change, Ben Okafor 1 change
+      </span>
+    </div>
+  </section>
+  <section
+    aria-label="How a request moves"
+    class="diagram"
+  >
+    <div
+      class="diagram-head"
+    >
+      <strong>
+        How a request moves
+      </strong>
+      <span
+        class="picture-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download SVG
+        </button>
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download PNG
+        </button>
+      </span>
+    </div>
+    <div
+      aria-label="How a request moves"
+      class="diagram-drawing"
+      role="img"
+    >
+      <svg
+        height="120"
+        style="max-width: none;"
+        viewBox="0 0 320 120"
+        width="320"
+      >
+        <text>
+          You ask
+        </text>
+      </svg>
+    </div>
+  </section>
+  <div
+    class="comparison"
+  >
+    <figure>
+      <img
+        alt="Before"
+        height="172"
+        src="/visuals/conversations/c-1/img-1"
+        width="240"
+      />
+      <figcaption>
+        Before
+      </figcaption>
+    </figure>
+    <figure>
+      <img
+        alt="After"
+        height="172"
+        src="/visuals/conversations/c-1/img-2"
+        width="240"
+      />
+      <figcaption>
+        After
+      </figcaption>
+    </figure>
+  </div>
+  <section
+    aria-label="Rates, version 1"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        CSV
+      </span>
+      <div>
+        <strong>
+          Rates
+        </strong>
+        <span
+          class="muted"
+        >
+          CSV table
+           · Version 
+          1
+          , replaced by a later version
+           · 
+          900 B
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <button
+        aria-expanded="false"
+        class="text-action"
+        type="button"
+      >
+        View
+      </button>
+      <a
+        class="text-action"
+        download="Rates.csv"
+        href="/visuals/conversations/c-1/f-1?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <section
+    aria-label="Rates, version 2"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        CSV
+      </span>
+      <div>
+        <strong>
+          Rates
+        </strong>
+        <span
+          class="muted"
+        >
+          CSV table
+           · Version 
+          2
+           · 
+          2.3 MB
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <button
+        aria-expanded="false"
+        class="text-action"
+        type="button"
+      >
+        View
+      </button>
+      <a
+        class="text-action"
+        download="Rates.csv"
+        href="/visuals/conversations/c-1/f-2?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <section
+    aria-label="Summary, version 1"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        DOCX
+      </span>
+      <div>
+        <strong>
+          Summary
+        </strong>
+        <span
+          class="muted"
+        >
+          Word document
+           · Version 
+          1
+           · 
+          20 KB
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <a
+        class="text-action"
+        download="Summary.docx"
+        href="/visuals/conversations/c-1/f-3?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <p
+    aria-label="Today"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Today
+    </span>
+  </p>
+  <section
+    aria-label="Rename the area Cards to Product cards"
+    class="proposal"
+  >
+    <strong>
+      Rename the area Cards to Product cards
+    </strong>
+    <p>
+      You asked for a clearer name.
+    </p>
+    <p>
+      <b>
+        Before
+      </b>
+       
+      Cards
+    </p>
+    <p>
+      <b>
+        After
+      </b>
+       
+      Product cards
+    </p>
+    <div
+      class="chat-actions"
+    >
+      Accepted
+    </div>
+  </section>
+  <section
+    aria-label="Move RQ-129 to Compare view"
+    class="proposal"
+  >
+    <strong>
+      Move RQ-129 to Compare view
+    </strong>
+    <p>
+      Undone
+    </p>
+  </section>
+  <section
+    aria-label="Close RQ-125"
+    class="proposal"
+  >
+    <strong>
+      Close RQ-125
+    </strong>
+    <p>
+      It shipped.
+    </p>
+    <p>
+      Couldn’t apply this change.
+    </p>
+  </section>
+  <section
+    aria-label="Raise RQ-133 to urgent"
+    class="proposal"
+  >
+    <strong>
+      Raise RQ-133 to urgent
+    </strong>
+    <p>
+      It blocks the release.
+    </p>
+    <p>
+      This proposal has expired.
+    </p>
+  </section>
+  <section
+    aria-label="Create the request “Show the full rate on narrow cards”"
+    class="proposal"
+  >
+    <strong>
+      Create the request “Show the full rate on narrow cards”
+    </strong>
+    <p>
+      This is what you described.
+    </p>
+    <ul
+      aria-label="Request parts"
+    >
+      <li>
+        <b>
+          Narrow card layout
+        </b>
+      </li>
+      <li>
+        <b>
+          Compare view rate
+        </b>
+        <p>
+          Waits for 
+          Narrow card layout
+        </p>
+      </li>
+    </ul>
+    <p>
+      <b>
+        Before
+      </b>
+       
+      The rate is cut off
+    </p>
+    <p>
+      <b>
+        After
+      </b>
+       
+      The full rate on one line
+    </p>
+  </section>
+  <div
+    class="message"
+    data-author="Agent"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      When do you need it?
+    </p>
+  </div>
+  <section
+    aria-label="Full rate on narrow cards"
+    class="mockup"
+  >
+    <div
+      class="mockup-head"
+    >
+      <div>
+        <strong>
+          Full rate on narrow cards
+        </strong>
+        <span
+          class="muted"
+        >
+          Before and after, drawn as it would look
+        </span>
+      </div>
+      <div
+        class="chat-actions"
+      >
+        <button
+          aria-haspopup="dialog"
+          class="text-action"
+          type="button"
+        >
+          Open full size
+        </button>
+        <a
+          class="text-action"
+          download="Full rate on narrow cards.html"
+          href="/visuals/conversations/c-1/m-1?download=1"
+        >
+          Download
+        </a>
+      </div>
+    </div>
+    <iframe
+      class="mockup-frame"
+      referrerpolicy="no-referrer"
+      sandbox=""
+      srcdoc="<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>@layer site{:root{color-scheme:light}html{background:var(--background);color:var(--foreground);font-family:depends on user agent;}}</style><html><head></head><body><section data-mockup="before">Rate cut off</section><section data-mockup="after">Full rate</section></body></html>"
+      title="Full rate on narrow cards"
+    />
+  </section>
+</div>
+`;
+
+exports[`renders every kind of turn in the transcript 1`] = `
+<div>
+  <p
+    aria-label="Friday 11 December"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Friday 11 December
+    </span>
+  </p>
+  <p
+    class="marker"
+  >
+    Earlier messages were summarised for the agent
+     at 09:05
+    . You still see all of them here.
+  </p>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      <span
+        class="visually-hidden"
+      >
+        You: 
+      </span>
+      The interest rate is cut off on narrow cards.
+    </p>
+    <p
+      class="message-meta"
+    >
+      <time
+        datetime="2026-12-11T09:10:00Z"
+      >
+        09:10
+      </time>
+      <span>
+        About 
+        Request RQ-128, Area Cards
+      </span>
+    </p>
+    <ul
+      aria-label="Files sent"
+      class="sent-files"
+    >
+      <li>
+        <a
+          download="narrow-card.png"
+          href="/visuals/conversations/c-1/up-1?download=1"
+        >
+          narrow-card.png
+        </a>
+        <span
+          class="muted"
+        >
+           
+          47 KB
+        </span>
+      </li>
+    </ul>
+  </div>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <ul
+      aria-label="Files sent"
+      class="sent-files"
+    >
+      <li>
+        <a
+          download="notes.md"
+          href="/visuals/conversations/c-1/up-2?download=1"
+        >
+          notes.md
+        </a>
+        <span
+          class="muted"
+        >
+           
+          512 B
+        </span>
+      </li>
+    </ul>
+  </div>
+  <p
+    aria-label="Yesterday"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Yesterday
+    </span>
+  </p>
+  <div
+    class="message"
+    data-author="Agent"
+  >
+    <div
+      class="bubble rich"
+      data-search=""
+    >
+      <span
+        class="visually-hidden"
+      >
+        Agent: 
+      </span>
+      <p
+        class="rich-heading"
+      >
+        What I found
+      </p>
+      <p>
+        The rate wraps under 
+        <strong>
+          the fee
+        </strong>
+         on cards narrower than 
+        <code>
+          320px
+        </code>
+        .
+      </p>
+      <ul>
+        <li>
+          Cards view
+        </li>
+        <li>
+          Compare view
+        </li>
+      </ul>
+      <div
+        aria-label="Table"
+        class="rich-table"
+        role="region"
+        tabindex="0"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th
+                data-align="left"
+              >
+                Width
+              </th>
+              <th
+                data-align="right"
+              >
+                Rate shown
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                data-align="left"
+              >
+                320
+              </td>
+              <td
+                data-align="right"
+              >
+                No
+              </td>
+            </tr>
+            <tr>
+              <td
+                data-align="left"
+              >
+                400
+              </td>
+              <td
+                data-align="right"
+              >
+                Yes
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <pre>
+        <code>
+          rate: 4.2%
+        </code>
+      </pre>
+    </div>
+    <p
+      class="message-meta"
+    >
+      <time
+        datetime="2026-12-14T10:00:00Z"
+      >
+        10:00
+      </time>
+      <span
+        class="copy copy-answer"
+        data-status="idle"
+      >
+        <button
+          aria-label="Copy answer"
+          class="icon-button"
+          title="Copy answer"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <rect
+              height="11"
+              rx="2"
+              width="11"
+              x="9"
+              y="9"
+            />
+            <path
+              d="M15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4"
+            />
+          </svg>
+        </button>
+        <span
+          class="copy-note"
+          role="status"
+        />
+      </span>
+    </p>
+  </div>
+  <p
+    class="notice"
+    role="status"
+  >
+    The agent could not answer just now.
+  </p>
+  <div
+    class="message"
+    data-author="Agent"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      Which cards?
+    </p>
+    <p
+      class="bubble"
+      data-search=""
+    >
+      What should stay visible?
+    </p>
+  </div>
+  <div
+    class="message"
+    data-author="You"
+  >
+    <p
+      class="bubble"
+      data-search=""
+    >
+      Rate cards only
+The full rate
+    </p>
+  </div>
+  <section
+    aria-label="Rate on narrow cards"
+    class="drawing"
+  >
+    <small>
+      Cards
+    </small>
+    <h3>
+      Rate on narrow cards
+    </h3>
+    <p>
+      Keep the full rate on one line.
+    </p>
+    <div
+      class="comparison"
+    >
+      <figure>
+        <figcaption>
+          Before
+        </figcaption>
+        <div
+          aria-label="Card"
+          class="drawing-region"
+          data-layout="column"
+        >
+          <div
+            data-change="changed"
+          >
+            <span
+              data-element="text"
+            >
+              Interest rate
+            </span>
+            <small>
+              changed
+            </small>
+            <small>
+              cut off
+            </small>
+          </div>
+          <div
+            data-change="unchanged"
+          >
+            <span
+              data-element="text"
+            >
+              Fee
+            </span>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>
+          After
+        </figcaption>
+        <div
+          aria-label="Card"
+          class="drawing-region"
+          data-layout="column"
+        >
+          <div
+            data-change="changed"
+          >
+            <span
+              data-element="text"
+            >
+              Interest rate
+            </span>
+            <small>
+              changed
+            </small>
+          </div>
+          <div
+            data-change="moved"
+          >
+            <span
+              data-element="text"
+            >
+              Fee
+            </span>
+            <small>
+              moved
+            </small>
+          </div>
+          <div
+            data-change="added"
+          >
+            <span
+              data-element="button"
+            >
+              Details
+            </span>
+            <small>
+              added
+            </small>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section
+    aria-label="This week"
+    class="activity"
+  >
+    <div
+      class="activity-head"
+    >
+      <strong>
+        This week
+      </strong>
+      <span
+        class="muted"
+      >
+        Monday 14 December to Friday 18 December
+      </span>
+      <span
+        class="picture-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download SVG
+        </button>
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download PNG
+        </button>
+      </span>
+    </div>
+    <div
+      class="activity-chart"
+    >
+      <ul
+        aria-hidden="true"
+        class="activity-names"
+      >
+        <li
+          data-rogo="false"
+        >
+          Anna Clarke
+        </li>
+        <li
+          data-rogo="false"
+        >
+          Ben Okafor
+        </li>
+        <li
+          data-rogo="true"
+        >
+          Rogo
+        </li>
+      </ul>
+      <div
+        class="activity-scroll"
+      >
+        <div
+          class="activity-plot"
+          style="--plot-width: 420px;"
+        >
+          <div
+            class="activity-track"
+          >
+            <span
+              class="activity-gridline"
+              data-strong="true"
+              style="left: 0%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 20%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 40%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 60%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 80%;"
+            />
+            <span
+              class="activity-gridline"
+              data-strong="false"
+              style="left: 100%;"
+            />
+            <div
+              aria-label="Anna Clarke, 1 change"
+              class="activity-lane"
+              data-rogo="false"
+              role="group"
+            >
+              <button
+                aria-label="Mon 14 Dec, 09:40. Anna Clarke. Medium change. Card layout for narrow screens"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="M"
+                style="left: 8.055555555555555%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-label="Ben Okafor, 1 change"
+              class="activity-lane"
+              data-rogo="false"
+              role="group"
+            >
+              <button
+                aria-label="Wed 16 Dec, 15:20. Ben Okafor. Small change. Fix the fee rounding"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="S"
+                style="left: 52.77777777777778%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-label="Rogo, 1 change"
+              class="activity-lane"
+              data-rogo="true"
+              role="group"
+            >
+              <button
+                aria-label="Tue 15 Dec, 11:05. Rogo. Large change. Show the full rate on narrow cards. RQ-128. asked by Ben Okafor"
+                aria-pressed="false"
+                class="activity-block"
+                data-size="L"
+                style="left: 29.236111111111114%;"
+                type="button"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              class="activity-axis"
+            >
+              <span
+                style="left: 0%;"
+              >
+                Mon 14
+              </span>
+              <span
+                style="left: 20%;"
+              >
+                Tue 15
+              </span>
+              <span
+                style="left: 40%;"
+              >
+                Wed 16
+              </span>
+              <span
+                style="left: 60%;"
+              >
+                Thu 17
+              </span>
+              <span
+                style="left: 80%;"
+              >
+                Fri 18
+              </span>
+              <span
+                style="left: 100%;"
+              >
+                Sat 19
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p
+      class="activity-detail muted"
+    >
+      Point at or tap a change to see what it was.
+    </p>
+    <div
+      class="activity-foot"
+    >
+      <span
+        aria-label="Sizes"
+        class="activity-legend"
+      >
+        <span>
+          <i
+            class="activity-block"
+            data-size="S"
+          />
+          Small
+        </span>
+        <span>
+          <i
+            class="activity-block"
+            data-size="M"
+          />
+          Medium
+        </span>
+        <span>
+          <i
+            class="activity-block"
+            data-size="L"
+          />
+          Large
+        </span>
+      </span>
+      <span
+        class="muted"
+      >
+        Anna Clarke 1 change, Rogo 1 change, Ben Okafor 1 change
+      </span>
+    </div>
+  </section>
+  <section
+    aria-label="How a request moves"
+    class="diagram"
+  >
+    <div
+      class="diagram-head"
+    >
+      <strong>
+        How a request moves
+      </strong>
+      <span
+        class="picture-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download SVG
+        </button>
+        <button
+          class="text-action"
+          type="button"
+        >
+          Download PNG
+        </button>
+      </span>
+    </div>
+    <div
+      aria-label="How a request moves"
+      class="diagram-drawing"
+      role="img"
+    >
+      <svg
+        height="120"
+        style="max-width: none;"
+        viewBox="0 0 320 120"
+        width="320"
+      >
+        <text>
+          You ask
+        </text>
+      </svg>
+    </div>
+  </section>
+  <div
+    class="comparison"
+  >
+    <figure>
+      <img
+        alt="Before"
+        height="172"
+        src="/visuals/conversations/c-1/img-1"
+        width="240"
+      />
+      <figcaption>
+        Before
+      </figcaption>
+    </figure>
+    <figure>
+      <img
+        alt="After"
+        height="172"
+        src="/visuals/conversations/c-1/img-2"
+        width="240"
+      />
+      <figcaption>
+        After
+      </figcaption>
+    </figure>
+  </div>
+  <section
+    aria-label="Rates, version 1"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        CSV
+      </span>
+      <div>
+        <strong>
+          Rates
+        </strong>
+        <span
+          class="muted"
+        >
+          CSV table
+           · Version 
+          1
+          , replaced by a later version
+           · 
+          900 B
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <button
+        aria-expanded="false"
+        class="text-action"
+        type="button"
+      >
+        View
+      </button>
+      <a
+        class="text-action"
+        download="Rates.csv"
+        href="/visuals/conversations/c-1/f-1?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <section
+    aria-label="Rates, version 2"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        CSV
+      </span>
+      <div>
+        <strong>
+          Rates
+        </strong>
+        <span
+          class="muted"
+        >
+          CSV table
+           · Version 
+          2
+           · 
+          2.3 MB
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <button
+        aria-expanded="false"
+        class="text-action"
+        type="button"
+      >
+        View
+      </button>
+      <a
+        class="text-action"
+        download="Rates.csv"
+        href="/visuals/conversations/c-1/f-2?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <section
+    aria-label="Summary, version 1"
+    class="file-card"
+  >
+    <div
+      class="file-card-head"
+    >
+      <span
+        aria-hidden="true"
+        class="file-kind"
+      >
+        DOCX
+      </span>
+      <div>
+        <strong>
+          Summary
+        </strong>
+        <span
+          class="muted"
+        >
+          Word document
+           · Version 
+          1
+           · 
+          20 KB
+        </span>
+      </div>
+    </div>
+    <div
+      class="chat-actions"
+    >
+      <a
+        class="text-action"
+        download="Summary.docx"
+        href="/visuals/conversations/c-1/f-3?download=1"
+      >
+        Download
+      </a>
+    </div>
+  </section>
+  <p
+    aria-label="Today"
+    class="day"
+    role="separator"
+  >
+    <span>
+      Today
+    </span>
+  </p>
+  <section
+    aria-label="Rename the area Cards to Product cards"
+    class="proposal"
+  >
+    <strong>
+      Rename the area Cards to Product cards
+    </strong>
+    <p>
+      You asked for a clearer name.
+    </p>
+    <p>
+      <b>
+        Before
+      </b>
+       
+      Cards
+    </p>
+    <p>
+      <b>
+        After
+      </b>
+       
+      Product cards
+    </p>
+    <div
+      class="chat-actions"
+    >
+      Accepted
+      <button
+        class="text-action"
+      >
+        Undo
+      </button>
+    </div>
+  </section>
+  <section
+    aria-label="Move RQ-129 to Compare view"
+    class="proposal"
+  >
+    <strong>
+      Move RQ-129 to Compare view
+    </strong>
+    <p>
+      Undone
+    </p>
+  </section>
+  <section
+    aria-label="Close RQ-125"
+    class="proposal"
+  >
+    <strong>
+      Close RQ-125
+    </strong>
+    <p>
+      It shipped.
+    </p>
+    <p>
+      Couldn’t apply this change.
+    </p>
+  </section>
+  <section
+    aria-label="Raise RQ-133 to urgent"
+    class="proposal"
+  >
+    <strong>
+      Raise RQ-133 to urgent
+    </strong>
+    <p>
+      It blocks the release.
+    </p>
+    <p>
+      This proposal has expired.
+    </p>
+  </section>
+  <section
+    aria-label="Create the request “Show the full rate on narrow cards”"
+    class="proposal"
+  >
+    <strong>
+      Create the request “Show the full rate on narrow cards”
+    </strong>
+    <p>
+      This is what you described.
+    </p>
+    <ul
+      aria-label="Request parts"
+    >
+      <li>
+        <b>
+          Narrow card layout
+        </b>
+      </li>
+      <li>
+        <b>
+          Compare view rate
+        </b>
+        <p>
+          Waits for 
+          Narrow card layout
+        </p>
+      </li>
+    </ul>
+    <p>
+      <b>
+        Before
+      </b>
+       
+      The rate is cut off
+    </p>
+    <p>
+      <b>
+        After
+      </b>
+       
+      The full rate on one line
+    </p>
+    <div
+      class="chat-actions"
+    >
+      <button
+        class="primary"
+      >
+        Accept
+      </button>
+      <button
+        class="text-action"
+      >
+        Edit
+      </button>
+      <button
+        class="text-action"
+      >
+        Dismiss
+      </button>
+    </div>
+  </section>
+  <form
+    class="agent-question question-fields"
+    data-search=""
+  >
+    <fieldset>
+      <legend>
+        When do you need it?
+      </legend>
+      <label>
+        <input
+          name="when"
+          required=""
+          type="radio"
+          value="week"
+        />
+        <span>
+          This week
+        </span>
+      </label>
+      <label>
+        <input
+          name="when"
+          required=""
+          type="radio"
+          value="later"
+        />
+        <span>
+          Later
+        </span>
+      </label>
+    </fieldset>
+    <button
+      class="primary"
+    >
+      Send answers
+    </button>
+  </form>
+  <section
+    aria-label="Full rate on narrow cards"
+    class="mockup"
+  >
+    <div
+      class="mockup-head"
+    >
+      <div>
+        <strong>
+          Full rate on narrow cards
+        </strong>
+        <span
+          class="muted"
+        >
+          Before and after, drawn as it would look
+        </span>
+      </div>
+      <div
+        class="chat-actions"
+      >
+        <button
+          aria-haspopup="dialog"
+          class="text-action"
+          type="button"
+        >
+          Open full size
+        </button>
+        <a
+          class="text-action"
+          download="Full rate on narrow cards.html"
+          href="/visuals/conversations/c-1/m-1?download=1"
+        >
+          Download
+        </a>
+      </div>
+    </div>
+    <iframe
+      class="mockup-frame"
+      referrerpolicy="no-referrer"
+      sandbox=""
+      srcdoc="<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>@layer site{:root{color-scheme:light}html{background:var(--background);color:var(--foreground);font-family:depends on user agent;}}</style><html><head></head><body><section data-mockup="before">Rate cut off</section><section data-mockup="after">Full rate</section></body></html>"
+      title="Full rate on narrow cards"
+    />
+  </section>
+</div>
+`;
+
+exports[`renders the composer disabled while a turn runs 1`] = `
+<div>
+  <form
+    aria-label="Write to the agent"
+    class="composer"
+    data-compact="false"
+    data-dragging="false"
+  >
+    <p
+      class="sees"
+    >
+      The agent sees 
+      Request Interest rate is cut off on narrow cards
+      . 
+      <button
+        class="text-action"
+        type="button"
+      >
+        Leave out
+      </button>
+    </p>
+    <div
+      class="compose-box"
+    >
+      <textarea
+        aria-label="Message"
+        disabled=""
+        maxlength="4000"
+        placeholder="Describe a change, ask a question, or type / for commands"
+        rows="3"
+      >
+        Keep the rate on one line
+      </textarea>
+      <div
+        class="compose-actions"
+      >
+        <button
+          class="text-action"
+          disabled=""
+          type="button"
+        >
+          Add files
+        </button>
+        <input
+          accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json"
+          hidden=""
+          multiple=""
+          tabindex="-1"
+          type="file"
+        />
+        <button
+          aria-label="Send"
+          class="primary send"
+          disabled=""
+          title="Send"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+`;
+
+exports[`renders the composer ready to send 1`] = `
+<div>
+  <form
+    aria-label="Write to the agent"
+    class="composer"
+    data-compact="false"
+    data-dragging="false"
+  >
+    <p
+      class="sees"
+    >
+      The agent sees 
+      Request Interest rate is cut off on narrow cards
+      . 
+      <button
+        class="text-action"
+        type="button"
+      >
+        Leave out
+      </button>
+    </p>
+    <div
+      class="compose-box"
+    >
+      <textarea
+        aria-label="Message"
+        maxlength="4000"
+        placeholder="Describe a change, ask a question, or type / for commands"
+        rows="3"
+      >
+        Keep the rate on one line
+      </textarea>
+      <div
+        class="compose-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Add files
+        </button>
+        <input
+          accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json"
+          hidden=""
+          multiple=""
+          tabindex="-1"
+          type="file"
+        />
+        <button
+          aria-label="Send"
+          class="primary send"
+          title="Send"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            focusable="false"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+`;
+
+exports[`renders the composer while the agent works, with a queued message and Stop 1`] = `
+<div>
+  <form
+    aria-label="Write to the agent"
+    class="composer"
+    data-compact="false"
+    data-dragging="false"
+  >
+    <p
+      class="sees"
+    >
+      The agent sees 
+      Request Interest rate is cut off on narrow cards
+      . 
+      <button
+        class="text-action"
+        type="button"
+      >
+        Leave out
+      </button>
+    </p>
+    <section
+      aria-label="Queued messages"
+      class="queued"
+    >
+      <p
+        class="queued-head"
+      >
+        Sends when the agent is done
+      </p>
+      <ol>
+        <li
+          aria-label="Then show the fees"
+          data-status="waiting"
+        >
+          <p
+            class="queued-text"
+          >
+            Then show the fees
+          </p>
+          <div
+            class="queued-actions"
+          >
+            <button
+              class="text-action"
+              type="button"
+            >
+              Send now
+            </button>
+            <button
+              class="text-action"
+              type="button"
+            >
+              Edit
+            </button>
+            <button
+              class="text-action"
+              type="button"
+            >
+              Remove
+            </button>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <div
+      class="compose-box"
+    >
+      <textarea
+        aria-label="Message"
+        maxlength="4000"
+        placeholder="Enter changes what the agent is doing now. Alt+Enter queues it for when the agent is done."
+        rows="3"
+      >
+        Only the rate
+      </textarea>
+      <div
+        class="compose-actions"
+      >
+        <button
+          class="text-action"
+          type="button"
+        >
+          Add files
+        </button>
+        <input
+          accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json"
+          hidden=""
+          multiple=""
+          tabindex="-1"
+          type="file"
+        />
+        <span
+          class="compose-go"
+        >
+          <button
+            class="text-action queue"
+            type="button"
+          >
+            Queue
+          </button>
+          <button
+            aria-label="Stop"
+            class="send stop"
+            title="Stop the agent"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              focusable="false"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+            >
+              <rect
+                fill="currentColor"
+                height="10"
+                rx="1.5"
+                width="10"
+                x="7"
+                y="7"
+              />
+            </svg>
+          </button>
+        </span>
+      </div>
+    </div>
+  </form>
+</div>
+`;

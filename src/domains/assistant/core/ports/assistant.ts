@@ -6,6 +6,8 @@ export type Thread = {
   id: string;
   subject: Subject;
   title: string;
+  name?: string;
+  pinned: boolean;
   state: 'Thinking' | 'Working' | 'Waiting for you' | 'Ended';
 };
 
@@ -39,7 +41,11 @@ export type WorkActivity = { title: string; since: string; until: string; rows: 
 export type DiagramKind = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'timeline' | 'mindmap' | 'journey' | 'gantt';
 export type Diagram = { title: string; kind: DiagramKind; source: string };
 
+export type Mockup = { fileId: string; title: string };
+
 export type Viewing = { kind: 'area' | 'request'; id: string };
+
+export type Priority = 'now' | 'next';
 
 export type SentFile = { id: string; name: string; contentType: string; bytes: number };
 
@@ -54,10 +60,13 @@ export type AgentFile = {
   bytes: number;
 };
 
-export type ConversationFile = AgentFile & {
-  at: string;
-  versions: { id: string; version: number; bytes: number; at: string }[];
-};
+type Listed = { id: string; name: string; bytes: number; from: 'person' | 'agent'; at: string };
+
+export type ConversationFile =
+  | Listed & { kind: 'document'; key: string; format: AgentFileFormat; version: number; versions: { id: string; version: number; bytes: number; at: string }[] }
+  | Listed & { kind: 'upload'; contentType: string }
+  | Listed & { kind: 'image'; label: string }
+  | Listed & { kind: 'mockup'; title: string };
 
 export type Upload = { name: string; contentType: string; data: Uint8Array<ArrayBuffer> };
 
@@ -67,6 +76,7 @@ export type Turn = {
   comparison?: Comparison;
   activity?: WorkActivity;
   diagram?: Diagram;
+  mockup?: Mockup;
   sequence: number;
   at?: string;
   viewing?: string[];
@@ -85,14 +95,17 @@ export type Turn = {
 
 export type Updates = { thread: Thread; events: Turn[]; cursor: number };
 
-export type Earlier = { threads: Thread[]; older: string | null };
+export type Earlier = { threads: Thread[]; older: string | null; pinned: Thread[] };
 
 export interface Assistant {
   current(): Promise<Thread>;
   start(subject: Subject): Promise<Thread>;
-  history(before?: string): Promise<Earlier>;
+  history(before?: string, q?: string): Promise<Earlier>;
+  rename(id: string, name: string | null): Promise<Thread>;
+  pin(id: string, pinned: boolean): Promise<Thread>;
   events(id: string, after: number): Promise<Updates>;
-  send(op: string, id: string, text: string, viewing?: Viewing[], fileIds?: string[]): Promise<void>;
+  send(op: string, id: string, text: string, viewing?: Viewing[], fileIds?: string[], priority?: Priority): Promise<void>;
+  stop(id: string): Promise<void>;
   upload(file: Upload): Promise<SentFile>;
   files(id: string): Promise<ConversationFile[]>;
   file(id: string, fileId: string): Promise<Download>;

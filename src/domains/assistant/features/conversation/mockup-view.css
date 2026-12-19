@@ -1,0 +1,19 @@
+.mockup { display: flex; flex-direction: column; gap: 10px; padding: 11px 12px 12px 14px; border: 1px solid var(--mint-line); border-radius: 12px; background: var(--paper); line-height: 1.5; }
+.mockup-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--xs) var(--md); }
+.mockup-head > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.mockup-head strong { overflow-wrap: anywhere; }
+.mockup-head .muted { font-size: 12px; }
+.mockup-head .chat-actions { font-size: 13px; }
+.mockup-frame { display: block; width: 100%; height: min(380px, 62svh); border: 1px solid var(--rule); border-radius: var(--sm); background: var(--paper); }
+.mockup-wait { display: grid; place-items: center; height: 120px; border: 1px dashed var(--rule-strong); border-radius: var(--sm); font-size: 13px; }
+.mockup-dialog { width: min(1280px, 100vw - 32px); max-width: none; height: calc(100svh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.mockup-dialog[open] { display: flex; flex-direction: column; }
+.mockup-dialog::backdrop { background: #1e242066; }
+.mockup-dialog-head { display: flex; align-items: center; gap: var(--md); padding: 10px var(--md); border-bottom: 1px solid var(--rule); font-size: var(--control); }
+.mockup-dialog-head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pine); }
+.mockup-dialog .mockup-frame { flex: 1; height: auto; border: 0; border-radius: 0 0 14px 14px; }
+@media (max-width: 720px) {
+  .mockup-frame { height: min(340px, 56svh); }
+  .mockup-dialog { width: 100vw; height: 100svh; border-radius: 0; }
+  .mockup-dialog .mockup-frame { border-radius: 0; }
+}

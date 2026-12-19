@@ -44,6 +44,7 @@ export type Ports = {
 
 export type Fixture<K extends keyof Ports = keyof Ports> = {
   ids: Ids;
+  scripted: boolean;
   op(): string;
   connect(role?: Role, productId?: string): Promise<Pick<Ports, K>>;
   emit(): Promise<void>;

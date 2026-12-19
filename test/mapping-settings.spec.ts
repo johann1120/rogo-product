@@ -77,3 +77,17 @@ it('maps the statuses shown both ways and reads none stored as every status', as
   await expect(settings.save({ ...defaults, show: ['waiting' as 'done'] })).rejects.toMatchObject({ code: 'INVALID' });
   expect(writes).toEqual([['in_flight', 'done'], []]);
 });
+
+it('maps the answer length both ways', async () => {
+  const writes: unknown[] = [];
+  const layout = { placement: 'panels', panels: { nav: { open: true, width: 260 }, dock: { open: true, width: 400 } }, replyLength: 'short' };
+  const { call } = createSiteApi({ baseUrl: 'https://core.test', headers: () => ({}), fetch: async (url, init) => {
+    if (init?.method === 'PUT') writes.push(JSON.parse(String(init.body)));
+    return Response.json({ data: layout });
+  } });
+  const port = apiLayout(call);
+  const read = await port.read();
+  expect(read.reply).toBe('Short');
+  await port.save({ ...read, reply: 'Detailed' });
+  expect(writes).toEqual([{ ...layout, replyLength: 'detailed' }]);
+});

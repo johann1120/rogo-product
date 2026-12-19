@@ -3,25 +3,31 @@ import { SiteError } from '@/shared/primitives/errors';
 import type { Once } from '@/shared/primitives/operations';
 import type { AgentFile, Assistant, ConversationFile, Subject, Thread, Turn, Viewing } from '../core/ports/assistant';
 import {
-  maxMessage, openQuestion, validateConversationUpload, validateFileIds, validateReply, validateViewing,
+  matchesConversation, maxMessage, openQuestion, validateConversationName, validateConversationQuery, validateConversationUpload,
+  validateFileIds, validatePriority, validateReply, validateViewing,
 } from '../core/services/conversation';
 import { fileFormats, fileNameOf } from '../core/services/file-formats';
 import { proposalsOf } from '../core/services/proposals';
 import { comparison } from './comparison';
 import { messageBudget } from './limits';
 import {
-  activitySample, command, diagramSample, exportFormatOf, exported, explain, suggest, wantsActivity, wantsDiagram, wantsExport, type Cue, type Exported, type Suggestion,
+  activitySample, command, diagramSample, exportFormatOf, exported, explain, mockupSample, suggest, wantsActivity, wantsDiagram, wantsExport, wantsMockup,
+  type Cue, type Exported, type Suggestion,
 } from './script';
 
 type Session = {
   person: string;
   place: string;
   current?: boolean;
+  pinnedAt?: number;
   thread: Thread;
   events: Turn[];
   pending: Cue[];
+  held: Held[];
   effects: Map<string, { suggestion: Suggestion; requestId?: string }>;
 };
+
+type Held = { text: string; labels: string[]; sent: Turn['files'] };
 
 type Stored = {
   person: string;
@@ -36,7 +42,7 @@ type Stored = {
 export const historyPage = 50;
 
 export function createAssistantState() {
-  return { sessions: new Map<string, Session>(), files: new Map<string, Stored>(), spend: messageBudget() };
+  return { sessions: new Map<string, Session>(), files: new Map<string, Stored>(), spend: messageBudget(), pins: 0 };
 }
 
 function latestFirst(a: { at: string; version: number }, b: { at: string; version: number }) {
@@ -133,8 +139,8 @@ export function sampleAssistant(options: Options): Assistant {
 
   function start(subject: Subject, greet = true) {
     const id = crypto.randomUUID();
-    const thread: Thread = { id, subject: structuredClone(subject), title: describe(subject).title, state: 'Waiting for you' };
-    const session: Session = { person, place, current: true, thread, events: [], pending: [], effects: new Map() };
+    const thread: Thread = { id, subject: structuredClone(subject), title: describe(subject).title, pinned: false, state: 'Waiting for you' };
+    const session: Session = { person, place, current: true, thread, events: [], pending: [], held: [], effects: new Map() };
     state.sessions.set(id, session);
     if (greet) append(session, { state: thread.state, message: { author: 'Agent', text: 'What would you like to change?' } });
     return session;
@@ -163,11 +169,55 @@ export function sampleAssistant(options: Options): Assistant {
   }
 
   function mentions(session: Session, fileId: string) {
-    return session.events.some(turn => turn.file?.id === fileId || turn.files?.some(file => file.id === fileId));
+    return session.events.some(turn => turn.file?.id === fileId || turn.files?.some(file => file.id === fileId) || turn.mockup?.fileId === fileId);
   }
 
   function shown(session: Session, fileId: string): fileId is 'before' | 'after' {
     return (fileId === 'before' || fileId === 'after') && session.events.some(turn => turn.images?.some(item => item.fileId === fileId));
+  }
+
+  function deliver(session: Session, { text, labels, sent }: Held) {
+    state.spend(person, Date.now());
+    const reply = command(text, {
+      areas: options.areas, subjectAreas: describe(session.thread.subject).areas, drafts: drafts(session), id: () => crypto.randomUUID(),
+    });
+    if (reply) {
+      session.pending = reply;
+    } else if (wantsMockup(text)) {
+      const { title, html } = mockupSample;
+      const { id: fileId } = make({ name: title, format: 'html', content: html });
+      session.pending = [
+        { state: 'Working', message: { author: 'Agent', text: 'Here is the savings card at phone width, before and after.' } },
+        { state: 'Waiting for you', mockup: { fileId, title } },
+      ];
+    } else if (wantsDiagram(text)) {
+      session.pending = [{ state: 'Waiting for you', diagram: structuredClone(diagramSample) }];
+    } else if (wantsActivity(text)) {
+      const activity = activitySample();
+      const lines = activity.totals.map(total => total.person + ': ' + total.changes + (total.changes === 1 ? ' change' : ' changes') + (total.L ? ', ' + total.L + ' large' : '') + '.');
+      session.pending = [
+        { state: 'Working', message: { author: 'Agent', text: lines.join('\n') } },
+        { state: 'Waiting for you', activity },
+      ];
+    } else if (wantsExport(text)) {
+      const format = exportFormatOf(text);
+      const file = exported(format);
+      session.pending = file
+        ? [{ state: 'Waiting for you', message: { author: 'Agent', text: file.name }, file: make(file) }]
+        : [{ state: 'Waiting for you', message: { author: 'Agent', text: 'This sample makes Markdown, CSV, web page and PDF files. Ask for one of those.' } }];
+    } else {
+      session.pending = explain(crypto.randomUUID());
+    }
+    append(session, {
+      state: 'Thinking', message: { author: 'You', text: text.trim() },
+      ...(labels.length && { viewing: labels }), ...(sent?.length && { files: sent }),
+    });
+  }
+
+  function flush(session: Session) {
+    if (session.thread.state === 'Ended' || session.pending.length || openQuestion(session.events)) return;
+    const next = session.held.shift();
+    if (next) deliver(session, next);
   }
 
   function drafts(session: Session) {
@@ -187,6 +237,7 @@ export function sampleAssistant(options: Options): Assistant {
       for (const session of mineNow) {
         if (session.thread.state === 'Ended') continue;
         session.pending = [];
+        session.held = [];
         append(session, { state: 'Ended' });
       }
       return structuredClone(start({ kind: 'product', id: options.productId }).thread);
@@ -196,18 +247,38 @@ export function sampleAssistant(options: Options): Assistant {
       for (const session of visible()) {
         if (session.thread.state === 'Ended') continue;
         session.pending = [];
+        session.held = [];
         session.current = false;
         append(session, { state: 'Ended' });
       }
       return structuredClone(start(subject, false).thread);
     },
-    async history(before) {
-      const ended = visible().filter(session => session.thread.state === 'Ended').reverse();
+    async history(before, q) {
+      const words = validateConversationQuery(q);
+      const ended = visible().filter(session => session.thread.state === 'Ended' && matchesConversation(session.thread, words)).reverse();
       const start = before === undefined ? 0 : ended.findIndex(session => session.thread.id === before) + 1;
       if (start < 0 || (before !== undefined && start === 0)) throw new SiteError('INVALID');
       const page = ended.slice(start, start + historyPage);
       const older = start + historyPage < ended.length ? page.at(-1)!.thread.id : null;
-      return { threads: page.map(session => structuredClone(session.thread)), older };
+      const pinned = before === undefined
+        ? ended.filter(session => session.pinnedAt !== undefined).toSorted((a, b) => b.pinnedAt! - a.pinnedAt!).slice(0, historyPage)
+        : [];
+      return { threads: page.map(session => structuredClone(session.thread)), older, pinned: pinned.map(session => structuredClone(session.thread)) };
+    },
+    async rename(id, name) {
+      const session = own(id);
+      const named = validateConversationName(name);
+      if (named === null) delete session.thread.name;
+      else session.thread.name = named;
+      return structuredClone(session.thread);
+    },
+    async pin(id, pinned) {
+      const session = own(id);
+      if (typeof pinned !== 'boolean') throw new SiteError('INVALID');
+      if (pinned) session.pinnedAt = ++state.pins;
+      else delete session.pinnedAt;
+      session.thread.pinned = pinned;
+      return structuredClone(session.thread);
     },
     async upload(file) {
       authorize();
@@ -218,16 +289,29 @@ export function sampleAssistant(options: Options): Assistant {
     },
     async files(id) {
       const session = own(id);
-      if (!session.current) throw new SiteError('NOT_FOUND');
-      const made = session.events.flatMap(turn => {
-        const stored = turn.file && state.files.get(turn.file.id);
-        return stored?.made ? [{ ...stored.made, at: stored.at }] : [];
-      });
-      const keys = [...new Set(made.map(file => file.key))];
-      return keys.map((key): ConversationFile => {
-        const [latest, ...older] = made.filter(file => file.key === key).toSorted(latestFirst);
-        return { ...latest!, versions: older.map(({ id, version, bytes, at }) => ({ id, version, bytes, at })) };
-      }).toSorted(latestFirst);
+      const listed: ConversationFile[] = [];
+      const documents = new Map<string, (AgentFile & { at: string })[]>();
+      for (const turn of session.events) {
+        const at = turn.at ?? '';
+        for (const sent of turn.files ?? []) {
+          listed.push({ kind: 'upload', id: sent.id, name: sent.name, contentType: sent.contentType, bytes: sent.bytes, from: 'person', at });
+        }
+        for (const image of turn.images ?? []) {
+          const bytes = shown(session, image.fileId) ? new TextEncoder().encode(comparison(image.fileId)).byteLength : 0;
+          listed.push({ kind: 'image', id: image.fileId, name: image.fileId + '.svg', label: image.label, bytes, from: 'agent', at });
+        }
+        const mockup = turn.mockup && state.files.get(turn.mockup.fileId);
+        if (turn.mockup && mockup) {
+          listed.push({ kind: 'mockup', id: turn.mockup.fileId, name: mockup.name, title: turn.mockup.title, bytes: mockup.data.byteLength, from: 'agent', at });
+        }
+        const made = turn.file && state.files.get(turn.file.id)?.made;
+        if (made) documents.set(made.key, [...documents.get(made.key) ?? [], { ...made, at }]);
+      }
+      for (const versions of documents.values()) {
+        const [latest, ...older] = versions.toSorted(latestFirst);
+        listed.push({ kind: 'document', ...latest!, from: 'agent', versions: older.map(({ id, version, bytes, at }) => ({ id, version, bytes, at })) });
+      }
+      return listed.toReversed().toSorted((a, b) => b.at.localeCompare(a.at));
     },
     async file(id, fileId) {
       const session = own(id);
@@ -243,46 +327,36 @@ export function sampleAssistant(options: Options): Assistant {
       if (!Number.isSafeInteger(after) || after < 0 || after > session.events.length) throw new SiteError('INVALID');
       const cue = session.pending.shift();
       if (cue) append(session, cue);
+      else flush(session);
       return structuredClone({ thread: session.thread, events: session.events.slice(after), cursor: session.events.length });
     },
-    async send(op, id, text, viewing, fileIds) {
+    async send(op, id, text, viewing, fileIds, priority) {
       const seen = validateViewing(viewing);
       const files = validateFileIds(fileIds);
-      const payload = { text, viewing: seen, fileIds: files };
+      const order = validatePriority(priority);
+      const payload = { text, viewing: seen, fileIds: files, ...(order && { priority: order }) };
       write(op, 'send', id, payload, session => {
         const labels = seen.map(labelOf);
         const sent = sentFiles(files);
-        if (typeof text !== 'string' || !text.trim() || text.length > maxMessage
-          || session.pending.length || openQuestion(session.events)) throw new SiteError('INVALID');
-        state.spend(person, Date.now());
-        const reply = command(text, {
-          areas: options.areas, subjectAreas: describe(session.thread.subject).areas, drafts: drafts(session), id: () => crypto.randomUUID(),
-        });
-        if (reply) {
-          session.pending = reply;
-        } else if (wantsDiagram(text)) {
-          session.pending = [{ state: 'Waiting for you', diagram: structuredClone(diagramSample) }];
-        } else if (wantsActivity(text)) {
-          const activity = activitySample();
-          const lines = activity.totals.map(total => total.person + ': ' + total.changes + (total.changes === 1 ? ' change' : ' changes') + (total.L ? ', ' + total.L + ' large' : '') + '.');
-          session.pending = [
-            { state: 'Working', message: { author: 'Agent', text: lines.join('\n') } },
-            { state: 'Waiting for you', activity },
-          ];
-        } else if (wantsExport(text)) {
-          const format = exportFormatOf(text);
-          const file = exported(format);
-          session.pending = file
-            ? [{ state: 'Waiting for you', message: { author: 'Agent', text: file.name }, file: make(file) }]
-            : [{ state: 'Waiting for you', message: { author: 'Agent', text: 'This sample makes Markdown, CSV, web page and PDF files. Ask for one of those.' } }];
-        } else {
-          session.pending = explain(crypto.randomUUID());
+        if (typeof text !== 'string' || !text.trim() || text.length > maxMessage) throw new SiteError('INVALID');
+        const held = { text, labels, sent };
+        const asking = !!openQuestion(session.events);
+        if (asking || session.pending.length || session.held.length) {
+          if (order === 'next' || (order === 'now' && asking)) {
+            session.held.push(held);
+            return;
+          }
+          if (order !== 'now') throw new SiteError('INVALID');
+          session.pending = [];
         }
-        append(session, {
-          state: 'Thinking', message: { author: 'You', text: text.trim() },
-          ...(labels.length && { viewing: labels }), ...(sent.length && { files: sent }),
-        });
+        deliver(session, held);
       });
+    },
+    async stop(id) {
+      const session = own(id);
+      if (session.thread.state === 'Ended' || !session.pending.length) return;
+      session.pending = [];
+      append(session, { state: 'Waiting for you', notice: 'Stopped' });
     },
     async answer(op, id, reply) {
       write(op, 'answer', id, reply, session => {

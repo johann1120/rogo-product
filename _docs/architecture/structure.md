@@ -16,7 +16,7 @@ Each tab keeps the place in its URL. The shell remembers a choice through
 | `/[place]/work/[id]` | The list with the request below it: work, related summaries, one Story per workflow, questions, notes and files |
 | `/[place]/work/[id]/files/[file]` | Download an attachment belonging to a request the person can read |
 | `/[place]/conversation` | The conversation in its own window, kept in step with the page that opened it |
-| `/[place]/conversations/[id]/[file]` | Read or download (`?download=1`) a file from the caller’s private conversation |
+| `/[place]/conversations/[id]/[file]` | Read or download (`?download=1`) a file of the caller’s private conversation, current or earlier, through Core’s route for that conversation |
 | `/[place]/events?after=<cursor>` | Return a page of events as JSON or hold the same feed open for an event stream |
 
 ## Service boundaries
@@ -28,7 +28,7 @@ Each tab keeps the place in its URL. The shell remembers a choice through
 | areas | `src/domains/areas` | Areas returns paths, order and add permissions. AreaWrites sends the version for add, rename, move and archive. The navigator lists and manages them; ⌘J switches area from anywhere. |
 | progress | `src/domains/progress` | Progress returns stations and ordered workflows. Each Story uses the facts of one workflow. |
 | intake | `src/domains/intake` | Intake owns the open batch. The answer clears the notice and workflow wait for every eligible reader. |
-| assistant | `src/domains/assistant`, `src/app/conversation.ts`, `src/app/chat.tsx` | Assistant reads the person's one current conversation and its read-only history, sends messages with what is open and the files added, uploads files, lists and downloads agent-made files and sends proposal decisions. The sample scripts turns and commands and supplies work effects. |
+| assistant | `src/domains/assistant`, `src/app/conversation.ts`, `src/app/chat.tsx` | Assistant reads the person's one current conversation and its read-only history (pinned conversations first, searched by name or subject), names and pins a conversation, sends messages with what is open and the files added (steering a running turn now or queued for after it), stops a running turn, uploads files, lists every file of a conversation (what the person added, agent files, pictures and mockups, also for an earlier conversation) and downloads them, sends proposal decisions, copies a conversation or one answer as Markdown and searches the open or earlier conversation. The sample scripts turns and commands and supplies work effects. |
 | live-updates | `src/platform/events`, `src/app/live.tsx` | PlaceEvents and the browser feed own the cursor, recovery and refresh signals. |
 | shared | `src/shared` | Display controls, date formatting, error presentation, sample receipts and the copied site client |
 | verification | `tools`, `test`, `vitest.config.ts`, `vitest.core-live.config.ts` | Import checks, contract examples, Node and interaction tests |

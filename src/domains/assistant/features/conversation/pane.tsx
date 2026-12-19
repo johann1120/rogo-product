@@ -1,14 +1,19 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
-import type { ConversationFile, Thread, Updates } from '../../core/ports/assistant';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import type { Thread, Updates } from '../../core/ports/assistant';
 import type { Local } from '../../core/services/commands';
-import { fileFormats, fileNameOf } from '../../core/services/file-formats';
 import type { Seen } from '../../core/services/viewing';
 import type { Result } from '@/shared/primitives/errors';
 import { Icon, type IconName } from '@/shared/ui/icons';
-import { IconButton } from '@/shared/ui/controls';
+import { IconButton, Popover } from '@/shared/ui/controls';
+import { copyNotes, useCopy } from '@/shared/ui/copy';
+import { transcriptMarkdown } from '../../core/services/transcript-markdown';
+import { conversationName } from '../../core/services/conversation';
+import { HistorySheet, RenameForm } from './history-sheet';
+import { ConversationSearch } from './search';
 import { Composer } from './composer';
+import { FilesSheet, type FilesOf } from './files-sheet';
 import { Transcript } from './transcript';
 import { useConversation } from './state';
 import './conversation.css';
@@ -75,76 +80,45 @@ function BriefCard({ brief }: { brief: Brief }) {
   </section>;
 }
 
-function History({ close }: { close: () => void }) {
-  const state = useConversation()!;
-  const [threads, setThreads] = useState<Thread[]>();
-  const [older, setOlder] = useState<string | null>(null);
+function ConversationMenu({ search, rename }: { search: () => void; rename: () => void }) {
+  const state = useConversation();
+  const { status, copy } = useCopy();
   const [problem, setProblem] = useState('');
-  const first = useRef<HTMLButtonElement>(null);
-  async function more(before?: string) {
-    const result = await state.actions.earlier(before);
-    if (result.error) {
-      setProblem('Couldn’t load earlier conversations.');
-      return;
-    }
-    setThreads(list => [...(before ? list ?? [] : []), ...result.value.threads]);
-    setOlder(result.value.older);
-  }
-  useEffect(() => {
-    void more();
-  }, []);
-  useEffect(() => first.current?.focus(), [threads === undefined]);
-  return <section className="conv-sheet" aria-label="Earlier conversations">
-    <div className="sheet-head">
-      <strong>Earlier conversations</strong>
-      <button type="button" className="text-action" onClick={close}>Close</button>
-    </div>
-    {problem && <p role="alert">{problem}</p>}
-    {!threads && !problem && <p className="muted" role="status">Loading</p>}
-    {threads && !threads.length && <p className="muted">No earlier conversations.</p>}
-    {threads && threads.length > 0 && <ul className="history">
-      {threads.map((thread, index) => <li key={thread.id}>
-        <button ref={index === 0 ? first : undefined} type="button" className="text-action" onClick={() => {
-          state.read(thread.id);
+  const shown = state?.reading?.thread ?? state?.thread;
+  if (!state || !shown) return null;
+  const { actions } = state;
+  const pin = async () => {
+    const result = await state.pin(shown.id, !shown.pinned);
+    setProblem(result.error ? result.error.message : '');
+  };
+  const markdown = async () => {
+    const result = await actions.history(shown.id, 0);
+    if (result.error) throw new Error(result.error.message);
+    return transcriptMarkdown(result.value.thread.title, result.value.events);
+  };
+  return <span className="copy conv-menu" data-status={status}>
+    <Popover label="Conversation actions" align="right" trigger={<><Icon name="more" /><span className="visually-hidden">More</span></>}>
+      {close => <div className="menu-items">
+        <button type="button" onClick={() => {
           close();
-        }}>{thread.title}</button>
-        <span className="muted">{thread.subject.kind === 'product' ? 'The product' : thread.subject.kind === 'area' ? 'An area' : 'A request'}</span>
-      </li>)}
-    </ul>}
-    {older && <button type="button" className="text-action" onClick={() => void more(older)}>Show older conversations</button>}
-  </section>;
-}
-
-function Files({ close }: { close: () => void }) {
-  const state = useConversation()!;
-  const [files, setFiles] = useState<ConversationFile[]>();
-  const [problem, setProblem] = useState('');
-  const id = state.thread?.id;
-  useEffect(() => {
-    if (!id) return;
-    void state.actions.files(id).then(result => result.error ? setProblem('Couldn’t list the files.') : setFiles(result.value));
-  }, [id, state.actions]);
-  const href = (fileId: string) => state.base + encodeURIComponent(fileId) + '?download=1';
-  return <section className="conv-sheet" aria-label="Files">
-    <div className="sheet-head">
-      <strong>Files</strong>
-      <button type="button" className="text-action" onClick={close}>Close</button>
-    </div>
-    {problem && <p role="alert">{problem}</p>}
-    {!files && !problem && <p className="muted" role="status">Loading</p>}
-    {files && !files.length && <p className="muted">The agent hasn’t made any files yet.</p>}
-    {files && files.length > 0 && <ul className="history">
-      {files.map(file => <li key={file.key}>
-        <a href={href(file.id)} download={fileNameOf(file)}>{file.name}</a>
-        <span className="muted">{fileFormats[file.format].kind} · Version {file.version}</span>
-        {file.versions.length > 0 && <ul aria-label={'Earlier versions of ' + file.name}>
-          {file.versions.map(version => <li key={version.id}>
-            <a href={href(version.id)} download={fileNameOf(file)}>Version {version.version}</a>
-          </li>)}
-        </ul>}
-      </li>)}
-    </ul>}
-  </section>;
+          search();
+        }}>Find in this conversation</button>
+        <button type="button" onClick={() => {
+          void copy(markdown);
+          close();
+        }}>Copy conversation</button>
+        <button type="button" onClick={() => {
+          close();
+          rename();
+        }}>Rename conversation</button>
+        <button type="button" onClick={() => {
+          close();
+          void pin();
+        }}>{shown.pinned ? 'Unpin conversation' : 'Pin conversation'}</button>
+      </div>}
+    </Popover>
+    <span className="copy-note" role="status">{problem || (status === 'idle' ? '' : copyNotes[status])}</span>
+  </span>;
 }
 
 function NewConversation() {
@@ -154,15 +128,27 @@ function NewConversation() {
   return <IconButton icon="plus" label="New conversation" disabled={!state.thread || running} onClick={state.restart} />;
 }
 
-function Head({ children, sheets, title = 'Conversation' }: { children: ReactNode; sheets?: ReturnType<typeof useSheet>; title?: string }) {
-  return <div className="conv-head">
+function Head({ children, sheets }: { children: ReactNode; sheets?: ReturnType<typeof useSheet> }) {
+  const state = useConversation();
+  const [renaming, setRenaming] = useState(false);
+  const shown = state?.reading?.thread ?? state?.thread;
+  const name = shown ? conversationName(shown) || 'Conversation' : 'Conversation';
+  return <><div className="conv-head">
     <Icon name="chat" />
-    <h2>{title}</h2>
     {sheets && <SheetButtons {...sheets} />}
     {sheets && <NewConversation />}
+    {sheets && <ConversationMenu search={() => sheets.search(true)} rename={() => setRenaming(true)} />}
     <span className="conv-head-gap" />
     <div className="conv-place" role="group" aria-label="Where the conversation is">{children}</div>
-  </div>;
+  </div>
+  <div className="conv-title">
+    {renaming && shown
+      ? <RenameForm thread={shown} label="Conversation name" done={() => setRenaming(false)} />
+      : <h2 title={name}>
+          {shown?.pinned && <span className="conv-pinned"><Icon name="pin" size={13} /><span className="visually-hidden">Pinned: </span></span>}
+          <span className="conv-name">{name}</span>
+        </h2>}
+  </div></>;
 }
 
 const busyStates = ['Thinking', 'Working'];
@@ -181,20 +167,20 @@ function Thinking({ label }: { label: string }) {
   </p>;
 }
 
-type Body = { seen: Seen[]; lookup: Lookup; compact?: boolean; only?: number; quiet?: boolean };
+type Body = { seen: Seen[]; lookup: Lookup; compact?: boolean; only?: number; quiet?: boolean; sheets?: ReturnType<typeof useSheet> };
 
-function Reading({ log, close }: { log: Updates; close: () => void }) {
+function Reading({ log, close, all }: { log: Updates; close: () => void; all: boolean }) {
   const state = useConversation()!;
   return <>
     <p className="marker">
-      Reading “{log.thread.title}”, an earlier conversation.{' '}
+      Reading “{conversationName(log.thread)}”, an earlier conversation.{' '}
       <button type="button" className="text-action" onClick={close}>Back to the conversation</button>
     </p>
-    <Transcript events={log.events} base={'/' + state.place + '/conversations/' + log.thread.id + '/'} busy ended respond={() => undefined} />
+    <Transcript events={log.events} base={'/' + state.place + '/conversations/' + log.thread.id + '/'} busy ended all={all} respond={() => undefined} />
   </>;
 }
 
-function ConversationBody({ seen, lookup, compact, only, quiet }: Body) {
+function ConversationBody({ seen, lookup, compact, only, quiet, sheets }: Body) {
   const state = useConversation()!;
   const [cards, setCards] = useState<Card[]>([]);
   const [brief, setBrief] = useState<Brief>();
@@ -205,8 +191,8 @@ function ConversationBody({ seen, lookup, compact, only, quiet }: Body) {
   }, [lookup, only]);
   useLayoutEffect(() => {
     const box = scroller.current;
-    if (box && !state.reading) box.scrollTop = box.scrollHeight;
-  }, [state.log, cards, state.reading]);
+    if (box && !state.reading && !sheets?.searching) box.scrollTop = box.scrollHeight;
+  }, [state.log, cards, state.reading, sheets?.searching]);
   async function local({ command, text }: Local) {
     const result = command === 'find' ? await lookup.find(text) : await lookup.status();
     const title = command === 'find' ? (text ? 'Requests matching “' + text + '”' : 'All requests') : 'In flight and waiting on you';
@@ -214,11 +200,13 @@ function ConversationBody({ seen, lookup, compact, only, quiet }: Body) {
       : { id: crypto.randomUUID(), title, items: result.value, empty: command === 'find' ? 'No request matches.' : 'Nothing is in flight.' };
     setCards(list => [...list, card]);
   }
+  const searching = !!sheets?.searching && !quiet;
   return <>
+    {searching && <ConversationSearch scope={scroller} content={state.reading ?? state.log} asked={sheets.searching} close={() => sheets.search(false)} />}
     <div ref={scroller} className="conv-scroll" role="log" aria-label="Messages" hidden={quiet}>
-      {state.reading ? <Reading log={state.reading} close={() => state.read(null)} /> : <>
+      {state.reading ? <Reading log={state.reading} close={() => state.read(null)} all={searching} /> : <>
         {brief && <BriefCard brief={brief} />}
-        {state.log && <Transcript events={state.log.events} base={state.base} busy={state.busy} only={only}
+        {state.log && <Transcript events={state.log.events} base={state.base} busy={state.busy} only={searching ? undefined : only} all={searching}
           ended={state.thread?.state === 'Ended'} respond={state.respond} edit={state.write} />}
         {!only && cards.map(card => <section key={card.id} className="list-card" aria-label={card.title}>
           <strong>{card.title}</strong>
@@ -241,8 +229,23 @@ type PaneProps = {
 
 function useSheet() {
   const [sheet, setSheet] = useState<'history' | 'files' | null>(null);
-  const toggle = (next: 'history' | 'files') => setSheet(current => current === next ? null : next);
-  return { sheet, toggle, close: () => setSheet(null) };
+  const [earlier, setEarlier] = useState<Thread | null>(null);
+  const toggle = (next: 'history' | 'files') => {
+    setEarlier(null);
+    setSheet(current => current === next ? null : next);
+  };
+  const filesOf = (thread: Thread) => {
+    setEarlier(thread);
+    setSheet('files');
+  };
+  const [searching, setSearching] = useState(0);
+  const search = (open: boolean) => setSearching(current => open ? current + 1 : 0);
+  const keys = (event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== 'f' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    search(true);
+  };
+  return { sheet, earlier, toggle, filesOf, close: () => setSheet(null), searching, search, keys };
 }
 
 function SheetButtons({ sheet, toggle }: ReturnType<typeof useSheet>) {
@@ -252,20 +255,26 @@ function SheetButtons({ sheet, toggle }: ReturnType<typeof useSheet>) {
   </div>;
 }
 
-function Sheet({ sheet, close }: ReturnType<typeof useSheet>) {
-  if (sheet === 'history') return <History close={close} />;
-  if (sheet === 'files') return <Files close={close} />;
-  return null;
+function Sheet({ sheet, close, earlier, filesOf }: ReturnType<typeof useSheet>) {
+  const thread = useConversation()?.thread;
+  if (sheet === 'history') return <HistorySheet close={close} files={filesOf} />;
+  if (sheet !== 'files') return null;
+  const of: FilesOf | null = earlier ? { id: earlier.id, title: conversationName(earlier), earlier: true }
+    : thread ? { id: thread.id, title: conversationName(thread), earlier: false } : null;
+  return of && <FilesSheet of={of} close={close} />;
 }
 
 export function ConversationWindow({ seen, lookup, putBack }: { seen: Seen[]; lookup: Lookup; putBack: () => void }) {
   const sheets = useSheet();
-  return <section className="conv conv-window" aria-label="Conversation">
+  const state = useConversation();
+  return <section className="conv conv-window" aria-label="Conversation" onKeyDown={sheets.keys}>
     <Head sheets={sheets}>
-      <IconButton icon="panels" label="Put back in the page" onClick={putBack} />
+      <IconButton icon="panels" label="Put back in the page" onClick={() => {
+        if (!state || state.leave()) putBack();
+      }} />
     </Head>
     <Sheet {...sheets} />
-    <ConversationBody seen={seen} lookup={lookup} />
+    <ConversationBody seen={seen} lookup={lookup} sheets={sheets} />
   </section>;
 }
 
@@ -299,22 +308,22 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
   }
 
   if (layout.placement === 'Bar') {
-    return <section className="conv conv-bar" data-open={bar} aria-label="Conversation">
+    return <section className="conv conv-bar" data-open={bar} aria-label="Conversation" onKeyDown={sheets.keys}>
       <Head sheets={sheets}>
         <IconButton icon={bar ? 'down' : 'up'} label={bar ? 'Shrink' : 'Show recent messages'} expanded={bar} onClick={() => setBar(!bar)} />
         <IconButton icon="panels" label="Dock as a panel" onClick={() => place('Panels')} />
         {controls}
       </Head>
       <Sheet {...sheets} />
-      <ConversationBody seen={seen} lookup={lookup} compact only={4} quiet={!bar} />
+      <ConversationBody seen={seen} lookup={lookup} compact only={4} quiet={!bar} sheets={sheets} />
     </section>;
   }
 
   if (layout.placement === 'Full') {
-    return <section className="conv conv-full" aria-label="Conversation">
+    return <section className="conv conv-full" aria-label="Conversation" onKeyDown={sheets.keys}>
       <Head sheets={sheets}>{controls}</Head>
       <Sheet {...sheets} />
-      <ConversationBody seen={seen} lookup={lookup} />
+      <ConversationBody seen={seen} lookup={lookup} sheets={sheets} />
     </section>;
   }
 
@@ -334,6 +343,7 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
     {dock.open
       ? <aside className="conv conv-dock" data-sheet={sheet} aria-label="Conversation" style={{ '--dock': dock.width + 'px' } as CSSProperties}
           onKeyDown={event => {
+            sheets.keys(event);
             if (event.key === 'Escape' && sheet) setSheet(false);
           }}>
           <div className="conv-splitter" role="separator" aria-orientation="vertical" aria-label="Resize conversation" tabIndex={0}
@@ -365,7 +375,7 @@ export function ConversationPane({ layout, onLayout, seen, lookup, window: poppe
             <IconButton className="conv-close" icon="close" label="Close" onClick={() => setSheet(false)} />
           </Head>
           <Sheet {...sheets} />
-          <ConversationBody seen={seen} lookup={lookup} />
+          <ConversationBody seen={seen} lookup={lookup} sheets={sheets} />
         </aside>
       : <aside className="conv-rail" aria-label="Conversation">
           <IconButton icon="chat" label="Show conversation" onClick={() => setDock({ open: true })} />

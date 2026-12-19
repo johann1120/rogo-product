@@ -64,7 +64,7 @@ it('lists every request once in flat rows with no group headings', async () => {
   expect(table.getAllByRole('rowgroup')).toHaveLength(2);
   expect(table.getAllByRole('row')).toHaveLength(38);
   expect(table.getAllByText('RQ-141')).toHaveLength(1);
-  expect(table.queryByRole('button')).toBeNull();
+  expect(table.queryAllByRole('button').filter(button => !button.getAttribute('aria-label')?.startsWith('Copy link to '))).toEqual([]);
   const row = table.getByRole('link', { name: 'Show the account fee on the card' }).closest('tr')!;
   expect(row.textContent).toContain('Product views / Cards, Mapping / Field mapping');
   expect(screen.queryByRole('complementary', { name: 'Needs your answer' })).toBeNull();

@@ -4,6 +4,7 @@ import type { ListSettings } from '../../core/ports/settings';
 import { compareRows, rowArea, rowShows } from '../../core/services/list';
 import { day } from '@/shared/primitives/date';
 import { requestUrl } from '../links';
+import { CopyLink } from '@/shared/ui/copy';
 import { StatusLabel, StatusLine } from '../status';
 import './table.css';
 
@@ -33,7 +34,7 @@ export function WorkTable({ place, stations, areas, rows, settings, area, select
     <tbody>
       {[...rows].sort(compareRows).map(row =>
         <tr key={row.id} className="work-row" aria-current={row.id === selected ? 'true' : undefined}>
-          <td className="number-cell">{row.number ?? ''}</td>
+          <td className="number-cell">{row.number ?? ''}<CopyLink className="row-copy" label={'Copy link to ' + row.title} path={requestUrl(place, row.id)} /></td>
           <td className="title-cell">
             <a href={requestUrl(place, row.id, area)}>{row.title}</a> <span className="kind">{row.kind}</span>
             <span className="row-area">{rowArea(row, areas, area)}</span>

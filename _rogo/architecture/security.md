@@ -35,4 +35,9 @@ Product scopes work and conversations to the current person and authorized place
    - Reject the local token file setting in production.
 7. [code] [must] **Private media stays private.** Check that the caller can read the requested file or image. Serve it with caching disabled.
    - Any reader of the request can download a file attached to that request.
-   - Serve a conversation image only to the participant in the thread containing it.
+   - Serve a conversation file only to the participant in the thread containing it, through Core's file route for that thread, which checks the pair.
+8. [code] [must] **Model HTML stays in the sandboxed mockup frame.** Show HTML the agent wrote only through `MockupView`.
+   - Use an `iframe` with `sandbox=""` and no flags, so the page has an opaque origin and runs no scripts, forms, popups or top navigation.
+   - Start its `srcdoc` with the trusted head: the policy `default-src 'none'; style-src 'unsafe-inline'; img-src data:` and the site's colours under the shared token names. Put the page after that head.
+   - Remove links that leave the page, `base`, refresh, frames, plugins and form targets before framing it.
+   - Fetch the bytes through the conversation file route, which serves them only as a download. Never navigate to the file.

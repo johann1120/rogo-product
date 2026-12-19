@@ -7,14 +7,15 @@ import { ConversationPane, PlacementSwitch, type Lookup, type PaneLayout, type P
 import { viewingOf, type Labels, type Seen } from '@/domains/assistant/core/services/viewing';
 import { usePageWindow, type PageWindow } from '@/domains/assistant/features/window';
 import { WindowNotice } from '@/domains/assistant/features/window-notice';
-import { current, earlier, files, history, respond, start, upload } from './assistant-actions';
+import { current, earlier, files, history, pin, rename, respond, start, stop, upload } from './assistant-actions';
 import { find, since, status } from './conversation-lookup';
 import { useLayout } from './layout-state';
 
 function useActions(place: string): ConversationActions {
   return useMemo(() => ({
     current: current.bind(null, place), start: start.bind(null, place), earlier: earlier.bind(null, place), history: history.bind(null, place),
-    respond: respond.bind(null, place), upload: upload.bind(null, place), files: files.bind(null, place),
+    respond: respond.bind(null, place), upload: upload.bind(null, place), files: files.bind(null, place), stop: stop.bind(null, place),
+    rename: rename.bind(null, place), pin: pin.bind(null, place),
   }), [place]);
 }
 

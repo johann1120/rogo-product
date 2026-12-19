@@ -1,7 +1,7 @@
 import { SiteError } from '@/shared/primitives/errors';
 import type { Area } from '../../../areas/core/ports/areas';
 import type { Bucket } from '../../../progress/core/ports/progress';
-import { panelWidth, windowPlace, type ConversationSettings, type ListSettings, type Panel, type WindowPlace } from '../ports/settings';
+import { panelWidth, replyLengths, windowPlace, type ConversationSettings, type ListSettings, type Panel, type WindowPlace } from '../ports/settings';
 import { activeSelection } from './areas';
 
 export function validateSettings(input: unknown, areas: Pick<Area, 'id'>[]): ListSettings {
@@ -50,9 +50,13 @@ function windowOf(input: unknown): WindowPlace {
 
 export function validateLayout(input: unknown): ConversationSettings {
   if (!input || typeof input !== 'object') throw new SiteError('INVALID', 'Invalid settings');
-  const { placement, panels, window } = input as Partial<ConversationSettings>;
+  const { placement, panels, window, reply } = input as Partial<ConversationSettings>;
   if (typeof placement !== 'string' || !placements.includes(placement) || !panels || typeof panels !== 'object') {
     throw new SiteError('INVALID', 'Invalid settings');
   }
-  return { placement, panels: { nav: panel(panels.nav), dock: panel(panels.dock) }, ...(window !== undefined && { window: windowOf(window) }) };
+  if (reply !== undefined && !replyLengths.includes(reply)) throw new SiteError('INVALID', 'Invalid settings');
+  return {
+    placement, panels: { nav: panel(panels.nav), dock: panel(panels.dock) },
+    ...(window !== undefined && { window: windowOf(window) }), ...(reply !== undefined && { reply }),
+  };
 }

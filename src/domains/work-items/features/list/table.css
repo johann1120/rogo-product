@@ -64,3 +64,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .work-row, .pills button, .project-option { transition: background-color .12s ease; }
 }
+.number-cell { white-space: nowrap; }
+.number-cell .row-copy { position: relative; z-index: 2; margin-left: 2px; opacity: 0; }
+.number-cell .row-copy .icon-button { width: 22px; height: 22px; }
+.work-row:hover .row-copy, .work-row:focus-within .row-copy, .row-copy:not([data-status=idle]) { opacity: 1; }
+@media (hover: none) { .number-cell .row-copy { display: none; } }

@@ -10,6 +10,7 @@ export type Scope = {
   project?: string;
   id: string;
   pid: string;
+  fileId: string;
   signal: AbortSignal;
 };
 export type Handlers = {
@@ -54,10 +55,10 @@ async function bodyOf(name: SiteRouteName, route: SiteRoute, request: Request) {
 }
 
 const created = new Set<SiteRouteName>(['createRequest', 'createArea', 'addNote', 'addFile', 'openConversation', 'uploadConversationFile']);
-const accepted = new Set<SiteRouteName>(['sendConversationMessage', 'answerConversation']);
+const accepted = new Set<SiteRouteName>(['sendConversationMessage', 'answerConversation', 'stopConversation']);
 
 export function checkedReply(name: SiteRouteName, value: unknown): Response {
-  if (name === 'file') {
+  if (name === 'file' || name === 'threadFile') {
     if (!(value instanceof Response) || !value.body || !value.headers.has('content-type')
       || !value.headers.has('content-disposition') || !(Number(value.headers.get('content-length')) > 0)) {
       throw new Error('Invalid binary reply');

@@ -1,28 +1,24 @@
 'use client';
 
 import { Fragment, useState } from 'react';
+import { CopyButton } from '@/shared/ui/copy';
 import { QuestionFields, readAnswers } from '@/shared/ui/question-fields';
 import type { AgentFile, Proposal, Reply, SentFile, Turn } from '../../core/ports/assistant';
 import { openQuestion } from '../../core/services/conversation';
-import { fileFormats, fileNameOf } from '../../core/services/file-formats';
+import { fileFormats, fileNameOf, sizeOf } from '../../core/services/file-formats';
 import { proposalsOf } from '../../core/services/proposals';
 import { dayOf, editDraft, timeOf, windowStart, recentWindow } from '../../core/services/commands';
 import { ActivityTimeline } from '../activity-timeline';
 import { DiagramView } from '../diagram-view';
 import { ScreenComparison } from '../screen-comparison';
 import { FileViewer } from './file-viewer';
+import { MockupView } from './mockup-view';
 import type { Command } from './state';
 import { RichText } from './rich-text';
 
 type Respond = (command: Command, value: string | Reply) => void;
 type Controls = { respond: Respond; ended: boolean; busy: boolean; edit?: (text: string) => void };
-type Props = Controls & { events: Turn[]; base: string; only?: number; now?: Date };
-
-function bytes(size: number) {
-  if (size < 1024) return size + ' B';
-  if (size < 1024 * 1024) return Math.round(size / 1024) + ' KB';
-  return (size / 1024 / 1024).toFixed(1) + ' MB';
-}
+type Props = Controls & { events: Turn[]; base: string; only?: number; now?: Date; all?: boolean };
 
 function Card({ proposal, respond, busy, ended, edit }: Controls & { proposal: Proposal }) {
   if (proposal.status === 'dismissed') return null;
@@ -56,7 +52,7 @@ function Sent({ files, base }: { files: SentFile[]; base: string }) {
   return <ul className="sent-files" aria-label="Files sent">
     {files.map(file => <li key={file.id}>
       <a href={base + encodeURIComponent(file.id) + '?download=1'} download={file.name}>{file.name}</a>
-      <span className="muted"> {bytes(file.bytes)}</span>
+      <span className="muted"> {sizeOf(file.bytes)}</span>
     </li>)}
   </ul>;
 }
@@ -70,7 +66,7 @@ function FileCard({ file, base, latest }: { file: AgentFile; base: string; lates
       <span className="file-kind" aria-hidden="true">{format.badge}</span>
       <div>
         <strong>{file.name}</strong>
-        <span className="muted">{format.kind} · Version {file.version}{latest ? '' : ', replaced by a later version'} · {bytes(file.bytes)}</span>
+        <span className="muted">{format.kind} · Version {file.version}{latest ? '' : ', replaced by a later version'} · {sizeOf(file.bytes)}</span>
       </div>
     </div>
     <div className="chat-actions">
@@ -81,7 +77,7 @@ function FileCard({ file, base, latest }: { file: AgentFile; base: string; lates
   </section>;
 }
 
-export function Transcript({ events, base, only, now = new Date(), ...controls }: Props) {
+export function Transcript({ events, base, only, now = new Date(), all, ...controls }: Props) {
   const [shown, setShown] = useState(recentWindow);
   const active = openQuestion(events);
   const proposals = proposalsOf(events);
@@ -90,7 +86,7 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
   for (const turn of events) if (turn.file) latestFile.set(turn.file.key, Math.max(latestFile.get(turn.file.key) ?? 0, turn.file.version));
   const keep = events.flatMap((turn, index) => (turn.question && turn.question === active)
     || (turn.proposal && proposals.get(turn.proposal.id)?.status === 'pending') ? [index] : []);
-  const start = only ? Math.max(0, events.length - only) : windowStart(events.length, shown, keep);
+  const start = all ? 0 : only ? Math.max(0, events.length - only) : windowStart(events.length, shown, keep);
   const visible = events.slice(start);
   const placed = new Set<string>();
   for (const turn of events.slice(0, start)) if (turn.proposal) placed.add(turn.proposal.id);
@@ -100,7 +96,7 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
       Show earlier messages
     </button>}
     {visible.map(turn => {
-      const { sequence, message, notice, question, answered, comparison, activity, diagram, images, proposal, files, file, viewing, summarised, at } = turn;
+      const { sequence, message, notice, question, answered, comparison, activity, diagram, mockup, images, proposal, files, file, viewing, summarised, at } = turn;
       const label = dayOf(at, now);
       const divider = label && label !== day ? label : null;
       if (label) day = label;
@@ -113,25 +109,26 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
         {notice && <p className="notice" role="status">{notice}</p>}
         {message && <div className="message" data-author={message.author}>
           {message.author === 'You'
-            ? <p className="bubble"><span className="visually-hidden">You: </span>{message.text}</p>
-            : <div className="bubble rich"><span className="visually-hidden">Agent: </span><RichText text={message.text} /></div>}
-          {(time || viewing?.length) && <p className="message-meta">
+            ? <p className="bubble" data-search=""><span className="visually-hidden">You: </span>{message.text}</p>
+            : <div className="bubble rich" data-search=""><span className="visually-hidden">Agent: </span><RichText text={message.text} /></div>}
+          {(time || viewing?.length || message.author === 'Agent') && <p className="message-meta">
             {time && <time dateTime={at}>{time}</time>}
             {viewing?.length ? <span>About {viewing.join(', ')}</span> : null}
+            {message.author === 'Agent' && <CopyButton className="copy-answer" label="Copy answer" text={message.text} />}
           </p>}
           {files?.length ? <Sent files={files} base={base} /> : null}
         </div>}
         {!message && files?.length ? <div className="message" data-author="You"><Sent files={files} base={base} /></div> : null}
         {question && (!controls.ended && question === active
-          ? <form className="agent-question question-fields" onSubmit={event => {
+          ? <form className="agent-question question-fields" data-search="" onSubmit={event => {
               event.preventDefault();
               controls.respond('answer', { questionId: question.id, answers: readAnswers(question.questions, event.currentTarget) });
             }}>
               <QuestionFields questions={question.questions} disabled={controls.busy} />
               <button className="primary" disabled={controls.busy}>Send answers</button>
             </form>
-          : <div className="message" data-author="Agent">{question.questions.map(item => <p key={item.id} className="bubble">{item.text}</p>)}</div>)}
-        {answered && <div className="message" data-author="You"><p className="bubble">
+          : <div className="message" data-author="Agent">{question.questions.map(item => <p key={item.id} className="bubble" data-search="">{item.text}</p>)}</div>)}
+        {answered && <div className="message" data-author="You"><p className="bubble" data-search="">
           {answered.answers.map(answer => {
             const prompt = questions.get(answered.id)?.questions.find(item => item.id === answer.questionId);
             const choice = prompt?.choices.find(item => item.id === answer.choiceId);
@@ -141,6 +138,7 @@ export function Transcript({ events, base, only, now = new Date(), ...controls }
         {comparison && <ScreenComparison view={comparison} />}
         {activity && <ActivityTimeline activity={activity} />}
         {diagram && <DiagramView diagram={diagram} />}
+        {mockup && <MockupView mockup={mockup} base={base} />}
         {images && <div className="comparison">{images.map(({ fileId, label: name }) => <figure key={fileId}>
           <img src={base + encodeURIComponent(fileId)} width="240" height="172" alt={name} />
           <figcaption>{name}</figcaption>

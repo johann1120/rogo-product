@@ -44,7 +44,7 @@ function control(command: 'ids' | 'progress' | 'complete' | 'merge' | 'reset' | 
 
 const ids = await control('ids');
 const fixture: Fixture = {
-  ids, op: () => crypto.randomUUID(),
+  ids, scripted: false, op: () => crypto.randomUUID(),
   async reset() { Object.assign(ids, await control('reset')); },
   async emit() { await control('emit'); },
   async revoke() { await control('revoke'); },
@@ -59,7 +59,7 @@ for (const [name, contract] of Object.entries({
   areaWritesContract, eventsContract, intakeContract, assistantContract,
 })) describe(name, () => contract(fixture));
 
-it('proposes, creates and undoes a two-part request as a requester', async () => {
+it.skipIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('proposes, creates and undoes a two-part request as a requester', async () => {
   const { assistant, work } = await fixture.connect('requester');
   const before = new Set((await work.list()).rows.map(row => row.id));
   const op = fixture.op;
@@ -85,7 +85,7 @@ it('proposes, creates and undoes a two-part request as a requester', async () =>
   expect((await events()).some(turn => turn.decision?.outcome === 'undone')).toBe(true);
 });
 
-it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model reads the guide and proposes ordered work', async () => {
+it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model reads the guide and proposes work that Rogo places', async () => {
   const { assistant, work } = await fixture.connect('requester');
   const before = new Set((await work.list()).rows.map(row => row.id));
   const thread = await assistant.current();
@@ -95,26 +95,18 @@ it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model reads the gui
   await expect.poll(answer, { timeout: 60000, interval: 1000 }).toContain('sample-repo');
   await expect.poll(answer, { timeout: 6000 }).toMatch(/\bdisplay\b/i);
   expect(await answer()).not.toContain(ids.product);
-  await assistant.send(fixture.op(), thread.id, [
-    'Use product_work_create to propose one new request titled Export monthly statements in Cards.',
-    'Use two parts in distinct repositories. First Calculate monthly totals in the arithmetic repository.',
-    'Then Download a statement in the other repository, dependent on the totals being merged.',
-    'Use those exact part titles. Sum the selected month and download a CSV of the totals. This is a separate request from any existing examples.',
-  ].join(' '));
-  await expect.poll(async () => (await events()).some(turn => turn.proposal), { timeout: 150000, interval: 1000 }).toBe(true);
-  const turns = await events();
-  const card = turns.find(turn => turn.proposal)!.proposal!;
-  expect(card.parts).toEqual([
-    { title: 'Calculate monthly totals', waitsFor: [] },
-    { title: 'Download a statement', waitsFor: ['Calculate monthly totals'] },
-  ]);
+  await assistant.send(fixture.op(), thread.id, 'Propose a new request titled Export monthly statements in Cards: sum the selected month and download a CSV of the totals. This is separate from any existing examples. Propose it now without asking me anything.');
+  const proposal = async () => (await events()).find(turn => turn.proposal)?.proposal;
+  await expect.poll(proposal, { timeout: 150000, interval: 1000 }).toBeDefined();
+  const card = (await proposal())!;
+  expect(card.summary).toMatch(/monthly statements/i);
   expect((await work.list()).rows.every(row => before.has(row.id))).toBe(true);
   await assistant.accept(fixture.op(), thread.id, card.id);
   const added = async () => (await work.list()).rows.filter(row => !before.has(row.id));
   await expect.poll(added, { timeout: 10000 }).toHaveLength(1);
   const [request] = await added();
-  expect(request!.status.parts).toHaveLength(2);
-  expect(request!.status.parts!.find(part => part.waitsFor.length)?.waitsFor).toEqual([request!.id]);
+  expect(request!.title).toMatch(/monthly statements/i);
+  expect(request!.status.parts?.length ?? 1).toBe(card.parts?.length ?? 1);
   console.info(JSON.stringify({ conversation: thread.id, request: request!.id, parts: card.parts }));
 }, 240000);
 
@@ -153,13 +145,60 @@ it('shows the Delivery sequence to all three Core roles', async () => {
   await deliverySequence(fixture, { parallel: ids.activeMatch, correction: ids.pastMatch, missing: ids.nearby, done: ids.request });
 }, 45000);
 
-it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model draws a UI comparison', async () => {
+it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model sketches a UI change as a comparison', async () => {
   const { assistant } = await fixture.connect('requester');
   const thread = await assistant.current();
-  await assistant.send(fixture.op(), thread.id, 'Show a visual comparison for a UI change. The current Orders header has the title Orders and a Search box. Add an Export CSV button beside Search. Show the before and after screens only. Do not create a request yet.');
+  await assistant.send(fixture.op(), thread.id, 'Give me a quick sketch of a UI change. The current Orders header has the title Orders and a Search box. Add an Export CSV button beside Search. Before and after only. Do not create a request yet.');
   const drawing = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.comparison)?.comparison;
   await expect.poll(drawing, {timeout: 90000, interval: 1000}).toBeDefined();
   const view = await drawing();
   expect(view!.before.length).toBeGreaterThan(0);
   expect(view!.after.flatMap(region => region.items).some(item => /export/i.test(item.label))).toBe(true);
 }, 120000);
+
+it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model shows a realistic UI change as an HTML mockup', async () => {
+  const { assistant } = await fixture.connect('requester');
+  const thread = await assistant.start({ kind: 'product', id: ids.product });
+  await assistant.send(fixture.op(), thread.id, 'Show me a realistic mockup of a change to our Orders page header. Today the header is a white bar with the title Orders on the left and a Search box on the right; there is no other button. Add an Export CSV button beside Search. That is the whole layout, so draw it from this description. Do not create a request yet.');
+  const mockup = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.mockup)?.mockup;
+  await expect.poll(mockup, { timeout: 180000, interval: 1000 }).toBeDefined();
+  const shown = (await mockup())!;
+  expect(shown.title.length).toBeGreaterThan(0);
+  const listed = (await assistant.files(thread.id)).find(file => file.id === shown.fileId);
+  expect(listed).toMatchObject({ kind: 'mockup', from: 'agent' });
+  const page = new TextDecoder().decode((await assistant.file(thread.id, shown.fileId)).data);
+  expect(page).toMatch(/export/i);
+  expect(page).not.toMatch(/<script/i);
+}, 240000);
+
+it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model makes a PDF with a code block', async () => {
+  const { assistant } = await fixture.connect('requester');
+  const thread = await assistant.start({ kind: 'product', id: ids.product });
+  await assistant.send(fixture.op(), thread.id, 'Make a one-page PDF that explains how to list the open requests, with a short shell code block that calls curl. Keep it brief.');
+  const file = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.file)?.file;
+  await expect.poll(file, { timeout: 180000, interval: 1000 }).toBeDefined();
+  const made = (await file())!;
+  expect(made.format).toBe('pdf');
+  const pdf = new TextDecoder('latin1').decode((await assistant.file(thread.id, made.id)).data);
+  expect(pdf.startsWith('%PDF-')).toBe(true);
+  expect(pdf).toMatch(/RobotoMono/);
+}, 240000);
+
+it.runIf(process.env['SITE_LOCAL_REAL_MODEL'] === '1')('real model answers shorter at Short than at Detailed', async () => {
+  const { assistant, layout } = await fixture.connect('requester');
+  const saved = await layout.read();
+  const questions = ['Why would a request wait on me?', 'What does the Delivery sequence of a request show?', 'How do areas group the work?'];
+  const lengths = { Short: 0, Detailed: 0 };
+  for (const question of questions) {
+    for (const reply of ['Short', 'Detailed'] as const) {
+      await layout.save({ ...saved, reply });
+      const thread = await assistant.start({ kind: 'product', id: ids.product });
+      await assistant.send(fixture.op(), thread.id, question);
+      const answer = async () => (await assistant.events(thread.id, 0)).events.find(turn => turn.message?.author === 'Agent')?.message?.text;
+      await expect.poll(answer, { timeout: 120000, interval: 1000 }).toBeDefined();
+      lengths[reply] += (await answer())!.length;
+    }
+  }
+  await layout.save(saved);
+  expect(lengths.Short).toBeLessThan(lengths.Detailed);
+}, 900000);

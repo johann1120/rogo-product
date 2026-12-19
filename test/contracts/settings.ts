@@ -27,6 +27,16 @@ export function layoutContract({ connect }: Fixture<'layout'>) {
     expect(await layout.read()).toEqual(saved);
   });
 
+  it('remembers the answer length and refuses one it does not know', async () => {
+    const { layout } = await connect();
+    const saved: ConversationSettings = { ...conversationDefaults, reply: 'Short' };
+    await layout.save(saved);
+    expect(await (await connect()).layout.read()).toEqual(saved);
+    await expect(layout.save({ ...saved, reply: 'Tiny' as 'Short' })).rejects.toMatchObject({ code: 'INVALID' });
+    await layout.save({ ...saved, reply: 'Detailed' });
+    expect(await (await connect()).layout.read()).toEqual({ ...saved, reply: 'Detailed' });
+  });
+
   it('remembers where the conversation window was and refuses a window it cannot place', async () => {
     const { layout } = await connect();
     const saved: ConversationSettings = { ...conversationDefaults, window: { width: 480, height: 760, left: -1200, top: 40 } };

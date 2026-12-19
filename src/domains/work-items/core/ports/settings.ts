@@ -15,7 +15,9 @@ export const defaults: ListSettings = { areas: [], view: 'Label', who: 'Everyone
 export type Placement = 'Panels' | 'Bar' | 'Full';
 export type Panel = { open: boolean; width: number };
 export type WindowPlace = { width: number; height: number; left: number; top: number };
-export type ConversationSettings = { placement: Placement; panels: { nav: Panel; dock: Panel }; window?: WindowPlace };
+export type ReplyLength = 'Short' | 'Normal' | 'Detailed';
+export const replyLengths: ReplyLength[] = ['Short', 'Normal', 'Detailed'];
+export type ConversationSettings = { placement: Placement; panels: { nav: Panel; dock: Panel }; window?: WindowPlace; reply?: ReplyLength };
 
 export const windowPlace = { minSide: 200, maxSide: 10000, maxEdge: 10000 };
 

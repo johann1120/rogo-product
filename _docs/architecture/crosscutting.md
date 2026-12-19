@@ -10,7 +10,10 @@ SameSite=Lax cookie. Unknown and archived area ids drop out.
 
 Core handles replay per command. Request creation, notes, area changes and
 intake answers carry `opId`. A file upload uses its name and contents.
-A conversation message carries `clientId`. Conversation answers identify
+A conversation message carries `clientId`, and its priority when it steers a
+running turn (`now`) or waits for it (`next`); Core refuses the same id at
+another priority. Queued messages live in the page only, each with its own id
+and the payload it was first sent with. Conversation answers identify
 the question batch and its answers. Opening or closing a conversation and
 deciding a proposal carry no operation id. The sample keeps receipts scoped
 to the person, place, command, target and payload.
@@ -64,11 +67,15 @@ areas. Core scopes private conversations to the product and participant.
 
 Any reader of a request can download its attachments. The server checks
 that the file belongs to the requested item before download. A conversation
-image has to appear in the participant's thread. Both responses are private
+file (an upload, an agent file, a picture or a mockup) has to belong to the
+participant's conversation; Core checks the conversation and file pair. Both responses are private
 and uncached.
 Browser uploads support PNG, JPEG, PDF and plain text up to 2 MiB. The action
 envelope allows 2100 KiB including form overhead. The scripted comparison uses
 two server-authored SVGs. Only accepting the proposal attaches its files.
+A before/after mockup is an HTML page the agent wrote. The site fetches it as
+bytes and shows it in a frame sandboxed with no permissions, behind a content
+policy that loads nothing, after removing anything that would leave the page.
 The sample allows two open conversations per person and place, 40 messages per
 person and 120 per site per UTC day.
 

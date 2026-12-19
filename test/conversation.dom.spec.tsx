@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resolvePlace } from '@/app/resolve';
 import { resetSample } from '@/app/sample-state';
-import { current, earlier, files, history, respond, start, upload } from '@/app/assistant-actions';
+import { current, earlier, files, history, pin, rename, respond, start, stop, upload } from '@/app/assistant-actions';
 import { find, since, status } from '@/app/conversation-lookup';
 import { ConversationProvider, type Signal } from '@/domains/assistant/features/conversation/state';
 import { ConversationPane, type PaneLayout } from '@/domains/assistant/features/conversation/pane';
@@ -16,7 +16,8 @@ afterEach(() => vi.unstubAllGlobals());
 const key = 'visuals';
 const actions = {
   current: current.bind(null, key), start: start.bind(null, key), earlier: earlier.bind(null, key), history: history.bind(null, key),
-  respond: respond.bind(null, key), upload: upload.bind(null, key), files: files.bind(null, key),
+  respond: respond.bind(null, key), upload: upload.bind(null, key), files: files.bind(null, key), stop: stop.bind(null, key),
+  rename: rename.bind(null, key), pin: pin.bind(null, key),
 };
 const lookup = { find: find.bind(null, key), status: status.bind(null, key), since: since.bind(null, key) };
 const docked: PaneLayout = { placement: 'Panels', dock: { open: true, width: 400 } };
@@ -181,7 +182,8 @@ it('shows an agent-made file as a card with a viewer, a download and the Files l
   expect(table.getByRole('cell', { name: 'Rate, fees' })).toBeTruthy();
   await click('Files');
   const list = within(await screen.findByRole('region', { name: 'Files' }));
-  expect(await list.findByRole('link', { name: 'Requests' })).toBeTruthy();
+  const row = within(await list.findByRole('listitem', { name: 'Requests' }));
+  expect(row.getByRole('link', { name: 'Download' }).getAttribute('download')).toBe('Requests.csv');
 }, 12000);
 
 it('shows a file the agent made as a PDF by its kind, with a download named for it and no viewer', async () => {
@@ -193,7 +195,8 @@ it('shows a file the agent made as a PDF by its kind, with a download named for 
   expect(card.getByRole('link', { name: 'Download' }).getAttribute('download')).toBe('Requests.pdf');
   await click('Files');
   const list = within(await screen.findByRole('region', { name: 'Files' }));
-  expect((await list.findByRole('link', { name: 'Requests' })).getAttribute('download')).toBe('Requests.pdf');
+  const row = within(await list.findByRole('listitem', { name: 'Requests' }));
+  expect(row.getByRole('link', { name: 'Download' }).getAttribute('download')).toBe('Requests.pdf');
   expect(list.getByText(/PDF · Version 1/)).toBeTruthy();
 }, 12000);
 
@@ -279,7 +282,7 @@ it('moves between the bar, full screen and the panel', async () => {
 it('reads earlier conversations as read-only history with their subjects', async () => {
   const place = await resolvePlace(key);
   const thread = await place.assistant.current();
-  mount({ overrides: { earlier: async () => ({ value: { threads: [{ ...thread, id: thread.id, title: 'Cards on phones', subject: { kind: 'area', id: 'cards' }, state: 'Ended' }], older: 'next' } }) } });
+  mount({ overrides: { earlier: async () => ({ value: { threads: [{ ...thread, id: thread.id, title: 'Cards on phones', subject: { kind: 'area', id: 'cards' }, state: 'Ended' }], older: 'next', pinned: [] } }) } });
   await say('Earlier words');
   await click('Earlier');
   const sheet = within(await screen.findByRole('region', { name: 'Earlier conversations' }));
@@ -298,7 +301,7 @@ it('shows a recent window with day dividers, earlier messages on demand and the 
     sequence: index + 1, at: at(index < 25 ? 15 : 16, index), message: { author: index % 2 ? 'Agent' : 'You', text: 'Message ' + (index + 1) },
   }));
   events[45] = { ...events[45]!, summarised: { upTo: 40, at: at(16, 45) } };
-  const thread = { id: 'long', title: 'Conversation', subject: { kind: 'product' as const, id: key }, state: 'Waiting for you' as const };
+  const thread = { id: 'long', title: 'Conversation', pinned: false, subject: { kind: 'product' as const, id: key }, state: 'Waiting for you' as const };
   mount({ overrides: {
     current: async () => ({ value: thread }),
     history: async () => ({ value: { thread, events, cursor: 50 } }),

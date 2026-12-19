@@ -30,14 +30,18 @@ function toCore(value: ListSettings): WorkListSettings {
 
 const placements = { panels: 'Panels', bar: 'Bar', full: 'Full' } as const;
 
-function layoutFromCore({ placement, panels, window }: SiteConversationSettings): ConversationSettings {
-  return { placement: placements[placement], panels, ...(window && { window }) };
+const replies = { short: 'Short', normal: 'Normal', detailed: 'Detailed' } as const;
+
+function layoutFromCore({ placement, panels, window, replyLength }: SiteConversationSettings): ConversationSettings {
+  return { placement: placements[placement], panels, ...(window && { window }), ...(replyLength && { reply: replies[replyLength] }) };
 }
 
 const corePlacements = { Panels: 'panels', Bar: 'bar', Full: 'full' } as const;
 
-function layoutToCore({ placement, panels, window }: ConversationSettings): SiteConversationSettings {
-  return { placement: corePlacements[placement], panels, ...(window && { window }) };
+const coreReplies = { Short: 'short', Normal: 'normal', Detailed: 'detailed' } as const;
+
+function layoutToCore({ placement, panels, window, reply }: ConversationSettings): SiteConversationSettings {
+  return { placement: corePlacements[placement], panels, ...(window && { window }), ...(reply && { replyLength: coreReplies[reply] }) };
 }
 
 export function apiLayout(call: SiteApi['call']): Layout {

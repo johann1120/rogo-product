@@ -35,7 +35,7 @@ export function sampleFixture(): Fixture {
     };
   }
   return {
-    ids, connect, op,
+    ids, connect, op, scripted: true,
     async reset() { resetSample(); revoked = false; jar.clear(); },
     async revoke() { revoked = true; },
     async emit() { await (await connect()).writes.note(op(), ids.request, 'Updated'); },

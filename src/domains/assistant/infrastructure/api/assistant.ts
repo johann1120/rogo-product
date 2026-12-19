@@ -3,18 +3,24 @@ import type {
 } from '@/shared/core-api';
 import { SiteError } from '@/shared/primitives/errors';
 import type { Assistant, Reply, Thread, Turn } from '../../core/ports/assistant';
-import { validateConversationUpload, validateFileIds, validateViewing } from '../../core/services/conversation';
+import {
+  validateConversationName, validateConversationQuery, validateConversationUpload, validateFileIds, validatePriority, validateViewing,
+} from '../../core/services/conversation';
 import { proposalSummary } from '../../core/services/proposals';
 
 const states: Record<SiteConversationState, Thread['state']> = {
   thinking: 'Thinking', working: 'Working', waiting_for_you: 'Waiting for you', ended: 'Ended',
 };
 
-function threadOf({ id, subject, title, state }: SiteConversation, productId: string): Thread {
+function threadOf({ id, subject, title, name, pinned, state }: SiteConversation, productId: string): Thread {
   return {
-    id, title, state: states[state],
+    id, title, ...(name !== undefined && { name }), pinned: pinned ?? false, state: states[state],
     subject: subject.kind === 'product' ? { kind: subject.kind, id: productId } : subject,
   };
+}
+
+function ended(list: SiteConversation[], productId: string) {
+  return list.filter(item => item.state === 'ended').map(item => threadOf(item, productId));
 }
 
 function answerOf({ questionId, text, choiceId }: SiteAnswer): Reply['answers'] {
@@ -30,11 +36,12 @@ const contents: { [K in keyof Events]: (event: Events[K]) => Content | undefined
     ...(viewing?.length && { viewing }),
     ...(files?.length && { files: files.map(({ id, name, contentType, bytes }) => ({ id, name, contentType, bytes })) }),
   }),
-  answer: ({ text, comparison, activity, diagram, file, summarised, notAnswered, at }) => {
+  answer: ({ text, comparison, activity, diagram, mockup, file, summarised, notAnswered, at }) => {
     if (notAnswered) return { notice: text };
     if (comparison) return { comparison };
     if (activity) return { activity };
     if (diagram) return { diagram };
+    if (mockup) return { mockup };
     if (file) return { file };
     return {
       message: { author: 'Agent', text },
@@ -57,7 +64,7 @@ function turnOf<K extends keyof Events>(event: Events[K] & { type: K }): Turn[] 
   return content ? [{ sequence: event.seq, at: event.at, ...content }] : [];
 }
 
-export function apiAssistant({ call, download, uploadToConversation }: Pick<SiteApi, 'call' | 'download' | 'uploadToConversation'>, { productId, can }: { productId: string; can: { canTalkToAgent: boolean } }): Assistant {
+export function apiAssistant({ call, downloadThreadFile, uploadToConversation }: Pick<SiteApi, 'call' | 'downloadThreadFile' | 'uploadToConversation'>, { productId, can }: { productId: string; can: { canTalkToAgent: boolean } }): Assistant {
   async function find(id: string) {
     if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
     let before: string | undefined;
@@ -68,11 +75,6 @@ export function apiAssistant({ call, download, uploadToConversation }: Pick<Site
       if (!data.older || data.older === before) throw new SiteError('NOT_FOUND');
       before = data.older;
     }
-  }
-
-  function mentions(events: Turn[], fileId: string) {
-    return events.some(turn => turn.file?.id === fileId || turn.files?.some(file => file.id === fileId)
-      || turn.images?.some(image => image.fileId === fileId));
   }
 
   async function* pages(id: string, after: number) {
@@ -104,12 +106,26 @@ export function apiAssistant({ call, download, uploadToConversation }: Pick<Site
         : await call('openConversation', { params: { productId }, body: { subject } });
       return threadOf(data, productId);
     },
-    async history(before) {
+    async history(before, q) {
       if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
       if (before !== undefined && !/^[A-Za-z0-9_-]{1,400}$/.test(before)) throw new SiteError('INVALID');
-      const { data } = await call('conversations', { params: { productId }, query: before === undefined ? {} : { before } });
-      const threads = data.conversations.filter(item => item.state === 'ended').map(item => threadOf(item, productId));
-      return { threads, older: data.older ?? null };
+      const words = validateConversationQuery(q);
+      const query = { ...(before !== undefined && { before }), ...(words !== undefined && { q: words }) };
+      const { data } = await call('conversations', { params: { productId }, query });
+      return {
+        threads: ended(data.conversations, productId), older: data.older ?? null,
+        pinned: before === undefined ? ended(data.pinned ?? [], productId) : [],
+      };
+    },
+    async rename(id, name) {
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      const { data } = await call('updateConversation', { params: { productId, id }, body: { name: validateConversationName(name) } });
+      return threadOf(data, productId);
+    },
+    async pin(id, pinned) {
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      const { data } = await call('updateConversation', { params: { productId, id }, body: { pinned } });
+      return threadOf(data, productId);
     },
     async events(id, after) {
       const thread = await find(id);
@@ -122,12 +138,17 @@ export function apiAssistant({ call, download, uploadToConversation }: Pick<Site
       }
       return { thread, events, cursor };
     },
-    async send(clientId, id, text, viewing, fileIds) {
+    async send(clientId, id, text, viewing, fileIds, priority) {
       const seen = validateViewing(viewing);
       const files = validateFileIds(fileIds);
+      const order = validatePriority(priority);
       await call('sendConversationMessage', { params: { productId, id }, body: {
-        clientId, text, ...(seen.length && { viewing: seen }), ...(files.length && { fileIds: files }),
+        clientId, text, ...(seen.length && { viewing: seen }), ...(files.length && { fileIds: files }), ...(order && { priority: order }),
       } });
+    },
+    async stop(id) {
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      await call('stopConversation', { params: { productId, id } });
     },
     async upload(file) {
       if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
@@ -136,17 +157,13 @@ export function apiAssistant({ call, download, uploadToConversation }: Pick<Site
       return { id: sent.id, name: sent.name, contentType: sent.contentType, bytes: sent.bytes };
     },
     async files(id) {
-      const current = await this.current();
-      if (current.id !== id) throw new SiteError('NOT_FOUND');
-      const { data } = await call('conversationFiles', { params: { productId } });
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      const { data } = await call('threadFiles', { params: { productId, id } });
       return data.files;
     },
     async file(id, fileId) {
-      for await (const page of pages(id, 0)) {
-        if (!mentions(page.events.flatMap(turnOf), fileId)) continue;
-        return download({ params: { productId, id: fileId } });
-      }
-      throw new SiteError('NOT_FOUND');
+      if (!can.canTalkToAgent) throw new SiteError('NOT_ALLOWED');
+      return downloadThreadFile({ params: { productId, id, fileId } });
     },
     async answer(_op, id, { questionId, answers }) {
       await call('answerConversation', { params: { productId, id }, body: { questionId, answers } });

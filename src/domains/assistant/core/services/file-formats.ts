@@ -23,6 +23,12 @@ export const fileFormats: Record<AgentFileFormat, FileFormat> = {
   },
 };
 
+export function sizeOf(size: number) {
+  if (size < 1024) return size + ' B';
+  if (size < 1024 * 1024) return Math.round(size / 1024) + ' KB';
+  return (size / 1024 / 1024).toFixed(1) + ' MB';
+}
+
 export function fileNameOf(file: { name: string; format: AgentFileFormat }) {
   const { extension } = fileFormats[file.format];
   return file.name.toLowerCase().endsWith(extension) ? file.name : file.name + extension;

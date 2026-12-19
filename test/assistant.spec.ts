@@ -35,8 +35,8 @@ function setup() {
   function earlier(subject: Subject, person = 'person', place = 'visuals', ended = true) {
     const id = crypto.randomUUID();
     state.sessions.set(id, {
-      person, place, thread: { id, subject, title: subject.id, state: ended ? 'Ended' : 'Waiting for you' },
-      events: [{ sequence: 1, message: { author: 'Agent', text: 'Earlier' } }], pending: [], effects: new Map(),
+      person, place, thread: { id, subject, title: subject.id, pinned: false, state: ended ? 'Ended' : 'Waiting for you' },
+      events: [{ sequence: 1, message: { author: 'Agent', text: 'Earlier' } }], pending: [], held: [], effects: new Map(),
     });
     return id;
   }
@@ -261,7 +261,7 @@ it('pages earlier conversations fifty at a time, newest first', async () => {
   const first = await assistant.history();
   expect(first.threads.map(thread => thread.id)).toEqual(ids.toReversed().slice(0, 50));
   const second = await assistant.history(first.older!);
-  expect(second).toEqual({ threads: [expect.objectContaining({ id: ids[1] }), expect.objectContaining({ id: ids[0] })], older: null });
+  expect(second).toEqual({ threads: [expect.objectContaining({ id: ids[1] }), expect.objectContaining({ id: ids[0] })], older: null, pinned: [] });
   await expect(assistant.history('unknown')).rejects.toMatchObject({ code: 'INVALID' });
 });
 

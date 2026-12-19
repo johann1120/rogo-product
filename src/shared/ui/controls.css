@@ -61,3 +61,10 @@
 }
 .icon-button:hover:not(:disabled), .icon-button[aria-pressed=true] { color: var(--pine); background: var(--mint); }
 .icon-button:disabled { opacity: .4; cursor: default; }
+.copy { position: relative; display: inline-flex; align-items: center; }
+.copy[data-status=copied] .icon-button { color: var(--pine); }
+.copy-note:empty { display: none; }
+.copy-note { position: absolute; top: calc(100% + 2px); right: 0; z-index: 2; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 12px; white-space: nowrap; pointer-events: none; }
+.copy[data-status=failed] .copy-note { background: var(--red); }
+.copy-link .icon-button { width: 24px; height: 24px; vertical-align: middle; }
+.copy-link svg { width: 13px; height: 13px; }

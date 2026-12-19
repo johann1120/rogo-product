@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useSyncExternalStore, type ReactNode } from 'react';
+import { CopyLink } from '@/shared/ui/copy';
 
 type Block =
   | { kind: 'paragraph'; lines: string[] }
@@ -121,6 +122,17 @@ function safeHref(href: string) {
   return /^(https?:\/\/|mailto:)/i.test(href) ? href : null;
 }
 
+const requestPath = /^\/[^/?#]+\/work\/(?!new(?:[/?#]|$))[^/?#]+/;
+const quiet = () => () => undefined;
+
+function SiteLinkCopy({ href }: { href: string }) {
+  const origin = useSyncExternalStore(quiet, () => window.location.origin, () => '');
+  if (!origin) return null;
+  const url = new URL(href);
+  if (url.origin !== origin || !requestPath.test(url.pathname)) return null;
+  return <CopyLink className="rich-copy" label="Copy link" path={url.pathname + url.search} />;
+}
+
 function inline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -135,7 +147,7 @@ function inline(text: string): ReactNode[] {
     else if (label !== undefined) {
       const target = safeHref(href!);
       nodes.push(target
-        ? <a key={key} href={target} target="_blank" rel="noopener noreferrer">{inline(label)}</a>
+        ? <Fragment key={key}><a href={target} target="_blank" rel="noopener noreferrer">{inline(label)}</a>{/^https?:/i.test(target) && <SiteLinkCopy href={target} />}</Fragment>
         : <Fragment key={key}>{whole}</Fragment>);
     }
     last = at + whole.length;

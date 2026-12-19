@@ -5,7 +5,8 @@ import { useId, useRef, useState, type ClipboardEvent, type DragEvent, type Keyb
 import { conversationFileTypes, maxMessage, openQuestion } from '../../core/services/conversation';
 import { commandsFor, localCommand, type Local } from '../../core/services/commands';
 import { viewingLine, type Seen } from '../../core/services/viewing';
-import { useConversation } from './state';
+import { ReplyLengthProblem, ReplyLengthSwitch } from './reply-length';
+import { useConversation, workingStates, type Chip } from './state';
 
 type Props = { seen: Seen[]; compact?: boolean; local: (command: Local) => void };
 
@@ -17,15 +18,22 @@ export function Composer({ seen, compact, local }: Props) {
   const picker = useRef<HTMLInputElement>(null);
   const list = useId();
   if (!state) return null;
-  const { thread, log, busy, draft, setDraft, attached, uploading, attach, detach, respond, composer, error } = state;
+  const { thread, log, busy, draft, setDraft, attached, uploading, attach, detach, respond, composer, error, queued, stop, stopping } = state;
   if (!thread || !log || thread.state === 'Ended' || openQuestion(log.events)) {
-    return error ? <p role="alert" className="composer-error">{error}</p> : null;
+    const held = thread?.state !== 'Ended' && queued.length > 0;
+    if (!error && !held) return null;
+    return <>
+      {error && <p role="alert" className="composer-error">{error}</p>}
+      {held && <div className="composer"><Queued chips={queued} after="you answer" /></div>}
+    </>;
   }
   const commands = commandsFor(draft);
-  const ready = thread.state === 'Waiting for you' && !busy && !uploading.length;
+  const ready = !busy && !uploading.length;
+  const working = workingStates.includes(thread.state);
   const shown = leftOut ? [] : seen;
+  const viewing = () => shown.map(({ kind, id }) => ({ kind, id }));
 
-  function send() {
+  function send(later = false) {
     const text = draft.trim();
     if (!text || !ready) return;
     const handled = localCommand(text);
@@ -34,7 +42,8 @@ export function Composer({ seen, compact, local }: Props) {
       setDraft('');
       return;
     }
-    respond('send', text, shown.map(({ kind, id }) => ({ kind, id })));
+    if (working && later) state!.queue(text, viewing());
+    else respond('send', text, viewing(), working ? 'now' : undefined);
   }
 
   function pick(index: number) {
@@ -66,7 +75,7 @@ export function Composer({ seen, compact, local }: Props) {
     }
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      send();
+      send(event.altKey);
     }
   }
 
@@ -110,9 +119,12 @@ export function Composer({ seen, compact, local }: Props) {
       {uploading.map((file, index) => <li key={'up' + index} aria-busy="true"><span>Adding {file.name}</span></li>)}
     </ul>}
     {error && <p role="alert">{error}</p>}
+    <ReplyLengthProblem />
+    {queued.length > 0 && <Queued chips={queued} />}
     <div className="compose-box">
       <textarea ref={composer} aria-label="Message" rows={compact ? 1 : 3} maxLength={maxMessage}
-        placeholder="Describe a change, ask a question, or type / for commands"
+        placeholder={working ? 'Enter changes what the agent is doing now. Alt+Enter queues it for when the agent is done.'
+          : 'Describe a change, ask a question, or type / for commands'}
         role={commands.length ? 'combobox' : undefined} aria-expanded={commands.length ? true : undefined}
         aria-controls={commands.length ? list : undefined}
         aria-activedescendant={commands.length ? list + '-' + active : undefined}
@@ -134,8 +146,37 @@ export function Composer({ seen, compact, local }: Props) {
             event.target.value = '';
             if (files.length) void attach(files);
           }} />
-        <button className="primary send" aria-label="Send" title="Send" disabled={!ready || !draft.trim()}><Icon name="send" /></button>
+        <ReplyLengthSwitch />
+        {working ? <span className="compose-go">
+          <button type="button" className="text-action queue" disabled={!ready || !draft.trim()} onClick={() => send(true)}>Queue</button>
+          <button type="button" className="send stop" aria-label="Stop" title="Stop the agent" disabled={stopping}
+            onClick={() => void stop()}><Icon name="stop" /></button>
+        </span> : <button className="primary send" aria-label="Send" title="Send" disabled={!ready || !draft.trim()}><Icon name="send" /></button>}
       </div>
     </div>
   </form>;
+}
+
+function Queued({ chips, after = 'the agent is done' }: { chips: Chip[]; after?: string }) {
+  const state = useConversation()!;
+  return <section className="queued" aria-label="Queued messages">
+    <p className="queued-head">{chips.length === 1 ? 'Sends when ' + after : chips.length + ' messages send in turn when ' + after}</p>
+    <ol>
+      {chips.map(chip => <li key={chip.op} data-status={chip.status ?? 'waiting'} aria-label={chip.text}>
+        <p className="queued-text">{chip.text}</p>
+        {chip.files.length > 0 && <p className="queued-files">{chip.files.length === 1 ? chip.files[0]!.name : chip.files.length + ' files'}</p>}
+        {chip.problem && <p className="queued-problem" role="alert">{chip.problem}</p>}
+        <div className="queued-actions">
+          {chip.status === 'sending' ? <span className="muted" role="status">Sending</span>
+            : chip.status === 'unknown'
+              ? <button type="button" className="text-action" onClick={() => void state.dispatch(chip.op, 'now')}>Send again</button>
+              : <>
+                <button type="button" className="text-action" onClick={() => void state.dispatch(chip.op, 'now')}>Send now</button>
+                <button type="button" className="text-action" onClick={() => state.edit(chip.op)}>Edit</button>
+              </>}
+          {chip.status !== 'sending' && <button type="button" className="text-action" onClick={() => state.unqueue(chip.op)}>Remove</button>}
+        </div>
+      </li>)}
+    </ol>
+  </section>;
 }

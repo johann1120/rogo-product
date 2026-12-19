@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { resolvePlace } from '@/app/resolve';
 import { resetSample } from '@/app/sample-state';
-import { current, earlier, files, history, respond, start, upload } from '@/app/assistant-actions';
+import { current, earlier, files, history, pin, rename, respond, start, stop, upload } from '@/app/assistant-actions';
 import { find, since, status } from '@/app/conversation-lookup';
 import { ConversationProvider, type Signal } from '@/domains/assistant/features/conversation/state';
 import { ConversationPane, type PaneLayout } from '@/domains/assistant/features/conversation/pane';
@@ -13,7 +13,8 @@ beforeEach(resetSample);
 const key = 'visuals';
 const actions = {
   current: current.bind(null, key), start: start.bind(null, key), earlier: earlier.bind(null, key), history: history.bind(null, key),
-  respond: respond.bind(null, key), upload: upload.bind(null, key), files: files.bind(null, key),
+  respond: respond.bind(null, key), upload: upload.bind(null, key), files: files.bind(null, key), stop: stop.bind(null, key),
+  rename: rename.bind(null, key), pin: pin.bind(null, key),
 };
 const lookup = { find: find.bind(null, key), status: status.bind(null, key), since: since.bind(null, key) };
 
@@ -63,7 +64,7 @@ it('starts an empty conversation and keeps the one before under Earlier', async 
   await user.click(screen.getByRole('button', { name: 'Earlier' }));
   const sheet = within(await screen.findByRole('region', { name: 'Earlier conversations' }));
   const items = await sheet.findAllByRole('listitem');
-  await user.click(within(items[0]!).getByRole('button'));
+  await user.click(within(items[0]!).getAllByRole('button')[0]!);
   expect(await screen.findByText('Narrow cards')).toBeTruthy();
   expect(screen.getByText(/an earlier conversation/)).toBeTruthy();
 });

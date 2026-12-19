@@ -6,7 +6,8 @@ Copyright © Shyfox AI LLC. Use that owner in every copyright notice.
 
 Use the conversation for creating and changing requests. Keep basic fields, notes
 and files available for small adjustments. Render UI comparisons with the shared
-screen comparison component. Never execute model output as HTML.
+screen comparison component and before/after mockups with `MockupView`. Model
+HTML is shown only inside the sandboxed mockup frame (`MockupView`).
 Select one customer with `ROGO_CUSTOMER` at build time. Resolve settings against
 the authorized place. See [_docs/deploy.md](_docs/deploy.md) for the hosted
 entry point, identity checks, certificates and certificate replacement.

@@ -14,11 +14,7 @@ files:
   work.spec.ts: { functionalAreas: [work-items] }
   settings.spec.ts: { functionalAreas: [work-items] }
   list.dom.spec.tsx: { functionalAreas: [work-items] }
-  groups.dom.spec.tsx: { functionalAreas: [work-items] }
-  areas.dom.spec.tsx: { functionalAreas: [work-items] }
   status.dom.spec.tsx: { functionalAreas: [work-items] }
-  notice.dom.spec.tsx: { functionalAreas: [work-items] }
-  preview.dom.spec.tsx: { functionalAreas: [work-items] }
   request.dom.spec.tsx: { functionalAreas: [work-items] }
   related.dom.spec.tsx: { functionalAreas: [work-items] }
   activities.dom.spec.tsx: { functionalAreas: [progress] }
@@ -33,8 +29,6 @@ files:
   contracts/intake.ts: { functionalAreas: [intake] }
   intake.dom.spec.tsx: { functionalAreas: [intake] }
   intake.spec.ts: { functionalAreas: [intake] }
-  area-management-page.dom.spec.tsx: { functionalAreas: [areas] }
-  area-management.dom.spec.tsx: { functionalAreas: [areas] }
   area-management.spec.ts: { functionalAreas: [areas] }
   progress.spec.ts: { functionalAreas: [progress] }
   contracts/assistant.ts: { functionalAreas: [assistant] }
@@ -42,6 +36,15 @@ files:
   assistant-actions.spec.ts: { functionalAreas: [assistant] }
   conversation.dom.spec.tsx: { functionalAreas: [assistant] }
   conversation-window.dom.spec.tsx: { functionalAreas: [assistant] }
+  mockup-view.dom.spec.tsx: { functionalAreas: [assistant] }
+  composer.dom.spec.tsx: { functionalAreas: [assistant] }
+  files-sheet.dom.spec.tsx: { functionalAreas: [assistant] }
+  reply-length.dom.spec.tsx: { functionalAreas: [assistant] }
+  conversation-copy.dom.spec.tsx: { functionalAreas: [assistant] }
+  conversation-search.dom.spec.tsx: { functionalAreas: [assistant] }
+  conversation-names.dom.spec.tsx: { functionalAreas: [assistant] }
+  conversation-baseline.dom.spec.tsx: { functionalAreas: [assistant] }
+  transcript-markdown.spec.ts: { functionalAreas: [assistant] }
   window.spec.ts: { functionalAreas: [assistant] }
   events.spec.ts: { functionalAreas: [live-updates] }
   contracts/events.ts: { functionalAreas: [live-updates] }

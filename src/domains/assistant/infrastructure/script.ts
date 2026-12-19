@@ -136,6 +136,38 @@ export const diagramSample: Diagram = {
   ].join('\n'),
 };
 
+export function wantsMockup(text: string) {
+  return /\bmock(?:-?ups?| up)\b|\bbefore and after\b/i.test(text);
+}
+
+export const mockupSample = {
+  title: 'Full rate on narrow savings cards',
+  html: [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Full rate on narrow savings cards</title><style>',
+    'body{margin:0;padding:16px;background:var(--background);color:var(--foreground);font:14px/1.45 system-ui,sans-serif}',
+    '.pair{display:flex;flex-wrap:wrap;gap:16px}',
+    'section{flex:1 1 220px;display:grid;gap:8px;align-content:start}',
+    'h2{margin:0;font-size:13px;color:var(--muted-foreground)}',
+    '.phone{width:220px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--muted)}',
+    '.card{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--card-foreground)}',
+    '.name{margin:0;font-weight:650}',
+    '.row{display:flex;gap:8px;white-space:nowrap;overflow:hidden}',
+    '.cut{text-overflow:ellipsis;overflow:hidden}',
+    '.rate{margin:6px 0 0;font-size:20px;font-weight:700;color:var(--primary)}',
+    '.fee{margin:4px 0 0;color:var(--muted-foreground);font-size:12px}',
+    '.changed{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}',
+    '.note{margin:0;font-size:12px;color:var(--muted-foreground)}',
+    '</style></head><body><div class="pair">',
+    '<section data-mockup="before"><h2>Before</h2><div class="phone">',
+    '<div class="card"><p class="name">Easy Saver</p><p class="row"><span class="cut">Annual rate 4.20% AER variable</span></p><p class="fee">No monthly fee</p></div>',
+    '</div><p class="note">The rate is cut off at phone width.</p></section>',
+    '<section data-mockup="after"><h2>After</h2><div class="phone">',
+    '<div class="card"><p class="name">Easy Saver</p><p class="rate changed">4.20% AER</p><p class="fee">Annual rate, variable</p><p class="fee">No monthly fee</p></div>',
+    '</div><p class="note">The rate has its own line and is always shown in full.</p></section>',
+    '</div></body></html>',
+  ].join('\n'),
+};
+
 export function wantsActivity(text: string) {
   return /\b(what was done|who worked on)\b/i.test(text);
 }

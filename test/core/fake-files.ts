@@ -49,7 +49,11 @@ export function fakeFiles() {
       'content-disposition': disposition + "; filename*=UTF-8''" + encodeURIComponent(item.name),
     } });
   }
-  return { attach, image, upload, sent, file };
+  function info(id: string) {
+    const item = stored.get(id);
+    return item && { name: item.name, contentType: item.contentType, bytes: item.data.byteLength };
+  }
+  return { attach, image, upload, sent, file, info };
 }
 
 export type FakeFiles = ReturnType<typeof fakeFiles>;

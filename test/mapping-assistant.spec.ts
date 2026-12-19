@@ -24,7 +24,7 @@ it('maps every state of the current conversation and every subject of earlier on
       return Response.json({ data: { ...thread, state } });
     } });
     expect(await apiAssistant(api, place).current())
-      .toEqual({ id: thread.id, title: thread.title, subject: { kind: 'product', id: 'p' }, state: states[state] });
+      .toEqual({ id: thread.id, title: thread.title, pinned: false, subject: { kind: 'product', id: 'p' }, state: states[state] });
   }
   const api = createSiteApi({ baseUrl, headers: () => ({}), fetch: async () => Response.json({ data: {
     conversations: subjects.map((subject, index) => ({
@@ -32,7 +32,7 @@ it('maps every state of the current conversation and every subject of earlier on
     })),
   } }) });
   expect((await apiAssistant(api, place).history()).threads)
-    .toEqual(subjects.map((subject, index) => ({ id: 'c' + index, title: thread.title, subject, state: 'Ended' })));
+    .toEqual(subjects.map((subject, index) => ({ id: 'c' + index, title: thread.title, pinned: false, subject, state: 'Ended' })));
 });
 
 it('finds an earlier conversation on a later page of Core’s list before reading its events', async () => {
@@ -80,7 +80,7 @@ it('maps all events and proposal outcomes, following the page cursor through fil
   } });
   expect(await apiAssistant(api, place).events('chat', 4)).toEqual({
     cursor: 28,
-    thread: { id: thread.id, title: 'Cards', subject: { kind: 'product', id: 'p' }, state: 'Waiting for you' },
+    thread: { id: thread.id, title: 'Cards', pinned: false, subject: { kind: 'product', id: 'p' }, state: 'Waiting for you' },
     events: [
       { sequence: 5, at: 'then', message: { author: 'You', text: 'Show rate' } },
       { sequence: 6, at: 'then', message: { author: 'Agent', text: 'How?' } },
@@ -127,10 +127,15 @@ it('sends what the person is viewing and the files with a message, and leaves bo
   const fileId = crypto.randomUUID();
   await port.send('one', 'chat', 'Look', [{ kind: 'area', id: 'cards' }], [fileId, fileId]);
   await port.send('two', 'chat', 'Plain', [], []);
+  await port.send('three', 'chat', 'Steer', [], [], 'now');
+  await port.send('four', 'chat', 'Later', [], [], 'next');
   expect(bodies).toEqual([
     { clientId: 'one', text: 'Look', viewing: [{ kind: 'area', id: 'cards' }], fileIds: [fileId] },
     { clientId: 'two', text: 'Plain' },
+    { clientId: 'three', text: 'Steer', priority: 'now' },
+    { clientId: 'four', text: 'Later', priority: 'next' },
   ]);
+  await expect(port.send('five', 'chat', 'Odd', [], [], 'soon' as 'now')).rejects.toMatchObject({ code: 'INVALID' });
   await expect(port.send('three', 'chat', 'Too much', Array.from({ length: 4 }, () => ({ kind: 'area' as const, id: 'a' }))))
     .rejects.toMatchObject({ code: 'INVALID' });
 });
@@ -151,28 +156,28 @@ it('uses a client id for messages only, and addresses decisions by proposal id',
   await port.accept('second', 'chat', 'p1');
   await port.dismiss('third', 'chat', 'p2');
   await port.undo('fourth', 'chat', 'p1');
+  await port.stop('chat');
   const base = path + '/chat/';
   expect(writes).toEqual([
     ...outcomes.map(() => ['POST', base + 'messages', { clientId: 'browser', text: 'Show it' }]),
     ['POST', base + 'answers', reply],
-    ...['proposals/p1/accept', 'proposals/p2/dismiss', 'proposals/p1/undo'].map(part => ['POST', base + part, undefined]),
+    ...['proposals/p1/accept', 'proposals/p2/dismiss', 'proposals/p1/undo', 'stop'].map(part => ['POST', base + part, undefined]),
   ]);
 });
 
-it('checks file membership and ownership before downloading, even for an earlier thread of the same person', async () => {
+it('downloads through the thread’s own file route, which refuses another thread and another person', async () => {
   const fake = fakeCore();
   const product = { productId: fake.ids.product, can: { canTalkToAgent: true } };
   const person = (role: 'requester' | 'owner') => {
     const api = createSiteApi({ baseUrl, fetch: fake.fetch, headers: () => ({ 'cf-access-jwt-assertion': fake.token(role) }) });
-    const download = vi.fn(api.download);
-    return { api, port: apiAssistant({ ...api, download }, product), download };
+    const downloadThreadFile = vi.fn(api.downloadThreadFile);
+    return { api, port: apiAssistant({ ...api, downloadThreadFile }, product), downloadThreadFile };
   };
-  const { api, port, download } = person('requester');
+  const { api, port, downloadThreadFile } = person('requester');
   const { data: other } = await api.call('openConversation', {
     params: { productId: fake.ids.product }, body: { subject: { kind: 'request', id: fake.ids.request } },
   });
   const { id } = await port.current();
-  expect((await port.history()).threads.map(thread => thread.id)).toEqual([other.id]);
   await port.send('c', id, 'Show rate');
   const question = (await port.events(id, 0)).events.find(item => item.question)!.question!;
   await port.answer('d', id, { questionId: question.id, answers: [
@@ -180,40 +185,35 @@ it('checks file membership and ownership before downloading, even for an earlier
   ] });
   const { fileId } = (await port.events(id, 0)).events.find(item => item.images)!.images![0]!;
   await expect(port.file(other.id, fileId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  expect(download).not.toHaveBeenCalled();
   const peer = person('owner');
   await expect(peer.port.file(id, fileId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  expect(peer.download).not.toHaveBeenCalled();
   const image = await port.file(id, fileId);
   expect(image.contentType).toBe('image/png');
   expect(image.data.length).toBeGreaterThan(0);
-  expect(download).toHaveBeenCalledOnce();
+  expect(downloadThreadFile).toHaveBeenLastCalledWith({ params: { productId: fake.ids.product, id, fileId } });
+  expect(await port.files(id)).toEqual([expect.objectContaining({ kind: 'image', id: fileId, label: 'Card on a phone', from: 'agent' })]);
+  await expect(apiAssistant(api, { ...product, can: { canTalkToAgent: false } }).file(id, fileId)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
 });
 
-it('finds a later file by its id and stops on a stalled page', async () => {
-  let stalled = false;
+it('lists and downloads a thread’s files by the thread and file ids, without walking its events', async () => {
   const paths: string[] = [];
+  const listed = [
+    { kind: 'upload', id: 'u', name: 'notes.md', contentType: 'text/markdown', bytes: 4, from: 'person', at: 'two' },
+    { kind: 'mockup', id: 'm', name: 'Card.html', title: 'Card', bytes: 90, from: 'agent', at: 'one' },
+  ];
   const api = createSiteApi({ baseUrl, headers: () => ({}), fetch: async url => {
     paths.push(String(url));
     if (String(url).endsWith('/files/picture')) {
       return new Response('private text', { headers: { 'content-disposition': "attachment; filename*=UTF-8''card.png" } });
     }
-    const first = String(url).endsWith('after=0');
-    return Response.json({ data: {
-      events: first ? [] : [{ type: 'image', id: 'event', label: 'Card', fileId: 'picture', seq: 12, at: 'now' }],
-      cursor: stalled ? 0 : first ? 11 : 12, more: first, state: 'waiting_for_you',
-    } });
+    return Response.json({ data: { files: listed } });
   } });
   const port = apiAssistant(api, place);
   const found = await port.file('chat', 'picture');
   expect(found.name).toBe('card.png');
   expect(new TextDecoder().decode(found.data)).toBe('private text');
-  expect(paths).toEqual([
-    path + '/chat/events?after=0', path + '/chat/events?after=11', baseUrl + '/site/v1/products/p/files/picture',
-  ]);
-  await expect(port.file('chat', 'other')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-  stalled = true;
-  await expect(port.file('chat', 'picture')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+  expect(await port.files('ended')).toEqual(listed);
+  expect(paths).toEqual([path + '/chat/files/picture', path + '/ended/files']);
 });
 
 it('pages earlier conversations with Core’s cursor, ended ones only', async () => {
@@ -234,4 +234,47 @@ it('pages earlier conversations with Core’s cursor, ended ones only', async ()
   expect([second.threads.map(item => item.id), second.older]).toEqual([['b'], null]);
   expect(urls).toEqual([path, path + '?before=next_page-1']);
   await expect(port.history('not a cursor')).rejects.toMatchObject({ code: 'INVALID' });
+});
+
+it('sends a name, a cleared name and a pin as Core’s update body, and the search words as q on the first page only', async () => {
+  const calls: { url: string; method: string; body?: unknown }[] = [];
+  const api = createSiteApi({ baseUrl, headers: () => ({}), fetch: async (url, init) => {
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    calls.push({ url: String(url), method: init?.method ?? 'GET', ...(body !== undefined && { body }) });
+    if (init?.method === 'PATCH') {
+      return Response.json({ data: { ...thread, state: 'ended', ...(body.name && { name: body.name }), ...(body.pinned && { pinned: true }) } });
+    }
+    const first = !String(url).includes('before=');
+    return Response.json({ data: {
+      conversations: [{ ...thread, id: first ? 'now' : 'old', state: first ? 'working' : 'ended' }, { ...thread, id: 'named', state: 'ended', name: 'Fees' }],
+      older: first ? 'next' : null,
+      ...(first && { pinned: [{ ...thread, id: 'held', state: 'ended', pinned: true }, { ...thread, id: 'open', state: 'working', pinned: true }] }),
+    } });
+  } });
+  const port = apiAssistant(api, place);
+  expect(await port.rename('chat', '  Fees on phones ')).toEqual({
+    id: 'chat', title: 'Cards', name: 'Fees on phones', pinned: false, subject: { kind: 'product', id: 'p' }, state: 'Ended',
+  });
+  expect((await port.rename('chat', null)).name).toBeUndefined();
+  expect((await port.pin('chat', true)).pinned).toBe(true);
+  await port.pin('chat', false);
+  const first = await port.history(undefined, '  fees ');
+  expect(first.threads.map(item => [item.id, item.name])).toEqual([['named', 'Fees']]);
+  expect(first.pinned).toEqual([{ id: 'held', title: 'Cards', pinned: true, subject: { kind: 'product', id: 'p' }, state: 'Ended' }]);
+  const later = await port.history('next', 'fees');
+  expect(later.pinned).toEqual([]);
+  await port.history();
+  expect(calls).toEqual([
+    { url: path + '/chat', method: 'PATCH', body: { name: 'Fees on phones' } },
+    { url: path + '/chat', method: 'PATCH', body: { name: null } },
+    { url: path + '/chat', method: 'PATCH', body: { pinned: true } },
+    { url: path + '/chat', method: 'PATCH', body: { pinned: false } },
+    { url: path + '?q=fees', method: 'GET' },
+    { url: path + '?before=next&q=fees', method: 'GET' },
+    { url: path, method: 'GET' },
+  ]);
+  await expect(port.rename('chat', ' ')).rejects.toMatchObject({ code: 'INVALID' });
+  await expect(port.history(undefined, 'x'.repeat(101))).rejects.toMatchObject({ code: 'INVALID' });
+  expect(calls).toHaveLength(7);
+  await expect(apiAssistant(api, { ...place, can: { canTalkToAgent: false } }).pin('chat', true)).rejects.toMatchObject({ code: 'NOT_ALLOWED' });
 });

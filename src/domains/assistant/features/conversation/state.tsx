@@ -2,19 +2,23 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type {
-  ConversationFile, Earlier, Reply, SentFile, Subject, Thread, Updates, Viewing,
+  ConversationFile, Earlier, Priority, Reply, SentFile, Subject, Thread, Updates, Viewing,
 } from '../../core/ports/assistant';
-import { conversationFileTypes, maxConversationFile, maxMessageFiles } from '../../core/services/conversation';
+import { conversationFileTypes, maxConversationFile, maxMessageFiles, openQuestion } from '../../core/services/conversation';
 import { pageError, type Result } from '@/shared/primitives/errors';
+import { useReplyLength } from './reply-length';
 
 export type Command = 'send' | 'answer' | 'accept' | 'dismiss' | 'undo';
 
 export type ConversationActions = {
   current: () => Promise<Result<Thread>>;
   start: (subject: Subject) => Promise<Result<Thread>>;
-  earlier: (before?: string) => Promise<Result<Earlier>>;
+  earlier: (before?: string, q?: string) => Promise<Result<Earlier>>;
+  rename: (id: string, name: string | null) => Promise<Result<Thread>>;
+  pin: (id: string, pinned: boolean) => Promise<Result<Thread>>;
   history: (id: string, after: number) => Promise<Result<Updates>>;
-  respond: (op: string, id: string, command: Command, value: string | Reply, viewing?: Viewing[], fileIds?: string[]) => Promise<Result<void>>;
+  respond: (op: string, id: string, command: Command, value: string | Reply, viewing?: Viewing[], fileIds?: string[], priority?: Priority) => Promise<Result<void>>;
+  stop: (id: string) => Promise<Result<void>>;
   upload: (form: FormData) => Promise<Result<SentFile>>;
   files: (id: string) => Promise<Result<ConversationFile[]>>;
 };
@@ -44,6 +48,32 @@ export function uploadProblem(file: File) {
 
 export type Pending = { name: string; problem?: string };
 
+type Payload = { text: string; viewing: Viewing[]; fileIds: string[]; priority: Priority };
+
+export type Chip = {
+  op: string;
+  text: string;
+  viewing: Viewing[];
+  files: SentFile[];
+  sent?: Payload;
+  status?: 'sending' | 'unknown' | 'refused';
+  problem?: string;
+};
+
+export const workingStates: Thread['state'][] = ['Thinking', 'Working'];
+
+function relabel<T extends Thread | undefined>(thread: T, next: Thread): T {
+  if (!thread || thread.id !== next.id) return thread;
+  const changed: Thread = { ...thread, pinned: next.pinned };
+  if (next.name === undefined) delete changed.name;
+  else changed.name = next.name;
+  return changed as T;
+}
+
+function relabelLog(log: Updates | undefined, next: Thread) {
+  return log && log.thread.id === next.id ? { ...log, thread: relabel(log.thread, next) } : log;
+}
+
 function useConversationState(actions: ConversationActions, place: string, signal: Signal | undefined, refresh: () => void) {
   const [thread, setThread] = useState<Thread>();
   const [log, setLog] = useState<Updates>();
@@ -57,6 +87,12 @@ function useConversationState(actions: ConversationActions, place: string, signa
   const current = useRef<Updates | undefined>(undefined);
   const retry = useRef<{ key: string; op: string } | null>(null);
   const composer = useRef<HTMLTextAreaElement | null>(null);
+  const [mockups] = useState(() => new Map<string, Promise<string>>());
+  const [queues, setQueues] = useState<Record<string, Chip[]>>({});
+  const [stopping, setStopping] = useState(false);
+  const flushing = useRef(false);
+  const replyLength = useReplyLength();
+  const settled = replyLength?.saved;
 
   const load = useCallback(async (id: string) => {
     const previous = current.current;
@@ -91,14 +127,15 @@ function useConversationState(actions: ConversationActions, place: string, signa
     });
   }, [actions, load, run]);
 
-  const respond = useCallback((command: Command, value: string | Reply, viewing: Viewing[] = []) => {
+  const respond = useCallback((command: Command, value: string | Reply, viewing: Viewing[] = [], priority?: Priority) => {
     if (!thread || busy) return;
     void run(async () => {
       setThinking(command === 'send');
+      if (command === 'send') await settled?.();
       const fileIds = command === 'send' ? attached.map(file => file.id) : [];
-      const key = JSON.stringify([thread.id, command, value, viewing, fileIds]);
+      const key = JSON.stringify([thread.id, command, value, viewing, fileIds, priority ?? null]);
       if (retry.current?.key !== key) retry.current = { key, op: crypto.randomUUID() };
-      unwrap(await actions.respond(retry.current.op, thread.id, command, value, viewing, fileIds));
+      unwrap(await actions.respond(retry.current.op, thread.id, command, value, viewing, fileIds, priority));
       retry.current = null;
       if (command === 'send') {
         setDraft('');
@@ -107,7 +144,7 @@ function useConversationState(actions: ConversationActions, place: string, signa
       if (command === 'accept' || command === 'undo') refresh();
       await load(thread.id);
     });
-  }, [actions, attached, busy, load, refresh, run, thread]);
+  }, [actions, attached, busy, load, refresh, run, settled, thread]);
 
   const attach = useCallback(async (files: File[]) => {
     const room = maxMessageFiles - attached.length - uploading.length;
@@ -147,12 +184,98 @@ function useConversationState(actions: ConversationActions, place: string, signa
     });
   }, []);
 
+  const threadId = thread?.id;
+  const queued = threadId ? queues[threadId] ?? [] : [];
+
+  const setQueue = useCallback((id: string, change: (list: Chip[]) => Chip[]) => {
+    setQueues(all => ({ ...all, [id]: change(all[id] ?? []) }));
+  }, []);
+
+  const queue = useCallback((text: string, viewing: Viewing[]) => {
+    if (!threadId) return;
+    setQueue(threadId, list => [...list, { op: crypto.randomUUID(), text, viewing, files: attached }]);
+    setDraft('');
+    setAttached([]);
+  }, [attached, setQueue, threadId]);
+
+  const unqueue = useCallback((op: string) => {
+    if (threadId) setQueue(threadId, list => list.filter(chip => chip.op !== op));
+  }, [setQueue, threadId]);
+
+  const edit = useCallback((op: string) => {
+    const chip = queued.find(item => item.op === op);
+    if (!chip || chip.status === 'sending' || chip.status === 'unknown') return;
+    unqueue(op);
+    setDraft(text => text.trim() ? text + '\n\n' + chip.text : chip.text);
+    setAttached(list => [...list, ...chip.files.filter(file => !list.some(item => item.id === file.id))]);
+    composer.current?.focus();
+  }, [queued, unqueue]);
+
+  const dispatch = useCallback(async (op: string, priority: Priority) => {
+    const id = threadId;
+    const chip = queued.find(item => item.op === op);
+    if (!id || !chip || chip.status === 'sending' || flushing.current) return;
+    const payload = chip.sent ?? { text: chip.text, viewing: chip.viewing, fileIds: chip.files.map(file => file.id), priority };
+    const mark = (change: Partial<Chip>) => setQueue(id, list => list.map(item => item.op === op ? { ...item, ...change } : item));
+    flushing.current = true;
+    mark({ sent: payload, status: 'sending', problem: undefined });
+    try {
+      await settled?.();
+      const result = await actions.respond(op, id, 'send', payload.text, payload.viewing, payload.fileIds, payload.priority)
+        .catch(() => ({ error: { code: 'UNAVAILABLE' as const, message: 'Not up to date', retryAt: undefined } }));
+      if (!result.error) {
+        setQueue(id, list => list.filter(item => item.op !== op));
+        await load(id).catch(() => setError('Couldn’t refresh the conversation.'));
+        return;
+      }
+      if (result.error.code === 'UNAVAILABLE') {
+        mark({ status: 'unknown', problem: 'Not sure this was sent.' });
+        return;
+      }
+      mark({ sent: undefined, status: 'refused', problem: result.error.message });
+    } finally {
+      flushing.current = false;
+    }
+  }, [actions, load, queued, setQueue, settled, threadId]);
+
+  const stop = useCallback(async () => {
+    if (!threadId || stopping) return;
+    setStopping(true);
+    setError('');
+    try {
+      unwrap(await actions.stop(threadId));
+      await load(threadId);
+    } catch (cause) {
+      setError(shown(cause));
+    } finally {
+      setStopping(false);
+    }
+  }, [actions, load, stopping, threadId]);
+
+  const waiting = !!thread && thread.state === 'Waiting for you' && !busy && !thinking && !!log && !openQuestion(log.events);
+  useEffect(() => {
+    const first = queued[0];
+    if (!waiting || !first || first.status) return;
+    void dispatch(first.op, 'next');
+  }, [dispatch, queued, waiting]);
+
+  const pending = queued.length > 0;
+  useEffect(() => {
+    if (!pending) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [pending]);
+
+  const leave = useCallback(() => !pending || window.confirm('Your queued messages haven’t been sent and will be lost. Close anyway?'), [pending]);
+
   const restart = useCallback(() => {
-    if (!thread || busy) return;
+    if (!thread || busy || !leave()) return;
     void run(async () => {
       const opened = unwrap(await actions.start(thread.subject));
       current.current = undefined;
       retry.current = null;
+      setQueue(thread.id, () => []);
       setReading(undefined);
       setLog(undefined);
       setDraft('');
@@ -160,7 +283,7 @@ function useConversationState(actions: ConversationActions, place: string, signa
       setThread(opened);
       await load(opened.id);
     });
-  }, [actions, busy, load, run, thread]);
+  }, [actions, busy, leave, load, run, setQueue, thread]);
 
   const read = useCallback((id: string | null) => {
     if (id === null) {
@@ -169,6 +292,25 @@ function useConversationState(actions: ConversationActions, place: string, signa
     }
     void run(async () => setReading(unwrap(await actions.history(id, 0))));
   }, [actions, run]);
+
+  const relabelled = useCallback((next: Thread) => {
+    current.current = relabelLog(current.current, next);
+    setThread(thread => relabel(thread, next));
+    setLog(log => relabelLog(log, next));
+    setReading(log => relabelLog(log, next));
+  }, []);
+
+  const rename = useCallback(async (id: string, name: string | null) => {
+    const result = await actions.rename(id, name);
+    if (!result.error) relabelled(result.value);
+    return result;
+  }, [actions, relabelled]);
+
+  const pin = useCallback(async (id: string, pinned: boolean) => {
+    const result = await actions.pin(id, pinned);
+    if (!result.error) relabelled(result.value);
+    return result;
+  }, [actions, relabelled]);
 
   const seen = useRef<Signal | undefined>(undefined);
   useEffect(() => {
@@ -183,7 +325,8 @@ function useConversationState(actions: ConversationActions, place: string, signa
 
   return {
     place, thread, log, busy, error, thinking, draft, setDraft, write, attached, uploading, attach, detach,
-    respond, restart, composer, reading, read, actions,
+    respond, restart, composer, reading, read, actions, mockups, rename, pin,
+    queued, queue, unqueue, edit, dispatch, stop, stopping, leave,
     base: thread ? '/' + place + '/conversations/' + thread.id + '/' : '',
   };
 }
