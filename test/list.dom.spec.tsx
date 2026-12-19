@@ -15,8 +15,7 @@ it('counts Everyone and Mine across scopes without narrowing counts by words', a
   const user = userEvent.setup();
   await renderList();
   expect(names()).toEqual(['In flight 13', 'Not started 9', 'Done 15', 'All 37']);
-  expect(scopes().getByRole('button', { name: 'In flight 13' }).getAttribute('aria-pressed')).toBe('true');
-  await user.click(scopes().getByText('All'));
+  expect(scopes().getByRole('button', { name: 'All 37' }).getAttribute('aria-pressed')).toBe('true');
   await user.type(screen.getByRole('searchbox'), 'Badge');
   expect(screen.getByText(/“new” badge/)).toBeTruthy();
   expect(screen.queryByText(/monthly fee/)).toBeNull();
@@ -25,6 +24,37 @@ it('counts Everyone and Mine across scopes without narrowing counts by words', a
   expect(names()).toEqual(['In flight 2', 'Not started 1', 'Done 2', 'All 5']);
   await user.click(scopes().getByText('Done'));
   expect(screen.getByRole('status').textContent).toContain('No work matches');
+});
+
+it('shows every status at first, remembers several chosen statuses, and All clears them', async () => {
+  const user = userEvent.setup();
+  const saveAction = vi.fn(async () => {});
+  await renderList({ saveAction });
+  const pressed = () => scopes().getAllByRole('button').filter(button => button.getAttribute('aria-pressed') === 'true')
+    .map(button => button.getAttribute('aria-label'));
+  expect(pressed()).toEqual(['All 37']);
+  expect(screen.getByRole('table', { name: 'Work' }).querySelectorAll('tbody tr')).toHaveLength(37);
+  await user.click(scopes().getByText('In flight'));
+  await user.click(scopes().getByText('Not started'));
+  expect(pressed()).toEqual(['In flight 13', 'Not started 9']);
+  expect(saveAction).toHaveBeenLastCalledWith({ ...defaults, show: ['flight', 'open'] });
+  expect(screen.getByRole('table', { name: 'Work' }).querySelectorAll('tbody tr')).toHaveLength(22);
+  await user.click(scopes().getByText('In flight'));
+  expect(saveAction).toHaveBeenLastCalledWith({ ...defaults, show: ['open'] });
+  await user.click(scopes().getByText('In flight'));
+  await user.click(scopes().getByText('Done'));
+  expect(pressed()).toEqual(['All 37']);
+  expect(saveAction).toHaveBeenLastCalledWith(defaults);
+  await user.click(scopes().getByText('Done'));
+  await user.click(scopes().getByText('All'));
+  expect(saveAction).toHaveBeenLastCalledWith(defaults);
+});
+
+it('opens with the statuses the person chose last time', async () => {
+  await renderList({ initial: { ...defaults, show: ['flight', 'open'] } });
+  expect(scopes().getByRole('button', { name: 'In flight 13' }).getAttribute('aria-pressed')).toBe('true');
+  expect(scopes().getByRole('button', { name: 'Not started 9' }).getAttribute('aria-pressed')).toBe('true');
+  expect(scopes().getByRole('button', { name: 'All 37' }).getAttribute('aria-pressed')).toBe('false');
 });
 
 it('lists every request once in flat rows with no group headings', async () => {
@@ -165,7 +195,7 @@ it('keeps the current selection usable when it cannot be saved', async () => {
 
 it('pages through completed work beyond the 90 day window', async () => {
   await renderList();
-  await userEvent.click(screen.getByText('Done'));
+  await userEvent.click(scopes().getByText('Done'));
   await userEvent.click(screen.getByText('Show older'));
   expect(await screen.findByText('Rounded amounts')).toBeTruthy();
   expect(screen.queryByText('Show older')).toBeNull();

@@ -43,7 +43,6 @@ it.each(['Request', 'Bug'])('creates a %s and opens its page and list row', asyn
   if (kind === 'Bug') expect(screen.getByText(/Four decimals/)).toBeTruthy();
   page.unmount();
   await renderList();
-  await user.click(screen.getByText('Not started'));
   expect(screen.getByRole('link', { name: title })).toBeTruthy();
 });
 

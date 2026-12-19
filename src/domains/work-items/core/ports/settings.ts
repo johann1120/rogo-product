@@ -1,13 +1,16 @@
+import type { Bucket } from '../../../progress/core/ports/progress';
+
 export type ListSettings = {
   areas: string[];
   view: 'Label' | 'Line';
   who: 'Mine' | 'Everyone';
   density: Density;
+  show: Bucket[];
 };
 
 export type Density = 'Comfortable' | 'Condensed';
 
-export const defaults: ListSettings = { areas: [], view: 'Label', who: 'Everyone', density: 'Comfortable' };
+export const defaults: ListSettings = { areas: [], view: 'Label', who: 'Everyone', density: 'Comfortable', show: [] };
 
 export type Placement = 'Panels' | 'Bar' | 'Full';
 export type Panel = { open: boolean; width: number };

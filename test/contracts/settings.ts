@@ -4,7 +4,7 @@ import { conversationDefaults, defaults, type ConversationSettings, type ListSet
 
 export function settingsContract({ ids, connect }: Fixture<'settings'>) {
   it('remembers settings for one person and place and drops unknown areas', async () => {
-    const saved: ListSettings = { areas: [ids.area, 'none'], who: 'Mine', view: 'Line', density: 'Condensed' };
+    const saved: ListSettings = { areas: [ids.area, 'none'], who: 'Mine', view: 'Line', density: 'Condensed', show: ['flight', 'open'] };
     await (await connect()).settings.save({ ...saved, areas: [...saved.areas, ids.missing] });
     expect(await (await connect()).settings.read()).toEqual(saved);
     expect(await (await connect('owner')).settings.read()).toEqual(defaults);

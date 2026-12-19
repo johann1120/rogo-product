@@ -33,8 +33,8 @@ it('counts once, matches ancestors at any depth and filters Mine by id', () => {
   expect(filterWork(items, tree, [], true)).toEqual([row]);
   expect(filterWork(items, tree, ['none'])).toEqual([items[1]]);
   expect(counts(items)).toEqual({ flight: 2, open: 0, done: 0, all: 2 });
-  expect(search(items, tree, 'all', 'LEAF long')).toEqual([row]);
-  expect(search(items, tree, 'done', '')).toEqual([]);
+  expect(search(items, tree, [], 'LEAF long')).toEqual([row]);
+  expect(search(items, tree, ['done'], '')).toEqual([]);
 });
 
 it('orders waiting work first, then by change, without mutating input', () => {
@@ -54,9 +54,9 @@ it('names a row’s areas below the picked area, or the picked area itself', () 
 it('matches projects and functional area labels in the words filter', () => {
   const projects = [{ projectId: 'p', name: 'Card app', areas: [{ key: 'k', label: 'Card layout' }, { key: 'x', label: 'Search' }] }];
   const placed = { ...row, projectIds: ['p'], functionalAreas: [{ projectId: 'p', key: 'k' }] };
-  expect(search([placed, row], tree, 'all', 'card app', projects)).toEqual([placed]);
-  expect(search([placed, row], tree, 'all', 'layout', projects)).toEqual([placed]);
-  expect(search([placed, row], tree, 'all', 'search', projects)).toEqual([]);
+  expect(search([placed, row], tree, [], 'card app', projects)).toEqual([placed]);
+  expect(search([placed, row], tree, [], 'layout', projects)).toEqual([placed]);
+  expect(search([placed, row], tree, [], 'search', projects)).toEqual([]);
 });
 
 it('says what a row shows in each mode', () => {

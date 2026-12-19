@@ -14,18 +14,16 @@ export function filterWork(rows: Row[], areas: Area[], chosen: string[], mine = 
   return rows.filter(row => (!mine || row.creator?.me) && matchingAreas(row, areas, chosen).length);
 }
 
-export type Scope = Bucket | 'all';
-
 export function counts(rows: Row[]) {
   const totals = { flight: 0, open: 0, done: 0, all: rows.length };
   for (const row of rows) totals[row.status.bucket]++;
   return totals;
 }
 
-export function search(rows: Row[], areas: Area[], scope: Scope, query: string, projects: ProjectAreas[] = []) {
+export function search(rows: Row[], areas: Area[], show: Bucket[], query: string, projects: ProjectAreas[] = []) {
   const terms = query.toLowerCase().trim().split(/\s+/);
   return rows.filter(row => {
-    if (scope !== 'all' && row.status.bucket !== scope) return false;
+    if (show.length && !show.includes(row.status.bucket)) return false;
     const text = [row.number, row.title, row.text, row.status.summary, row.creator?.name,
       ...row.areas.flatMap(id => areaPath(areas, id)), ...projectTerms(row, projects)].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));

@@ -4,11 +4,36 @@ type Block =
   | { kind: 'paragraph'; lines: string[] }
   | { kind: 'heading'; text: string }
   | { kind: 'code'; text: string }
+  | { kind: 'table'; align: Align[]; head: string[]; rows: string[][] }
   | { kind: 'list'; ordered: boolean; start: number; items: Block[][] };
+
+type Align = 'left' | 'center' | 'right' | null;
 
 const itemPattern = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
 const fencePattern = /^\s*```/;
 const headingPattern = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
+
+const delimiterCell = /^:?-+:?$/;
+
+function cells(line: string) {
+  const inner = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '');
+  return inner.split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
+}
+
+function delimiter(line: string | undefined, width: number): Align[] | null {
+  if (line === undefined || !line.includes('-')) return null;
+  const row = cells(line);
+  if (row.length !== width || !row.every(cell => delimiterCell.test(cell))) return null;
+  return row.map(cell => cell.startsWith(':') && cell.endsWith(':') ? 'center' : cell.endsWith(':') ? 'right' : cell.startsWith(':') ? 'left' : null);
+}
+
+function tableAt(lines: string[], i: number) {
+  const line = lines[i]!;
+  if (!line.includes('|')) return null;
+  const head = cells(line);
+  const align = delimiter(lines[i + 1], head.length);
+  return align ? { head, align } : null;
+}
 
 const indentOf = (line: string) => line.length - line.trimStart().length;
 const blank = (line: string) => line.trim() === '';
@@ -29,6 +54,17 @@ function parse(lines: string[]): Block[] {
       while (i < lines.length && !fencePattern.test(lines[i]!)) code.push(lines[i++]!);
       i++;
       blocks.push({ kind: 'code', text: code.join('\n') });
+      continue;
+    }
+    const table = tableAt(lines, i);
+    if (table) {
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && !blank(lines[i]!) && lines[i]!.includes('|') && !fencePattern.test(lines[i]!)) {
+        const row = cells(lines[i++]!);
+        rows.push(table.head.map((_, at) => row[at] ?? ''));
+      }
+      blocks.push({ kind: 'table', align: table.align, head: table.head, rows });
       continue;
     }
     const heading = headingPattern.exec(line);
@@ -70,7 +106,7 @@ function parse(lines: string[]): Block[] {
     const paragraph: string[] = [];
     while (i < lines.length) {
       const next = lines[i]!;
-      if (blank(next) || fencePattern.test(next) || headingPattern.test(next) || itemPattern.test(next)) break;
+      if (blank(next) || fencePattern.test(next) || headingPattern.test(next) || itemPattern.test(next) || tableAt(lines, i)) break;
       paragraph.push(next.trim());
       i++;
     }
@@ -118,6 +154,14 @@ function render(blocks: Block[], tight = false): ReactNode {
     if (block.kind === 'paragraph') return <p key={index}>{lines(block.lines)}</p>;
     if (block.kind === 'heading') return <p key={index} className="rich-heading">{inline(block.text)}</p>;
     if (block.kind === 'code') return <pre key={index}><code>{block.text}</code></pre>;
+    if (block.kind === 'table') return (
+      <div key={index} className="rich-table" role="region" aria-label="Table" tabIndex={0}>
+        <table>
+          <thead><tr>{block.head.map((cell, at) => <th key={at} data-align={block.align[at] ?? undefined}>{inline(cell)}</th>)}</tr></thead>
+          <tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((cell, at) => <td key={at} data-align={block.align[at] ?? undefined}>{inline(cell)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
     const items = block.items.map((item, at) => <li key={at}>{render(item, true)}</li>);
     return block.ordered
       ? <ol key={index} start={block.start === 1 ? undefined : block.start}>{items}</ol>

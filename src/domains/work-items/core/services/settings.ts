@@ -1,17 +1,26 @@
 import { SiteError } from '@/shared/primitives/errors';
 import type { Area } from '../../../areas/core/ports/areas';
+import type { Bucket } from '../../../progress/core/ports/progress';
 import { panelWidth, windowPlace, type ConversationSettings, type ListSettings, type Panel, type WindowPlace } from '../ports/settings';
 import { activeSelection } from './areas';
 
 export function validateSettings(input: unknown, areas: Pick<Area, 'id'>[]): ListSettings {
   if (!input || typeof input !== 'object') throw new SiteError('INVALID', 'Invalid settings');
-  const { who, areas: chosen, view, density = 'Comfortable' } = input as Partial<ListSettings>;
+  const { who, areas: chosen, view, density = 'Comfortable', show = [] } = input as Partial<ListSettings>;
   if ((who !== 'Mine' && who !== 'Everyone') || (view !== 'Label' && view !== 'Line')
     || (density !== 'Comfortable' && density !== 'Condensed')
-    || !Array.isArray(chosen) || !chosen.every(id => typeof id === 'string')) {
+    || !Array.isArray(chosen) || !chosen.every(id => typeof id === 'string')
+    || !Array.isArray(show) || !show.every(bucket => buckets.includes(bucket))) {
     throw new SiteError('INVALID', 'Invalid settings');
   }
-  return { who, view, density, areas: activeSelection(chosen, areas) };
+  return { who, view, density, show: shownBuckets(show), areas: activeSelection(chosen, areas) };
+}
+
+export const buckets: Bucket[] = ['flight', 'open', 'done'];
+
+export function shownBuckets(show: Bucket[]): Bucket[] {
+  const kept = buckets.filter(bucket => show.includes(bucket));
+  return kept.length === buckets.length ? [] : kept;
 }
 
 const placements = ['Panels', 'Bar', 'Full'];

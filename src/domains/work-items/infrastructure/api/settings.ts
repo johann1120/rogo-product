@@ -4,12 +4,16 @@ import { validateLayout, validateSettings } from '../../core/services/settings';
 
 type Place = { productId: string };
 
+const shown = { not_started: 'open', in_flight: 'flight', done: 'done' } as const;
+const coreShown = { open: 'not_started', flight: 'in_flight', done: 'done' } as const;
+
 function fromCore(value: WorkListSettings): ListSettings {
   return {
     areas: value.areaIds,
     view: value.status === 'label' ? 'Label' : 'Line',
     who: value.owner === 'mine' ? 'Mine' : 'Everyone',
     density: value.density === 'condensed' ? 'Condensed' : 'Comfortable',
+    show: (value.show ?? []).map(bucket => shown[bucket]),
   };
 }
 
@@ -20,6 +24,7 @@ function toCore(value: ListSettings): WorkListSettings {
     status: value.view === 'Label' ? 'label' : 'line',
     owner: value.who === 'Mine' ? 'mine' : 'everyone',
     density: value.density === 'Condensed' ? 'condensed' : 'comfortable',
+    show: value.show.map(bucket => coreShown[bucket]),
   };
 }
 

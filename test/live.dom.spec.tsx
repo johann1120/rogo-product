@@ -1,5 +1,4 @@
 import { act, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Live } from '@/app/live';
 import { listSource, resolvePlace } from '@/app/resolve';
@@ -70,7 +69,6 @@ it.each(['poll', 'stream'])('re-reads work created in another view over %s', asy
   const deferred = Promise.withResolvers<EventPage>();
   input.poll.mockReturnValue(deferred.promise);
   const view = render(await page());
-  await userEvent.click(screen.getByText('Not started'));
   refresh.mockImplementation(async () => view.rerender(await page()));
   await (await resolvePlace('visuals')).writes.create('op', draft);
   await act(async () => {

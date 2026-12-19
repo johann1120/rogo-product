@@ -5,7 +5,9 @@ import type { Area } from '../../../areas/core/ports/areas';
 import type { Result } from '@/shared/primitives/errors';
 import type { ProjectAreas, Row, Summary, WorkPage } from '../../core/ports/work';
 import type { ListSettings } from '../../core/ports/settings';
-import { counts, filterWork, search, type Scope } from '../../core/services/list';
+import { counts, filterWork, search } from '../../core/services/list';
+import { shownBuckets } from '../../core/services/settings';
+import type { Bucket } from '../../../progress/core/ports/progress';
 import { areaPath } from '../../core/services/areas';
 import { matchesProjects, type Choice } from '../../core/services/projects';
 import { Switch } from '@/shared/ui/controls';
@@ -56,7 +58,6 @@ export function WorkList({
       setLoading(false);
     }
   }
-  const [scope, setScope] = useState<Scope>('flight');
   const [query, setQuery] = useState('');
   const [chosen, choose] = useState<Choice[]>([]);
   const [settings, setSettings] = useState(initial);
@@ -66,13 +67,19 @@ export function WorkList({
   const inArea = filterWork(rows, areas, picked ? [picked.id] : [], mine);
   const base = inArea.filter(row => matchesProjects(row, chosen));
   const totals = counts(base);
-  const visible = search(base, areas, scope, query, projects);
+  const { show } = settings;
+  const visible = search(base, areas, show, query, projects);
   const narrowed = !!query.trim() || chosen.length > 0;
 
   function change(patch: Partial<ListSettings>) {
     const next = { ...settings, ...patch };
     setSettings(next);
     saveAction(next).then(result => setFailed(!!result?.error), () => setFailed(true));
+  }
+
+  function toggle(bucket: Bucket | 'all') {
+    if (bucket === 'all') return change({ show: [] });
+    change({ show: shownBuckets(show.includes(bucket) ? show.filter(item => item !== bucket) : [...show, bucket]) });
   }
 
   function clearFilter() {
@@ -110,10 +117,10 @@ export function WorkList({
         <input type="search" aria-label="Filter by words" placeholder="Filter" value={query}
           onChange={event => setQuery(event.target.value)} />
       </label>
-      <ProjectFilter projects={projects} chosen={chosen} update={choose} pool={search(inArea, areas, scope, '')} />
+      <ProjectFilter projects={projects} chosen={chosen} update={choose} pool={search(inArea, areas, show, '')} />
       <div role="group" aria-label="Show" className="pills">
-        {scopes.map(option => <button key={option.value} type="button" aria-pressed={scope === option.value}
-          aria-label={option.label + ' ' + option.count} onClick={() => setScope(option.value)}>
+        {scopes.map(option => <button key={option.value} type="button" aria-pressed={option.value === 'all' ? !show.length : show.includes(option.value)}
+          aria-label={option.label + ' ' + option.count} onClick={() => toggle(option.value)}>
           {option.label} <span>{option.count}</span>
         </button>)}
       </div>
@@ -127,7 +134,7 @@ export function WorkList({
         {narrowed && <button type="button" className="text-action" onClick={clearFilter}>Clear filter</button>}{' '}
         {mine && <button type="button" className="text-action" onClick={() => change({ who: 'Everyone' })}>Show everyone’s work</button>}
       </p>}
-    {cursor && (scope === 'done' || scope === 'all') && <button type="button" className="text-action older" disabled={loading} onClick={showOlder}>Show older</button>}
+    {cursor && (!show.length || show.includes('done')) && <button type="button" className="text-action older" disabled={loading} onClick={showOlder}>Show older</button>}
     {olderFailed && <p role="alert">Couldn’t load older work. Try again.</p>}
   </section>;
 }

@@ -12,7 +12,7 @@ it('falls back safely on an unreadable store or corrupt cookie', async () => {
   expect(await broken.read()).toEqual(defaults);
   await expect(broken.save(defaults)).rejects.toThrow('Unavailable');
   for (const value of ['{', '[]', 'null',
-    JSON.stringify({ ...defaults, who: 'Mine', areas: [3] }), JSON.stringify({ ...defaults, density: 'Tight' })]) {
+    JSON.stringify({ ...defaults, who: 'Mine', areas: [3] }), JSON.stringify({ ...defaults, density: 'Tight' }), JSON.stringify({ ...defaults, show: ['waiting'] })]) {
     const settings = cookieSettings(async () => ({ get: () => ({ value }), set: () => {} }), 'x', 'y', []);
     expect(await settings.read()).toEqual(defaults);
   }

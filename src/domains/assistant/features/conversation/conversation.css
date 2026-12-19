@@ -39,6 +39,14 @@
 .rich code { padding: 1px 4px; border-radius: 4px; background: var(--paper); font-size: .92em; }
 .rich pre { padding: var(--xs) var(--sm); border-radius: 8px; background: var(--paper); overflow-x: auto; white-space: pre; }
 .rich pre code { padding: 0; background: none; }
+.rich :is(pre, code) { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.rich-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); }
+.rich-table table { border-collapse: collapse; min-width: 100%; font-size: 13px; line-height: 1.4; }
+.rich-table :is(th, td) { min-width: 7em; padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.rich-table th { background: var(--wash); font-weight: 650; }
+.rich-table tbody tr:last-child td { border-bottom: 0; }
+.rich-table [data-align=center] { text-align: center; }
+.rich-table [data-align=right] { text-align: right; }
 .rich a { color: var(--pine); }
 .message-meta { display: flex; gap: var(--sm); flex-wrap: wrap; font-size: 11px; color: var(--muted); }
 .message[data-author=You] .message-meta { justify-content: flex-end; }

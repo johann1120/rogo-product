@@ -24,10 +24,10 @@ it('maps both views and both scopes, ignores a stored grouping and writes no gro
         } });
         const settings = apiSettings(call, place, areas);
         const saved = await settings.read();
-        expect(saved).toEqual({ areas: ['kept', 'none'], view: views[view], who: who[person], density: 'Comfortable' });
+        expect(saved).toEqual({ areas: ['kept', 'none'], view: views[view], who: who[person], density: 'Comfortable', show: [] });
         await settings.save({ ...saved, areas: data.areaIds });
         expect(writes).toEqual([['https://core.test/site/v1/products/product/me/settings/work-list',
-          { areaIds: ['kept', 'none'], groupBy: 'none', status: view, owner: person, density: 'comfortable' }]]);
+          { areaIds: ['kept', 'none'], groupBy: 'none', status: view, owner: person, density: 'comfortable', show: [] }]]);
       }
     }
   }
@@ -62,4 +62,18 @@ it('maps both densities and the conversation layout both ways', async () => {
   await port.save({ ...read, placement: 'Bar' });
   await expect(port.save({ ...read, placement: 'Window' as 'Bar' })).rejects.toMatchObject({ code: 'INVALID' });
   expect(writes).toEqual([['https://core.test/site/v1/me/settings/conversation', { ...layout, placement: 'bar' }]]);
+});
+
+it('maps the statuses shown both ways and reads none stored as every status', async () => {
+  const writes: unknown[] = [];
+  const { call } = createSiteApi({ baseUrl: 'https://core.test', headers: () => ({}), fetch: async (url, init) => {
+    if (init?.method === 'PUT') writes.push(JSON.parse(String(init.body)).show);
+    return Response.json({ data: { ...WORK_LIST_DEFAULTS, show: ['in_flight', 'not_started'] } });
+  } });
+  const settings = apiSettings(call, place, areas);
+  expect((await settings.read()).show).toEqual(['flight', 'open']);
+  await settings.save({ ...defaults, show: ['done', 'flight'] });
+  await settings.save({ ...defaults, show: ['done', 'flight', 'open'] });
+  await expect(settings.save({ ...defaults, show: ['waiting' as 'done'] })).rejects.toMatchObject({ code: 'INVALID' });
+  expect(writes).toEqual([['in_flight', 'done'], []]);
 });

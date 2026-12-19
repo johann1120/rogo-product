@@ -31,3 +31,18 @@ it('never renders model HTML or unsafe links', () => {
 it('leaves stray asterisks and snake_case words alone', () => {
   expect(html('2 * 3 * 4 and some_value_here')).toBe('<p>2 * 3 * 4 and some_value_here</p>');
 });
+
+it('renders a Markdown table with its column alignment and inline marks', () => {
+  const text = 'Accounts:\n| Account | **Fee** | Overdraft |\n|:--|:-:|--:|\n| Everyday | £3 a month | up to £1,500 |\n| Student \\| 18+ | none\n\nApply below.';
+  expect(html(text)).toBe('<p>Accounts:</p>'
+    + '<div class="rich-table" role="region" aria-label="Table" tabindex="0"><table>'
+    + '<thead><tr><th data-align="left">Account</th><th data-align="center"><strong>Fee</strong></th><th data-align="right">Overdraft</th></tr></thead>'
+    + '<tbody><tr><td data-align="left">Everyday</td><td data-align="center">£3 a month</td><td data-align="right">up to £1,500</td></tr>'
+    + '<tr><td data-align="left">Student | 18+</td><td data-align="center">none</td><td data-align="right"></td></tr></tbody>'
+    + '</table></div>'
+    + '<p>Apply below.</p>');
+});
+
+it('keeps pipes without a delimiter row as text', () => {
+  expect(html('a | b\nc | d')).toBe('<p>a | b<br>c | d</p>');
+});

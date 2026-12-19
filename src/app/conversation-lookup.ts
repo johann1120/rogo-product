@@ -27,7 +27,7 @@ export async function find(key: string, words: string) {
     const { place, rows, areas, projects } = await rowsOf(key);
     if (typeof words !== 'string' || words.length > 200) throw new SiteError('INVALID');
     const query = words.trim();
-    return items(place.key, search(rows, areas, 'all', query, projects).slice(0, cardLimit));
+    return items(place.key, search(rows, areas, [], query, projects).slice(0, cardLimit));
   });
 }
 

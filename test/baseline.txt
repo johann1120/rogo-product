@@ -91,6 +91,151 @@ Bug
 Product views / Compare view, Mapping / Field mapping
 Up next
 Dec 14
+RQ-150
+Show a “new” badge on recently added products
+Request
+Product views / Cards
+Not started
+Dec 14
+RQ-155
+Make everything load faster
+Request
+No area yet
+Not started
+Dec 14
+RQ-146
+Unsaved mapping is lost when switching category
+Bug
+Mapping / Mapping editor
+Not started
+Dec 12
+RQ-119
+Group fees together in the detail view
+Request
+Product views / Detail view
+Done
+Dec 11
+RQ-122
+Sort categories by name
+Request
+Mapping / Mapping editor
+Released
+Dec 11
+RQ-126
+Show what changed before publishing a bundle
+Request
+Publishing / Bundle publishing
+Done
+Dec 11
+RQ-148
+Publish to one branch first
+Request
+Publishing / Bundle publishing
+Not started
+Dec 10
+RQ-138
+Slow the card transition so it can be read
+Request
+Conversation / Motion
+Released
+Dec 9
+RQ-147
+Understand product nicknames
+Request
+Conversation / Speech matching
+Not started
+Dec 9
+RQ-152
+Highlight the best value in compare
+Request
+Product views / Compare view
+Not started
+Dec 8
+RQ-149
+Keep the chat history between sessions
+Request
+Tests and chat / Chat
+Not started
+Dec 7
+RQ-139
+Preview a card in Spanish in the simulator
+Request
+Publishing / Simulator
+Released
+Dec 4
+RQ-153
+Animate the rate when it changes
+Request
+Conversation / Motion
+Not started
+Dec 3
+RQ-112
+Long product names overlap the rate
+Bug
+Product views / Cards
+Released
+Dec 2
+RQ-154
+Suggest a test from a chat
+Request
+Tests and chat / Chat
+Not started
+Dec 2
+RQ-116
+Show data gaps per category
+Request
+Mapping / Mapping checks
+Released
+Nov 27
+RQ-114
+A test run stops at the first failure
+Bug
+Tests and chat / Test runs
+Released
+Nov 21
+RQ-097
+Show two key facts side by side on wide cards
+Request
+Product views / Cards
+Released
+Nov 20
+RQ-109
+“Savings for children” finds nothing
+Bug
+Conversation / Speech matching
+Released
+Nov 14
+RQ-105
+A release file with a missing category stops the load
+Bug
+Publishing / Source bundles
+Released
+Nov 10
+RQ-103
+Compare up to four products
+Request
+Product views / Compare view
+Released
+Nov 6
+RQ-101
+Fall back to the fact rate when the price is missing
+Request
+Mapping / Field mapping
+Released
+Nov 3
+RQ-091
+Keep a history of published bundles
+Request
+Publishing / Bundle publishing
+Released
+Oct 30
+RQ-088
+Detail view opens on the wrong tab
+Bug
+Product views / Detail view
+Released
+Oct 28
+Show older
 
 ‹ Back to Work
 Bug
