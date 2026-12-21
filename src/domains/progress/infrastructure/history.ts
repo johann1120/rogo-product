@@ -62,6 +62,7 @@ export type History = {
   started?: string;
   completed?: string;
   released?: string;
+  canceled?: boolean;
   at?: string;
   skip?: string[];
   wait?: { personId: string; question: string };

@@ -2,6 +2,7 @@
 
 import { attempt, SiteError } from '@/shared/primitives/errors';
 import type { Draft, Edit } from '@/domains/work-items/core/ports/writes';
+import { CONTROLS, type ControlName } from '@/domains/work-items/core/ports/controls';
 import { validateUploadSize, text, validateDraft, validateEdit, validateFile } from '@/domains/work-items/core/services/validation';
 import { resolvePlace } from './resolve';
 
@@ -36,5 +37,13 @@ export async function attach(key: string, id: string, operation: string, file: F
     validateUploadSize(file.size);
     const upload = validateFile({ name: file.name, contentType: file.type, data: new Uint8Array(await file.arrayBuffer()) });
     return (await resolvePlace(text(key, 300))).writes.attach(text(operation, 128), text(id, 200), upload);
+  });
+}
+
+export async function control(key: string, id: string, operation: string, name: ControlName, version: string) {
+  return attempt(async () => {
+    if (!CONTROLS.includes(name)) throw new SiteError('INVALID');
+    const { controls } = await resolvePlace(text(key, 300));
+    return controls.act(text(operation, 128), text(id, 200), name, text(version, 128));
   });
 }

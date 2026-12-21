@@ -9,6 +9,7 @@ import { writeContract } from './contracts/writes';
 import { eventsContract } from './contracts/events';
 import { intakeContract } from './contracts/intake';
 import { assistantContract } from './contracts/assistant';
+import { controlsContract, proposalsContract } from './contracts/controls';
 
 const fixture = sampleFixture();
 beforeEach(() => fixture.reset());
@@ -23,3 +24,5 @@ areaWritesContract(fixture);
 eventsContract(fixture);
 intakeContract(fixture);
 assistantContract(fixture);
+controlsContract(fixture, { built: 'RQ-142', review: 'RQ-125' });
+proposalsContract(fixture);

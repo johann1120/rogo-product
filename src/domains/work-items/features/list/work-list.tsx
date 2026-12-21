@@ -13,6 +13,8 @@ import { matchesProjects, type Choice } from '../../core/services/projects';
 import { Switch } from '@/shared/ui/controls';
 import { ProjectFilter } from './project-filter';
 import { WorkTable } from './work-table';
+import { ProposalList, type ProposalActions } from './proposals';
+import type { Proposal } from '../../core/ports/proposals';
 import './list.css';
 
 type Page = WorkPage & { similar: Record<string, Summary[]>; relatedNotice?: string };
@@ -32,11 +34,17 @@ type Props = {
   place: string;
   initial: ListSettings;
   saveAction: (value: ListSettings) => Promise<void | Result<void>>;
+  owner?: boolean;
+  proposals?: Proposal[] | null;
+  proposalActions?: ProposalActions;
 };
 
 export function WorkList({
   labels, rows: recent, relatedNotice, olderDone, olderAction, stations, areas, projects, area, selected, place, initial, saveAction,
+  owner = false, proposals = null, proposalActions,
 }: Props) {
+  const [proposed, setProposed] = useState(false);
+  const pending = proposals?.filter(item => item.status === 'pending').length ?? 0;
   const titleId = useId();
   const Heading = selected ? 'h2' : 'h1';
   const [pages, setPages] = useState<Page[]>([]);
@@ -78,6 +86,7 @@ export function WorkList({
   }
 
   function toggle(bucket: Bucket | 'all') {
+    setProposed(false);
     if (bucket === 'all') return change({ show: [] });
     change({ show: shownBuckets(show.includes(bucket) ? show.filter(item => item !== bucket) : [...show, bucket]) });
   }
@@ -119,16 +128,23 @@ export function WorkList({
       </label>
       <ProjectFilter projects={projects} chosen={chosen} update={choose} pool={search(inArea, areas, show, '')} />
       <div role="group" aria-label="Show" className="pills">
-        {scopes.map(option => <button key={option.value} type="button" aria-pressed={option.value === 'all' ? !show.length : show.includes(option.value)}
+        {scopes.map(option => <button key={option.value} type="button"
+          aria-pressed={!proposed && (option.value === 'all' ? !show.length : show.includes(option.value))}
           aria-label={option.label + ' ' + option.count} onClick={() => toggle(option.value)}>
           {option.label} <span>{option.count}</span>
         </button>)}
+        {proposals && proposalActions && <button type="button" aria-pressed={proposed}
+          aria-label={'Proposed ' + pending} onClick={() => setProposed(!proposed)}>
+          Proposed <span>{pending}</span>
+        </button>}
       </div>
     </div>
     {notice && <p className="muted" role="status">{notice}</p>}
     {failed && <p role="alert">Couldn’t remember your settings. Try making your selection again.</p>}
-    {visible.length ? <WorkTable place={place} stations={stations} rows={visible} areas={areas} settings={settings}
-      area={picked?.id ?? null} selected={selected} /> :
+    {proposed && proposals && proposalActions
+      ? <ProposalList place={place} proposals={proposals} projects={projects} actions={proposalActions} />
+      : visible.length ? <WorkTable place={place} stations={stations} rows={visible} areas={areas} settings={settings}
+      area={picked?.id ?? null} selected={selected} owner={owner} /> :
       <p role="status" className="empty">
         {narrowed ? 'No work matches this filter.' : mine ? 'Nothing of yours here.' : 'No work here.'}{' '}
         {narrowed && <button type="button" className="text-action" onClick={clearFilter}>Clear filter</button>}{' '}

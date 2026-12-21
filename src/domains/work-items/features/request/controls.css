@@ -1,0 +1,21 @@
+.request-controls { display: grid; gap: var(--sm); justify-items: start; margin-top: var(--md); }
+.control-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm) var(--md); }
+.control-quiet { padding: var(--sm) var(--md); border-radius: var(--sm); background: var(--wash); color: var(--ink); font-weight: 550; }
+.control-quiet:hover:not(:disabled) { background: var(--mint); color: var(--pine); }
+.control-stop { color: var(--red); }
+.control-stop:hover:not(:disabled) { background: var(--honey); color: var(--red); }
+.control-danger { padding: var(--sm) var(--md); border-radius: var(--sm); background: var(--red); color: var(--paper); font-weight: 600; }
+.control-confirm {
+  display: grid;
+  gap: var(--sm);
+  max-width: 60ch;
+  padding: var(--md);
+  border-radius: 12px;
+  background: var(--honey);
+  border-left: 3px solid var(--amber);
+}
+.control-reason { color: var(--muted); font-size: var(--control); max-width: 60ch; }
+.control-error { color: var(--red); font-size: var(--control); }
+@media (max-width: 560px) {
+  .control-row > button { flex: 1 1 auto; text-align: center; }
+}

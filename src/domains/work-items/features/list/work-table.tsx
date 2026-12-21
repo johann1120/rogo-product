@@ -5,7 +5,7 @@ import { compareRows, rowArea, rowShows } from '../../core/services/list';
 import { day } from '@/shared/primitives/date';
 import { requestUrl } from '../links';
 import { CopyLink } from '@/shared/ui/copy';
-import { StatusLabel, StatusLine } from '../status';
+import { StartHint, StatusLabel, StatusLine } from '../status';
 import './table.css';
 
 type Props = {
@@ -16,9 +16,10 @@ type Props = {
   settings: ListSettings;
   area: string | null;
   selected?: string;
+  owner?: boolean;
 };
 
-export function WorkTable({ place, stations, areas, rows, settings, area, selected }: Props) {
+export function WorkTable({ place, stations, areas, rows, settings, area, selected, owner = false }: Props) {
   const line = settings.view === 'Line';
   const shows = rowShows(settings);
 
@@ -40,7 +41,7 @@ export function WorkTable({ place, stations, areas, rows, settings, area, select
             <span className="row-area">{rowArea(row, areas, area)}</span>
           </td>
           <td className="status-cell">{line ? <StatusLine status={row.status} stations={stations} />
-            : <StatusLabel status={row.status} />}</td>
+            : <StatusLabel status={row.status} />}<StartHint status={row.status} owner={owner} /></td>
           {shows.updated && <td className="changed-cell">
             {row.status.changed && <time dateTime={row.status.changed}>{day(row.status.changed)}</time>}
           </td>}

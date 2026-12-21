@@ -69,3 +69,6 @@
 .number-cell .row-copy .icon-button { width: 22px; height: 22px; }
 .work-row:hover .row-copy, .work-row:focus-within .row-copy, .row-copy:not([data-status=idle]) { opacity: 1; }
 @media (hover: none) { .number-cell .row-copy { display: none; } }
+
+.start-hint { display: block; margin-top: 2px; font-size: .78rem; color: var(--muted); }
+.start-hint[data-yours] { color: var(--amber); }

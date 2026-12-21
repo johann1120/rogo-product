@@ -1,5 +1,6 @@
 export type Change =
   | { type: 'request.created' | 'request.changed'; id: string }
+  | { type: 'work_proposal.created' | 'work_proposal.changed'; id: string }
   | { type: 'areas.changed' }
   | { type: 'conversation.event'; id: string; sequence: number };
 

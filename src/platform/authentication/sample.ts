@@ -7,7 +7,7 @@ function switches(role: Role | null): Switches {
   const edit = owner || role === 'requester';
   return {
     canCreate: edit, canAddNotes: edit, canAddFiles: edit, canAnswerQuestions: edit,
-    canTalkToAgent: edit, canManageAreas: owner, canOrderWork: owner,
+    canTalkToAgent: edit, canManageAreas: owner, canOrderWork: owner, canControlWork: owner,
   };
 }
 

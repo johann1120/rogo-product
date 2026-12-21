@@ -5,7 +5,9 @@ export function apiPerson(call: SiteApi['call']): CurrentPerson {
   return {
     async current() {
       const { data } = await call('me');
-      return { ...data, places: data.places.map(({ productId, name, role, can }) => ({ productId, name, role, can })),
+      return { ...data, places: data.places.map(({ productId, name, role, can }) => ({
+        productId, name, role, can: { ...can, canControlWork: can.canControlWork ?? false },
+      })),
         lastPlace: data.lastPlace && { productId: data.lastPlace.productId } };
     },
     async remember({ productId }) {

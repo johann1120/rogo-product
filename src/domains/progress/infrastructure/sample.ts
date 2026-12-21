@@ -4,6 +4,7 @@ import { summarize } from '../core/services/station';
 import { activities, histories, sampleNow, stations, type History } from './history';
 
 function statusLabel(history: History, question?: string) {
+  if (history.canceled) return 'Canceled';
   if (history.wait) return question ? 'Needs you' : 'Waiting for an answer';
   if (history.at === 'done') return history.released ? 'Released' : 'Done';
   return history.label ?? 'Not started';
@@ -50,17 +51,17 @@ function stationDetails(history: History, current: number, question?: string) {
 function describe(history: History, personId: string) {
   const question = history.wait?.personId === personId ? history.wait.question : undefined;
   const position = activities.findIndex(step => step.id === history.at);
-  const details = history.started ? stationDetails(history, position, question) : [];
+  const details = history.started && !history.canceled ? stationDetails(history, position, question) : [];
   const current = details.find(station => station.state === 'current')?.name ?? null;
   const status: Status = {
-    bucket: !history.started ? 'open' : current ? 'flight' : 'done',
+    bucket: history.canceled ? 'done' : !history.started ? 'open' : current ? 'flight' : 'done',
     label: statusLabel(history, question),
     current, waitingOn: question ? 'you' : history.wait || history.part?.waitsFor.length ? 'delivery' : null, changed: history.changed, summary: history.summary,
-    states: history.started ? details.map(station => station.state) : stations.map(() => 'ahead'),
+    states: details.length ? details.map(station => station.state) : stations.map(() => 'ahead'),
     computedAt: history.computedAt ?? sampleNow,
     behind: history.behind ?? false, released: !!history.released,
   };
-  const workflow: Workflow | undefined = history.started
+  const workflow: Workflow | undefined = history.started && details.length
     ? { ...(history.part && { partId: history.part.id }), started: history.started, released: history.released, status, stations: details }
     : undefined;
   return { status, workflow, position, part: history.part };

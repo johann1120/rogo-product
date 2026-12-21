@@ -1,4 +1,5 @@
 import { extensions } from './extensions';
+import { acceptProposal, declineProposal, retryProposal } from './proposal-actions';
 import { headers } from 'next/headers';
 import type { CurrentPerson } from '@/platform/authentication/current-person';
 import { hostFor } from '@/platform/connection/host';
@@ -27,10 +28,15 @@ export async function signOut() {
 }
 
 export async function listSource(key?: string) {
-  const { work, areas, settings, place, progress } = await resolvePlace(key);
+  const { work, areas, settings, place, progress, proposals } = await resolvePlace(key);
+  const owner = place.can.canControlWork;
   const { workTitle, areaPlural, flightLabel, openLabel, doneLabel } = extensions(place);
   return {
     labels: { workTitle, areaPlural, flightLabel, openLabel, doneLabel }, ...await pageRows(work), place: place.key, areas,
     projects: await work.projectAreas(), settings, stations: await progress.stations(),
+    owner, proposals: owner ? await proposals.list().catch(() => null) : null,
+    proposalActions: owner ? {
+      accept: acceptProposal.bind(null, place.key), decline: declineProposal.bind(null, place.key), retry: retryProposal.bind(null, place.key),
+    } : undefined,
   };
 }

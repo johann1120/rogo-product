@@ -10,6 +10,8 @@ import { apiAreas, apiAreaWrites } from '@/domains/areas/infrastructure/api/area
 import { apiProgress, mapStatus } from '@/domains/progress/infrastructure/api/progress';
 import { apiWork } from '@/domains/work-items/infrastructure/api/work';
 import { apiLayout, apiSettings } from '@/domains/work-items/infrastructure/api/settings';
+import { apiControls, apiPolicies } from '@/domains/work-items/infrastructure/api/controls';
+import { apiProposals } from '@/domains/work-items/infrastructure/api/proposals';
 
 export async function corePlace(api: Awaited<ReturnType<typeof connection>>, key?: string) {
   const { call, stream } = api;
@@ -28,5 +30,11 @@ export async function corePlace(api: Awaited<ReturnType<typeof connection>>, key
   const areaWrites = apiAreaWrites(call, place);
   const intake = apiIntake(call, place);
   const assistant = apiAssistant(api, place);
-  return { identity, me, place, events, cursor, tree, areas, progress, work, settings, layout, writes, files, areaWrites, intake, assistant };
+  const controls = apiControls(call, place);
+  const policies = apiPolicies(call, place);
+  const proposals = apiProposals(call, place);
+  return {
+    identity, me, place, events, cursor, tree, areas, progress, work, settings, layout, writes, files, areaWrites, intake, assistant,
+    controls, policies, proposals,
+  };
 }

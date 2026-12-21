@@ -4,6 +4,8 @@ import { createAreaState } from '@/domains/areas/infrastructure/sample';
 import { createIntakeState } from '@/domains/intake/infrastructure/sample';
 import { requests } from '@/domains/work-items/infrastructure/requests';
 import { fromSeed, type RecordItem } from '@/domains/work-items/infrastructure/sample';
+import { createControlState } from '@/domains/work-items/infrastructure/controls';
+import { createProposalState } from '@/domains/work-items/infrastructure/proposals';
 import { histories, statementHistory, twoWorkflows, type History } from '@/domains/progress/infrastructure/history';
 import { eventLog } from '@/platform/events/sample';
 import type { Receipts } from '@/shared/primitives/operations';
@@ -28,6 +30,7 @@ function productState(productId: string) {
   return {
     items, history, areas: createAreaState(), intake: createIntakeState(),
     files: new Map<string, Uint8Array<ArrayBuffer>>(),
+    controls: createControlState(), proposals: createProposalState(productId),
     events: eventLog(),
     nextNumber: 157,
   };

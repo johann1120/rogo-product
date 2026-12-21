@@ -9,7 +9,8 @@ const options = (fetch: typeof globalThis.fetch): SiteApiOptions => ({ baseUrl: 
 it('polls without waiting, starts at the current cursor and skips an unrecognized event', async () => {
   const data = [
     { type: 'request.created', id: 'a' }, { type: 'request.changed', id: 'b' },
-    { type: 'areas.changed' }, { type: 'conversation.event', id: 'c', seq: 42 },
+    { type: 'areas.changed' }, { type: 'work_proposal.created', id: 'd' }, { type: 'work_proposal.changed', id: 'd' },
+    { type: 'conversation.event', id: 'c', seq: 42 },
   ];
   expect(siteEventSchema.options.map(event => event.shape.type.value)).toEqual(data.map(event => event.type));
   const calls: URL[] = [];
@@ -21,7 +22,7 @@ it('polls without waiting, starts at the current cursor and skips an unrecognize
   expect((await events.after('')).cursor).toBe('c/2');
   expect(calls[0]?.searchParams.has('after')).toBe(false);
   expect(await events.after('A:+/1=')).toEqual({ events: [
-    ...data.slice(0, 3), { type: 'conversation.event', id: 'c', sequence: 42 },
+    ...data.slice(0, 5), { type: 'conversation.event', id: 'c', sequence: 42 },
   ], cursor: 'c/2', reread: false });
   expect(Object.fromEntries(calls[1]!.searchParams)).toEqual({ wait: '0', after: 'A:+/1=' });
 });

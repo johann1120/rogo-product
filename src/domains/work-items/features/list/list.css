@@ -68,4 +68,5 @@
 }
 @media (max-width: 560px) {
   .word-filter { flex: 1 1 100%; }
+  .pills { flex-wrap: wrap; }
 }

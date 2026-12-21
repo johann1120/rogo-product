@@ -40,6 +40,8 @@ export type Status = {
   changed: string | null;
   summary: string;
   states: StationState[];
+  held?: boolean;
+  start?: 'you' | 'itself';
 };
 
 export type Workflow = {

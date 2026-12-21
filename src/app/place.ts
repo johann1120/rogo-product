@@ -6,6 +6,8 @@ import type { Progress } from '@/domains/progress/core/ports/progress';
 import type { Layout, Settings } from '@/domains/work-items/core/ports/settings';
 import type { Work } from '@/domains/work-items/core/ports/work';
 import type { Files, WorkWrites } from '@/domains/work-items/core/ports/writes';
+import type { RequestControls, WorkPolicies } from '@/domains/work-items/core/ports/controls';
+import type { Proposals } from '@/domains/work-items/core/ports/proposals';
 import type { CurrentPerson, Person, Place } from '@/platform/authentication/current-person';
 import type { PlaceEvents } from '@/platform/events/port';
 
@@ -26,4 +28,7 @@ export type ResolvedPlace = {
   assistant: Assistant;
   writes: WorkWrites;
   files: Files;
+  controls: RequestControls;
+  policies: WorkPolicies;
+  proposals: Proposals;
 };

@@ -23,8 +23,10 @@ function pending(at: string): SiteRequestQuestions {
   };
 }
 
+type Extra = { review?: string; decorate?: (scope: Scope, data: SiteRequestDetail) => void };
+
 export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, files: FakeFiles, publish: Publish,
-  rows = new Map<string, SiteRequestDetail>()): Handlers {
+  rows = new Map<string, SiteRequestDetail>(), extra: Extra = {}): Handlers {
   const at = new Date().toISOString();
   const replay = receipts();
   const empty = { version: 'empty', questions: [] };
@@ -45,6 +47,7 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
   seed(ids.nearby, 'Show the account fee on the card', 'RQ-141', 'owner', 'request', 'plan');
   seed(ids.multipart, 'Export monthly statements', 'RQ-156', 'owner', 'request', 'build');
   seed(ids.waiting, 'Add Spanish labels to the detail view', 'RQ-133', 'owner', 'request', 'intake');
+  if (extra.review) seed(extra.review, 'Show the fee in the export', 'RQ-125', 'owner', 'request', 'final_review');
 
   function visible({ project }: Scope, row: SiteRequestDetail) {
     return !project || row.projectIds.includes(project);
@@ -61,6 +64,7 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
     if (row.id === ids.waiting && batch.questions.length) {
       data.status.waitingOn = role === 'viewer' ? 'delivery' : 'you';
     }
+    extra.decorate?.({ actor, role } as Scope, data);
     return data;
   }
   function list(scope: Scope) {

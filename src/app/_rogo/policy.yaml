@@ -3,6 +3,8 @@ files:
   work/: { functionalAreas: [work-items] }
   work-actions.ts: { functionalAreas: [work-items] }
   list-actions.ts: { functionalAreas: [work-items] }
+  proposal-actions.ts: { functionalAreas: [work-items] }
+  settings-actions.ts: { functionalAreas: [work-items] }
   area-actions.ts: { functionalAreas: [areas] }
   layout-state.tsx: { functionalAreas: [areas, assistant] }
   conversation-lookup.ts: { functionalAreas: [assistant, work-items] }

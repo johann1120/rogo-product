@@ -9,7 +9,9 @@ export type Suggestion = {
   parts?: ProposalPart[];
 };
 
-export type Cue = Omit<Turn, 'sequence'> & { state: Thread['state']; effect?: Suggestion };
+export type Action = { kind: 'Action'; command: string; target: string; version?: string };
+
+export type Cue = Omit<Turn, 'sequence'> & { state: Thread['state']; effect?: Suggestion | Action };
 
 const choices = [{ id: 'rate', label: 'Just the rate' }, { id: 'fees', label: 'Rate and fees' }];
 

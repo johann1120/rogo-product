@@ -1,0 +1,8 @@
+.work-policy { display: grid; gap: var(--lg); max-width: 64ch; margin-block: var(--lg); }
+.work-policy h2 { font-size: 1.1rem; font-weight: 600; }
+.policy-mode { display: grid; gap: var(--sm); justify-items: start; border: 0; padding: 0 0 var(--lg); margin: 0; border-bottom: 1px solid var(--rule); }
+.policy-mode legend { font-weight: 600; margin-bottom: var(--sm); padding: 0; }
+.policy-mode .muted { font-size: var(--control); }
+.policy-paused { padding: var(--sm) var(--md); border-radius: var(--sm); background: var(--honey); color: var(--amber); font-size: var(--control); }
+.policy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md); }
+.work-policy .control-error { color: var(--red); }

@@ -21,11 +21,11 @@ export type Handlers = {
 };
 
 class Refusal extends Error {
-  constructor(readonly code: SiteErrorCode, readonly reason?: SiteReason) { super(code); }
+  constructor(readonly code: SiteErrorCode, readonly reason?: SiteReason, message?: string) { super(message ?? code); }
 }
 
-export function refuse(code: SiteErrorCode, reason?: SiteReason): never {
-  throw new Refusal(code, reason);
+export function refuse(code: SiteErrorCode, reason?: SiteReason, message?: string): never {
+  throw new Refusal(code, reason, message);
 }
 
 const routes = (Object.keys(SITE_ROUTES) as SiteRouteName[]).map(name => {
@@ -104,8 +104,8 @@ export function transport(ids: Ids, identify: (token: string | null) => { actor:
     } catch (error) {
       if (!(error instanceof Refusal)) throw error;
       const status = { INVALID: 400, NOT_ALLOWED: 403, NOT_FOUND: 404, LIMIT_REACHED: 429, UNAVAILABLE: 503 };
-      const { code, reason } = error;
-      return Response.json(siteErrorSchema.parse({ error: { code, reason, message: code } }), { status: status[code] });
+      const { code, reason, message } = error;
+      return Response.json(siteErrorSchema.parse({ error: { code, reason, message } }), { status: status[code] });
     }
   };
 }

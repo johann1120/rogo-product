@@ -11,6 +11,7 @@ export function coreError(cause: unknown): SiteError {
   if (cause instanceof SiteError) return cause;
   if (!(cause instanceof SiteApiError)) return new SiteError('UNAVAILABLE', undefined, undefined, undefined, cause);
   const { code, reason, retryAt } = cause;
-  const message = code === 'LIMIT_REACHED' ? limits.get(reason ?? '') ?? 'Limit reached.' : undefined;
+  const message = code === 'LIMIT_REACHED' ? limits.get(reason ?? '') ?? 'Limit reached.'
+    : reason === 'not_offered' ? cause.message : undefined;
   return new SiteError(code, message, retryAt, reason, cause);
 }

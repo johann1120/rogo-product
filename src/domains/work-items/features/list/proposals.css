@@ -1,0 +1,12 @@
+.proposals { display: grid; }
+.proposal { display: grid; gap: var(--sm); padding: var(--md) var(--sm); border-bottom: 1px solid var(--rule); }
+.proposal[data-status=declined], .proposal[data-status=accepted] { color: var(--muted); }
+.proposal h3 { font-size: var(--control); font-weight: 600; }
+.proposal h3 .kind { margin-left: var(--xs); color: var(--muted); font-size: var(--small); font-weight: 450; }
+.proposal-source, .proposal-outcome { color: var(--muted); font-size: var(--small); }
+.proposal-source a, .proposal-outcome a { color: var(--pine); }
+.proposal-summary { max-width: 70ch; }
+.proposal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm) var(--md); }
+.proposal-projects { display: grid; }
+.proposal-projects button { width: 100%; padding: var(--sm); border-radius: 7px; }
+.proposal-projects button:hover { background: var(--mint); color: var(--pine); }

@@ -9,9 +9,12 @@ import { RelatedList } from './related';
 import { StatusLabel } from '../status';
 import './request.css';
 
-type Props = { place: string; area?: string | null; row: RequestItem; areas: Area[]; similar: Summary[]; nearby: Summary[]; lead?: string; updates?: ReactNode; children: ReactNode };
+type Props = {
+  place: string; area?: string | null; row: RequestItem; areas: Area[]; similar: Summary[]; nearby: Summary[]; lead?: string;
+  updates?: ReactNode; controls?: ReactNode; children: ReactNode;
+};
 
-export function RequestPage({ place, area = null, row, areas, similar, nearby, lead, updates, children }: Props) {
+export function RequestPage({ place, area = null, row, areas, similar, nearby, lead, updates, controls, children }: Props) {
   const paths = row.areas.map(id => areaPath(areas, id).join(' / '));
   return <>
     <a href={workUrl(place, area)} className="back">‹ Back to Work</a>
@@ -24,6 +27,7 @@ export function RequestPage({ place, area = null, row, areas, similar, nearby, l
           <span data-row-field="area"> · {paths.join(', ') || unassigned.name}</span>
         </p>
         <div data-row-field="status"><StatusLabel status={row.status} /></div>
+        {controls}
         <p className="lead">{lead ?? row.status.summary}</p>
         {children}
       </article>

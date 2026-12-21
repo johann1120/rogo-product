@@ -7,6 +7,7 @@ export type Switches = {
   canTalkToAgent: boolean;
   canManageAreas: boolean;
   canOrderWork: boolean;
+  canControlWork: boolean;
 };
 type Site = { name: string; link: string };
 export type Product = { productId: string; name: string; role: Role | null; can: Switches };

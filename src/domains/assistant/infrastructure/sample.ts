@@ -12,7 +12,7 @@ import { comparison } from './comparison';
 import { messageBudget } from './limits';
 import {
   activitySample, command, diagramSample, exportFormatOf, exported, explain, mockupSample, suggest, wantsActivity, wantsDiagram, wantsExport, wantsMockup,
-  type Cue, type Exported, type Suggestion,
+  type Action, type Cue, type Exported, type Suggestion,
 } from './script';
 
 type Session = {
@@ -24,7 +24,7 @@ type Session = {
   events: Turn[];
   pending: Cue[];
   held: Held[];
-  effects: Map<string, { suggestion: Suggestion; requestId?: string }>;
+  effects: Map<string, { suggestion?: Suggestion; action?: Action; undo?: Action; requestId?: string }>;
 };
 
 type Held = { text: string; labels: string[]; sent: Turn['files'] };
@@ -61,6 +61,10 @@ type Options = {
   create: (proposal: Suggestion, subject: Subject) => string;
   remove: (id: string) => void;
   changed: (id: string, sequence: number) => void;
+  owner?: {
+    reply: (text: string, subject: Subject) => Cue[] | undefined;
+    act: (action: Action, operation: string) => Action | undefined;
+  };
 };
 
 export function sampleAssistant(options: Options): Assistant {
@@ -97,7 +101,9 @@ export function sampleAssistant(options: Options): Assistant {
 
   function append(session: Session, { state, effect, ...turn }: Cue) {
     const sequence = session.events.length + 1;
-    if (turn.proposal && effect) session.effects.set(turn.proposal.id, { suggestion: effect });
+    if (turn.proposal && effect) {
+      session.effects.set(turn.proposal.id, effect.kind === 'Action' ? { action: effect } : { suggestion: effect });
+    }
     session.thread.state = state;
     session.events.push({ sequence, at: new Date().toISOString(), ...turn });
     options.changed(session.thread.id, sequence);
@@ -119,6 +125,12 @@ export function sampleAssistant(options: Options): Assistant {
         if (!proposal || !effect) throw new SiteError('NOT_FOUND');
         const state = session.thread.state;
         if (command === 'undo') {
+          if (proposal.canUndo && effect.undo && options.owner) {
+            options.owner.act(effect.undo, op);
+            delete effect.undo;
+            append(session, { state, decision: { id: proposalId, outcome: 'undone' } });
+            return;
+          }
           if (!proposal.canUndo || !effect.requestId) throw new SiteError('NOT_ALLOWED');
           options.remove(effect.requestId);
           delete effect.requestId;
@@ -130,7 +142,17 @@ export function sampleAssistant(options: Options): Assistant {
           append(session, { state, decision: { id: proposalId, outcome: 'dismissed' } });
           return;
         }
-        effect.requestId = options.create(effect.suggestion, session.thread.subject);
+        if (effect.action) {
+          if (!options.owner) throw new SiteError('NOT_ALLOWED');
+          const undo = options.owner.act(effect.action, op);
+          append(session, { state, decision: { id: proposalId, outcome: 'accepted' } });
+          if (undo) {
+            effect.undo = undo;
+            append(session, { state, undoable: proposalId });
+          }
+          return;
+        }
+        effect.requestId = options.create(effect.suggestion!, session.thread.subject);
         append(session, { state, decision: { id: proposalId, outcome: 'accepted' } });
         append(session, { state, undoable: proposalId });
       });
@@ -178,7 +200,7 @@ export function sampleAssistant(options: Options): Assistant {
 
   function deliver(session: Session, { text, labels, sent }: Held) {
     state.spend(person, Date.now());
-    const reply = command(text, {
+    const reply = options.owner?.reply(text, session.thread.subject) ?? command(text, {
       areas: options.areas, subjectAreas: describe(session.thread.subject).areas, drafts: drafts(session), id: () => crypto.randomUUID(),
     });
     if (reply) {
@@ -223,7 +245,7 @@ export function sampleAssistant(options: Options): Assistant {
   function drafts(session: Session) {
     return [...proposalsOf(session.events).values()].flatMap(proposal => {
       const effect = session.effects.get(proposal.id);
-      return effect && (proposal.status === 'pending' || proposal.status === 'dismissed')
+      return effect?.suggestion && (proposal.status === 'pending' || proposal.status === 'dismissed')
         ? [{ proposal, effect: effect.suggestion }] : [];
     });
   }

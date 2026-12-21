@@ -8,7 +8,7 @@ export function personContract({ connect, ids }: Fixture<'identity'>) {
     expect(current.person.id).toBeTruthy();
     const product = current.places.find(place => place.productId === ids.product)!;
     expect(product.name).toBeTruthy();
-    expect(Object.keys(product.can)).toHaveLength(7);
+    expect(Object.keys(product.can)).toHaveLength(8);
     expect(await identity.current()).toEqual(current);
     const remembered = { productId: ids.product };
     await identity.remember(remembered);

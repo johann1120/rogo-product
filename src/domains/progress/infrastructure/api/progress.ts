@@ -22,6 +22,7 @@ export function mapStatus(value: SiteStatus, stationName?: string): Status {
     waitingOn: value.waitingOn, changed: value.changedAt, summary: value.sentence,
     states: value.stations.map(item => item.state), released: value.released.state === 'released',
     computedAt: value.computedAt, behind: !value.upToDate,
+    ...(value.held && { held: true }), ...(value.start && { start: value.start }),
   };
 }
 

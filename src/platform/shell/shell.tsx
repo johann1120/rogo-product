@@ -34,6 +34,7 @@ export function Shell({ theme, navigation, createLabel, startRequest, waiting, p
             : <form key={option.key} action={change.bind(null, option.key)}>
               <button className="place-name">{option.product}</button>
             </form>)}
+          {place.can.canControlWork && <a className="place-name" href={'/' + place.key + '/settings'}>Product settings</a>}
           {me.otherSites.map(site => <a key={site.link} className="place-name" href={site.link}>{site.name}</a>)}
         </Popover>
         <Popover label={'Signed in as ' + me.person.name} align="right"
