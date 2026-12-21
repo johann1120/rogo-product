@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import type { Area } from '../../../areas/core/ports/areas';
 import type { Result } from '@/shared/primitives/errors';
-import type { ProjectAreas, Row, Summary, WorkPage } from '../../core/ports/work';
+import type { ProjectAreas, Row, WorkPage } from '../../core/ports/work';
 import type { ListSettings } from '../../core/ports/settings';
 import { counts, filterWork, search } from '../../core/services/list';
 import { shownBuckets } from '../../core/services/settings';
@@ -17,13 +17,11 @@ import { ProposalList, type ProposalActions } from './proposals';
 import type { Proposal } from '../../core/ports/proposals';
 import './list.css';
 
-type Page = WorkPage & { similar: Record<string, Summary[]>; relatedNotice?: string };
+type Page = WorkPage;
 
 type Props = {
   labels: { workTitle: string; areaPlural: string; flightLabel: string; openLabel: string; doneLabel: string };
   rows: Row[];
-  similar: Page['similar'];
-  relatedNotice?: string;
   olderDone: string | null;
   olderAction: (before: string) => Promise<Result<Page>>;
   stations: string[];
@@ -40,7 +38,7 @@ type Props = {
 };
 
 export function WorkList({
-  labels, rows: recent, relatedNotice, olderDone, olderAction, stations, areas, projects, area, selected, place, initial, saveAction,
+  labels, rows: recent, olderDone, olderAction, stations, areas, projects, area, selected, place, initial, saveAction,
   owner = false, proposals = null, proposalActions,
 }: Props) {
   const [proposed, setProposed] = useState(false);
@@ -48,7 +46,6 @@ export function WorkList({
   const titleId = useId();
   const Heading = selected ? 'h2' : 'h1';
   const [pages, setPages] = useState<Page[]>([]);
-  const notice = pages.at(-1)?.relatedNotice ?? relatedNotice;
   const [loading, setLoading] = useState(false);
   const [olderFailed, setOlderFailed] = useState(false);
   const rows = [...recent, ...pages.flatMap(page => page.rows)];
@@ -139,7 +136,6 @@ export function WorkList({
         </button>}
       </div>
     </div>
-    {notice && <p className="muted" role="status">{notice}</p>}
     {failed && <p role="alert">Couldn’t remember your settings. Try making your selection again.</p>}
     {proposed && proposals && proposalActions
       ? <ProposalList place={place} proposals={proposals} projects={projects} actions={proposalActions} />

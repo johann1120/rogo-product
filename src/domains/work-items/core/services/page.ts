@@ -15,17 +15,5 @@ export async function relatedRows(work: Work, ids: string[]): Promise<{
 }
 
 export async function pageRows(work: Work, before?: string) {
-  const { rows, olderDone } = await work.list(before);
-  const related: Awaited<ReturnType<Work['related']>> = {};
-  let relatedNotice: string | undefined;
-  for (let index = 0; index < rows.length; index += 20) {
-    const { matches, notice } = await relatedRows(work, rows.slice(index, index + 20).map(row => row.id));
-    if (notice) {
-      relatedNotice = notice;
-      break;
-    }
-    Object.assign(related, matches);
-  }
-  const similar = Object.fromEntries(rows.map(({ id }) => [id, related[id]?.similar.slice(0, 3) ?? []]));
-  return { rows, olderDone, similar, relatedNotice };
+  return work.list(before);
 }
