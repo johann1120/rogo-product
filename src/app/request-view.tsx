@@ -9,6 +9,8 @@ import { RequestPage } from '@/domains/work-items/features/request/request-page'
 import { RequestProgress } from '@/domains/progress/features/workflow/request-progress';
 import { resolvePlace, relatedRows, type Route } from '@/app/resolve';
 import { PageState } from '@/app/page-state';
+import { reviewUrl } from '@/domains/work-items/features/links';
+import { SiteError } from '@/shared/primitives/errors';
 
 export async function requestView({ id, place }: Route & { id: string }, interactive = true, area: string | null = null) {
   try {
@@ -16,6 +18,10 @@ export async function requestView({ id, place }: Route & { id: string }, interac
     const item = await work.request(id);
     const [flows, { matches, notice }] = await Promise.all([progress.workflows(id), relatedRows(work, [id])]);
     const batch = interactive && current.can.canAnswerQuestions && await intake.read(id);
+    const reviewed = interactive && await intake.review(id).then(reviews => reviews.length > 0, error => {
+      if (error instanceof SiteError && error.code !== 'UNAVAILABLE') throw error;
+      return false;
+    });
     const offers = interactive && current.can.canControlWork ? await controls.read(id).catch(() => null) : null;
     const updates = interactive ? <>
       {current.can.canCreate && item.version && item.status.bucket === 'open' &&
@@ -28,6 +34,7 @@ export async function requestView({ id, place }: Route & { id: string }, interac
       updates={updates} areas={areas} {...matches[id] ?? { similar: [], nearby: [] }}
       controls={offers && <RequestControls key={offers.version} initial={offers} act={control.bind(null, place, id)} />}>
       {notice && <p className="muted" role="status">{notice}</p>}
+      {reviewed && <p><a className="text-action" href={reviewUrl(place, id)}>Intake review</a></p>}
       {batch && <Questions batch={batch} answerAction={answer.bind(null, place, id)} />}
       <RequestProgress status={item.status} flows={flows}
         asked={{ name: item.creator?.name ?? 'Unknown', date: item.asked, text: item.text }} />

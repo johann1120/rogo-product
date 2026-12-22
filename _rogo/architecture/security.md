@@ -30,6 +30,7 @@ Product scopes work and conversations to the current person and authorized place
 3. [must] **Customization cannot authorize access.** An extension can only use operations available to the authorized customer and person.
 4. [code] [must] **Preferences cannot select an identity.** Use the current-person port to scope validated list settings to the person and place on the server.
 5. [code] [must] **Progress stays in product language.** Keep internal file names and delivery internals out of page data. Customer attachment names belong to the request.
+   - Exception: the intake review shows its sentences (statements, criteria, reasons, scope lines, constraints) as the analyst wrote them. Its structured fields still carry no repository, path or internal id.
 6. [code] [must] **Server adapters enforce access.** Scope each operation to the caller's resolved grants. Core checks the current caller on a connected site.
    - Use mutual TLS and forward only the current request's identity assertion.
    - Reject the local token file setting in production.

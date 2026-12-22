@@ -18,6 +18,7 @@ export type Ids = {
   otherProject: string;
   request: string;
   waiting: string;
+  reviewed: string;
   activeMatch: string;
   pastMatch: string;
   nearby: string;

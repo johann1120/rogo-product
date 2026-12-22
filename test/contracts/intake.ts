@@ -11,6 +11,21 @@ export function answers(batch: Batch, operationId: string = crypto.randomUUID())
 }
 
 export function intakeContract({ connect, ids, op }: Fixture) {
+  it('shows the review of a request to everyone who reads it, and conceals an unknown request', async () => {
+    const { intake } = await connect();
+    const [review, ...rest] = await intake.review(ids.reviewed);
+    expect(rest).toEqual([]);
+    expect(review!.member).toMatchObject({ id: ids.reviewed, title: expect.any(String) });
+    expect(review!.steps).toEqual(['Reading the code', 'Questions', 'Review', 'Approved']);
+    expect(review!.current).toBeLessThan(review!.steps.length + 1);
+    expect(review!.changeRequests[0]).toMatchObject({ key: 'C1', requirements: expect.any(Array), scope: { in: expect.any(Array) } });
+    const seen = await (await connect('viewer')).intake.review(ids.reviewed);
+    expect(seen).toHaveLength(1);
+    expect(Object.values(seen[0]!.changes).map(change => change.by)).not.toContain('needs');
+    await expect(intake.review(ids.missing)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+
   it('presents a batch with its choices only to people who may answer', async () => {
     const request = ids.waiting;
     const { intake } = await connect();

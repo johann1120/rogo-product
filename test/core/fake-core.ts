@@ -108,8 +108,9 @@ export function fakeCore(enforced = false) {
   const ids: Ids = {
     product: uuid(), multipart: uuid(), project: uuid(), otherProject: uuid(), request: uuid(), waiting: uuid(),
     activeMatch: uuid(), pastMatch: uuid(), nearby: uuid(), root: uuid(), area: uuid(),
-    destination: uuid(), missing: uuid(),
+    destination: uuid(), missing: uuid(), reviewed: '',
   };
+  ids.reviewed = ids.waiting;
   const cases = { built: ids.activeMatch, review: uuid() };
   let state = world(ids, enforced, cases.review);
   const fetch: typeof globalThis.fetch = (input, init) => state.fetch(input, init);

@@ -1,5 +1,5 @@
 import type {
-  Me, SiteRequestDetail, SiteRequestKind, SiteRequestQuestions, SiteStationId,
+  Me, SiteIntakeReview, SiteRequestDetail, SiteRequestKind, SiteRequestQuestions, SiteStationId,
 } from '@/shared/core-api';
 import type { Ids, Role } from '../contracts/fixture';
 import type { Publish } from './fake-events';
@@ -20,6 +20,31 @@ function pending(at: string): SiteRequestQuestions {
         choices: [{ id: 'english', label: 'Show the English text', detail: null }, { id: 'hide', label: 'Hide it', detail: null }],
       },
     ],
+  };
+}
+
+function review(id: string, answers: boolean, answered: boolean): SiteIntakeReview {
+  return {
+    member: { id, title: 'Add Spanish labels to the detail view', number: 'RQ-133' },
+    stage: { steps: ['Reading the code', 'Questions', 'Review', 'Approved'], current: answered ? 2 : 1 },
+    intake: { state: answered ? 'submitted' : 'questions' },
+    version: { number: answered ? 3 : 2, state: answered ? 'submitted' : 'draft' },
+    verdict: { outcome: 'proceed', reason: ['One change covers it.'] },
+    understood: ['Readers who set Spanish see Spanish labels.'],
+    changeRequests: [{
+      key: 'C1', project: 'Card app', title: 'Spanish labels',
+      requirements: [{
+        id: 'R1', title: 'Labels follow the language', statement: ['Every label is shown in the reader’s language.'],
+        acceptanceCriteria: [{ id: 'R1-AC1', criterion: 'With Spanish set, labels read in Spanish.' }], from: 'DW1',
+      }],
+      scope: { in: ['Labels on the detail view'], out: ['The card list'] },
+      components: [{ key: 'cards', label: 'Card layout', primary: true }],
+      constraints: [{ constraint: 'English stays the default', why: ['Most readers set no language.'] }],
+    }],
+    decisions: [{ decision: 'Which languages', chosen: 'Spanish only', reason: 'The request names Spanish.', source: 'you' }],
+    changes: answered
+      ? { 'C1.scope': { by: 'answer', ...(answers && { question: 'Q1' }) } }
+      : { 'C1.scope': { by: answers ? 'needs' : 'delivery' } },
   };
 }
 
@@ -140,6 +165,8 @@ export function requestHandlers(ids: Ids, people: Record<Role, Me['person']>, fi
       return { data };
     },
     questions: scope => ({ data: find(scope).id === ids.waiting ? batch : empty }),
+    intakeReview: scope => ({ data: { reviews: find(scope).id === ids.reviewed
+      ? [review(ids.reviewed, scope.role !== 'viewer', !batch.questions.length)] : [] } }),
     answerQuestions(scope) {
       const item = find(scope);
       const { actor, body } = scope;

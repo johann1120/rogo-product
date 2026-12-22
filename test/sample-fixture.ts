@@ -7,7 +7,7 @@ import type { Fixture, Ids, Role } from './contracts/fixture';
 
 export const ids: Ids = {
   product: 'visuals', multipart: 'RQ-156', project: 'studio', otherProject: 'mobile',
-  request: 'RQ-142', waiting: 'RQ-133', activeMatch: 'RQ-144', pastMatch: 'RQ-101', nearby: 'RQ-141',
+  request: 'RQ-142', waiting: 'RQ-133', reviewed: 'RQ-133', activeMatch: 'RQ-144', pastMatch: 'RQ-101', nearby: 'RQ-141',
   root: 'views', area: 'cards', destination: 'detail', missing: crypto.randomUUID(),
 };
 export const request = ids.waiting;
