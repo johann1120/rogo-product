@@ -17,9 +17,9 @@ site's HTTPS link.
 
 An instance is a folder pair under `~/_source/shyfox/rogo-product/` on the box:
 `_<instance>/` holds `.env`, and `_repos/rogo-product-<instance>` is the deploy
-checkout. Core's deployer deploys it: `rogo-deploy shyfox/rogo-product <instance>`
-deploys origin/main, `--sha <sha>` a commit, `rogo-deploy rollback shyfox/rogo-product
-<instance>` the previous one. `status`, `logs` and `smoke` read it. `_rogo/deploy.sh` is
+checkout. Check `rogo-admin instance list` for the registered target. Stop if it is missing.
+Use `rogo-admin deploy product-nexus <sha>` or `rogo-admin rollback product-nexus` for Nexus.
+Direct deployment and rollback are disabled. `status`, `logs` and `smoke` read it. `_rogo/deploy.sh` is
 the recipe the deployer runs from the deployed commit: it builds `rogo-product:<sha12>`
 unless the admin hands `PRODUCT_IMAGE_REF`, starts the stack, and verifies the container
 is healthy, Core is reachable from it and the edge answers with Access. Recreate after
